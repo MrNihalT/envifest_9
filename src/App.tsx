@@ -1,7 +1,6 @@
 import { useLayoutEffect } from "react";
 import { MotionConfig } from "motion/react";
 import { SmoothScrollWrapper } from "./envi9/components/SmoothScrollWrapper";
-import { Navigation } from "./envi9/components/Navigation";
 import { HeroSection } from "./envi9/sections/HeroSection";
 import { ThemeShowcase } from "./envi9/sections/ThemeShowcase";
 import { EventsSection, ScheduleTimeline } from "./envi9/sections/Programme";
@@ -25,7 +24,6 @@ export default function App() {
       <SmoothScrollWrapper>
         <div className="envi9" id="top">
           <a className="skip" href="#main">Skip to content</a>
-          <Navigation />
           <main id="main" tabIndex={-1}>
             <HeroSection />
             <ThemeShowcase />

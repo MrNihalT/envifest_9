@@ -14,6 +14,7 @@ The old ENVI 8 README and countdown gave different dates. Only organizer-confirm
 - Suggested tokens to refine against the references: ink `#050205`, plum `#25001D`, magenta `#C00083`, hot pink `#E100A4`, white `#FFFDFE`. A dark red accent may appear in character art; do not let it replace magenta as the main accent.
 - Use white for primary type, a small soft white `text-shadow` for headline glow, and magenta for borders, rules, focus accents, and selected states. Keep body copy readable and avoid glowing every line.
 - `public/envi9/logoMain.jpeg` and `public/envi9/Logo.png` are existing ENVI 9 assets. Do not overwrite or move them without a reason. Check legibility and permission before deploying character imagery. Use semantic alt text for meaningful imagery.
+- The current hero also uses `public/envi9/Lego1.webp` as a moving Joker character. The user removed the site navbar; keep the page navigation-free unless asked to restore it. The hero retains direct links to events, schedule and theme.
 - Treat the Joker and Harley Quinn theme as an art direction for typography, color, graphic shapes, and storytelling. Keep event information, payment instructions, and controls clear.
 
 ## Stack and ownership
@@ -39,7 +40,7 @@ The long animation catalog supplied for this project is a menu, not a checklist.
 | Event details | Image reveal or mask reveal, optional rules disclosure | Prefer a static poster with one entrance reveal. Keep rules visible by default; if a disclosure is needed, use semantic `<details>` and let layout change instantly rather than animating height. |
 | QR payment modal | Fade/scale in and out, button press, copy confirmation | Motion `AnimatePresence` and spring feedback. Focus trap, Escape, return focus, `data-lenis-prevent`, and scroll lock are required. Never animate a fake payment-success state. |
 | Two-day schedule | Sliding tabs, active tab indicator, directional/staggered list fade | Motion `layoutId` for the pill and short opacity/transform transitions for entries. Use accessible tabs and keep the selected day clear without animation. |
-| Navigation | Mobile drawer slide, hamburger-to-close, active underline, sticky header transformation | Motion for drawer presence; CSS transforms for icon/underline. Keep navigation usable with keyboard and without smooth scrolling. |
+| Section links | Button press, underline, anchor scrolling | Keep the hero links to events, schedule and theme keyboard accessible. No site navbar is mounted. |
 | Small feedback | Focus cue, toggle/checkbox state if such controls exist, error highlight | CSS or Motion on the owning control, using transform/opacity for motion and an instant visible color/outline state. Add only when the actual page has the control. |
 
 Optional visual accents: use one React Bits text, card, or background component only after comparing it with the handcrafted hero and checking its bundle/animation cost. A subtle glow is enough for white headlines; avoid simultaneous particles, spotlight cursors, shimmers, and continuous marquees across the page.
@@ -78,7 +79,7 @@ The local build is ready for organizer review. Confirm the programme and payment
 
 ## Phase 2 — page composition and hero
 
-1. Build responsive navigation and the ENVI 9 page shell; integrate `SmoothScrollWrapper` exactly once at the app boundary.
+1. Build the ENVI 9 page shell and direct section links; integrate `SmoothScrollWrapper` exactly once at the app boundary. The user later requested removal of the navbar.
 2. Build `HeroSection` with a GSAP word/line typography entrance, one restrained image reveal, and distinct background, middle, and foreground parallax speeds. Keep the hero readable if imagery fails.
 3. Add the college/department identity, fest introduction, and clear links to events and schedule. Use confirmed date and venue only when supplied.
 4. Add a reduced-motion version that renders all content visibly without parallax or entrance reveals.

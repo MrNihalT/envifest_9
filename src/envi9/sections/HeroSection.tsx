@@ -12,7 +12,10 @@ export function HeroSection() {
     media.add("(prefers-reduced-motion: no-preference)", () => {
       gsap.timeline({defaults:{ease:"power3.out"}})
         .from("[data-enter]", {y:22,opacity:0,duration:.58,stagger:.065})
-        .from(".deck-print", {clipPath:"inset(0 0 100% 0)",duration:.55}, .1);
+        .from(".deck-print", {clipPath:"inset(0 0 100% 0)",duration:.55}, .1)
+        .from(".lego-character", {y:72,opacity:0,rotate:16,scale:.78,duration:.75}, .38);
+      gsap.to(".lego-character", {x:34,y:-14,rotate:-6,duration:2.5,ease:"sine.inOut",repeat:-1,yoyo:true,delay:1.1});
+      gsap.to(".lego-shadow", {scaleX:.74,opacity:.38,duration:2.5,ease:"sine.inOut",repeat:-1,yoyo:true,delay:1.1});
     });
     return () => media.revert();
   }, {scope:stage});
@@ -40,6 +43,12 @@ export function HeroSection() {
             <span className="card-index inverse">9<small>♦</small></span>
           </div>
         </figure>
+        <div className="lego-hero" role="img" aria-label="Lego Joker character moving beside the ENVI Nine playing card">
+          <span className="lego-shadow" aria-hidden="true"/>
+          <img className="lego-character" src="/Lego1.webp" width="602" height="758" alt="" fetchPriority="high"/>
+          <span className="lego-spark lego-spark-one" aria-hidden="true">✦</span>
+          <span className="lego-spark lego-spark-two" aria-hidden="true">✦</span>
+        </div>
       </ParallaxLayer>
     </div>
     <div className="wrap hero-foot"><span><MapPin size={15}/> Devagiri, Calicut</span><span className="suit-run" aria-hidden="true">♠ <i>♥</i> ♣ <i>♦</i></span><a href="#theme">Explore the theme <b aria-hidden="true">↓</b></a></div>
