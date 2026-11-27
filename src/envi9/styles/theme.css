@@ -46,6 +46,7 @@
 .corner-left { left:10px; }
 .corner-right { right:10px; }
 .corner-bob,.corner-recoil { width:100%; height:100%; }
+.corner-recoil { transform-origin:50% 90%; }
 .corner-fighter { position:relative; display:block; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 0 8px #ed4faf88); }
 .corner-right .corner-fighter { transform:scaleX(-1); filter:hue-rotate(68deg) saturate(1.15) drop-shadow(0 0 8px #9b69ee99); }
 .corner-shot { position:absolute; bottom:clamp(37px,3.8vw,54px); width:26px; height:4px; border-radius:50%; opacity:0; box-shadow:0 0 8px currentColor,0 0 16px currentColor; }
@@ -59,6 +60,8 @@
 .corner-impact-right { right:calc(10px + var(--figure-size) / 2); }
 .center-clash { position:absolute; left:50%; bottom:clamp(45px,4.8vw,67px); transform:translateX(-50%); }
 .center-clash-burst { display:block; opacity:0; font:italic 800 clamp(1.45rem,3.8vw,3.5rem)/1 var(--display); color:#fff; white-space:nowrap; text-shadow:0 0 8px #fff,0 0 21px #fb42aa,0 0 32px #e100a4; }
+.corner-ko,.corner-revive { position:absolute; left:calc(4px + var(--figure-size) / 2); bottom:clamp(60px,8vw,95px); opacity:0; font:italic 800 clamp(1rem,2.3vw,1.8rem)/1 var(--display); color:#fff; white-space:nowrap; text-shadow:0 0 10px #fff,0 0 20px #fb42aa; }
+.corner-revive { color:#ff8ed0; }
 .deck-stage::before,.deck-stage::after { content:""; position:absolute; width:13px; height:13px; background:#ed56b2; transform:rotate(45deg) skew(8deg,8deg); }
 .deck-stage::before { right:1%; top:11%; }
 .deck-stage::after { left:0; bottom:14%; width:8px; height:8px; }
@@ -211,7 +214,7 @@
   .envi9 *, .envi9 *::before, .envi9 *::after { scroll-behavior:auto !important; transition-duration:0s !important; }
   .button:hover,.button:active { transform:none; }
   .preview-spark { animation:none; }
-  .corner-shot,.corner-impact,.center-clash { display:none; }
+  .corner-shot,.corner-impact,.center-clash,.corner-ko,.corner-revive { display:none; }
   .corner-actor { opacity:.75; }
   .event-card:hover,.event-card:focus-within,.event-card:hover .event-poster img,.event-card:focus-within .event-poster img { transform:none; }
   .schedule-list li:hover { transform:none; }
