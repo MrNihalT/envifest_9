@@ -12,7 +12,7 @@ const Footer = lazy(() => import("@/components/Footer"));
 
 // Simple loading fallback
 const LoadingFallback = () => (
-  <Preloader compact message="Deploying ENVI 8 surface" />
+  <Preloader />
 );
 
 const Index = () => {

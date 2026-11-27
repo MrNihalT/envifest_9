@@ -1,117 +1,17 @@
-# ENVIFEST 8 - Doomsday
+# ENVI Nine
 
-National Level Tech Fest featuring cutting-edge technology events, workshops, and competitions.
+The annual techfest of the Department of Computer Science at St. Joseph’s College (Autonomous), Devagiri, Calicut. The ninth edition takes its visual theme from Joker and Harley Quinn.
 
-## About
+## Run locally
 
-ENVIFEST 8 is a premier technology festival organized by St. Joseph's College (Autonomous), Devagiri, Calicut. The event features a Doomsday theme and brings together students, innovators, and tech enthusiasts from across the nation.
+Install dependencies with `npm ci`, then run `npm run dev`. Run `npm run build` to produce the static site in `dist/`. Use `npm run preview` to inspect the production build.
 
-## Features
+## Update the programme
 
-- 🎮 **15+ Events** - Hackathons, Ideathons, Gaming, Robotics, and more
-- 👥 **1000+ Participants** - Students from colleges nationwide
-- 💰 **₹50K+ Prize Pool** - Exciting rewards for winners
-- 🎨 **Modern UI** - Sleek Doomsday-themed design with Valorant-inspired elements
-- 📱 **Fully Responsive** - Optimized for all devices
+`src/envi9/data/events.js` contains 11 Joker-themed preview events. Their names, rules and times are illustrative. The shared `public/envi9/eventTemplate.jpg` is cropped to its artwork area because the printed date, fee, contacts and QR are sample details. Files in `public/envi9` are served from the site root, so this poster is `/eventTemplate.jpg` in the browser.
 
-## Tech Stack
+Replace preview records with approved events in schedule order, using the fields in `src/envi9/data/types.ts`. The event grid, filters and day tabs use this array. Each paid event needs a verified fee and a payment record with the payee name, UPI ID and QR image path; remove `preview: true` only when it is ready to publish.
 
-This project is built with modern web technologies:
+The event dialog shows preview rules now. For approved paid events it displays static payment instructions and can copy the UPI ID. Organizers handle registration and payment reconciliation separately.
 
-- **Vite** - Fast build tool and dev server
-- **React 18** - UI library with hooks
-- **TypeScript** - Type-safe development
-- **Tailwind CSS** - Utility-first styling
-- **Framer Motion** - Smooth animations
-- **React Router** - Client-side routing
-- **shadcn/ui** - Beautiful UI components
-- **Lucide React** - Icon library
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js (v18 or higher)
-- npm or yarn
-
-### Installation
-
-```bash
-# Clone the repository
-git clone <repository-url>
-
-# Navigate to project directory
-cd envifest_8
-
-# Install dependencies
-npm install
-
-# Start development server
-npm run dev
-```
-
-The application will be available at `http://localhost:8080`
-
-### Build for Production
-
-```bash
-# Create production build
-npm run build
-
-# Preview production build
-npm run preview
-```
-
-## Project Structure
-
-```
-envifest_8/
-├── src/
-│   ├── components/     # Reusable UI components
-│   ├── pages/          # Page components
-│   ├── data/           # Event data and configurations
-│   ├── lib/            # Utility functions
-│   └── main.tsx        # Application entry point
-├── public/             # Static assets
-└── index.html          # HTML template
-```
-
-## Key Features
-
-### Events
-- Hackathon (24-hour coding marathon)
-- Ideathon (Innovation pitching)
-- QuizBit (Knowledge competition)
-- Debate (Oratory skills)
-- Vibe Coding (Music + coding)
-- Robo Race (Robotics competition)
-- E-Football (Gaming tournament)
-- And many more...
-
-### Design Elements
-- Doomsday-themed dark UI
-- Valorant-inspired geometric overlays
-- Smooth scroll animations
-- Interactive event cards
-- Responsive navigation
-- Dynamic countdown timer
-
-## Contributing
-
-This is a college fest website. For any issues or suggestions, please contact the development team.
-
-## Event Information
-
-- **Date**: March 15-16, 2026
-- **Venue**: St. Joseph's College (Autonomous), Devagiri, Calicut
-- **Registration**: Available on the website
-
-## Developers
-
-**Developed by:**
-- **Abin Tomy** - [Portfolio](https://abin-tomy.web.app/)
-- **Nehal Noby** - [Portfolio](https://nehalnoby-17.web.app/)
-
-## License
-
-© 2026 ENVIFEST 8 - St. Joseph's College (Autonomous), Devagiri
+See [AGENTS.md](AGENTS.md) for the design, motion and accessibility requirements.

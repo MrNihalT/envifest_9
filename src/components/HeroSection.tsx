@@ -165,7 +165,7 @@ const HeroSection = () => {
             src="/hero-image.png"
             alt="ENVI 8"
             loading="eager"
-            fetchpriority="high"
+            fetchPriority="high"
             decoding="async"
             className="w-[320px] xs:w-[420px] sm:w-[520px] md:w-[640px] lg:w-[760px] xl:w-[860px] h-auto select-none"
             style={{

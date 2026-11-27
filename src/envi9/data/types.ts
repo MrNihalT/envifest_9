@@ -1,0 +1,19 @@
+export interface Envi9Event {
+  id: string;
+  title: string;
+  kind: string;
+  category: "Build" | "Battle" | "Create" | "Explore";
+  description: string;
+  day: 1 | 2;
+  time: string;
+  venue: string;
+  fee: string;
+  poster: string;
+  preview?: boolean;
+  rules: string[];
+  payment?: {
+    qrSrc: string;
+    upiId: string;
+    payeeName: string;
+  };
+}
