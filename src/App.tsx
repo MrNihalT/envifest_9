@@ -1,6 +1,7 @@
 import { useLayoutEffect } from "react";
 import { MotionConfig } from "motion/react";
 import { SmoothScrollWrapper } from "./envi9/components/SmoothScrollWrapper";
+import { JokerDuelOverlay } from "./envi9/components/JokerDuelOverlay";
 import { HeroSection } from "./envi9/sections/HeroSection";
 import { ThemeShowcase } from "./envi9/sections/ThemeShowcase";
 import { EventsSection, ScheduleTimeline } from "./envi9/sections/Programme";
@@ -31,6 +32,7 @@ export default function App() {
             <ScheduleTimeline />
             <FestivalInfo />
           </main>
+          <JokerDuelOverlay />
         </div>
       </SmoothScrollWrapper>
     </MotionConfig>
