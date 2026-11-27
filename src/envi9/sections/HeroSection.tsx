@@ -13,9 +13,15 @@ export function HeroSection() {
       gsap.timeline({defaults:{ease:"power3.out"}})
         .from("[data-enter]", {y:22,opacity:0,duration:.58,stagger:.065})
         .from(".deck-print", {clipPath:"inset(0 0 100% 0)",duration:.55}, .1)
-        .from(".lego-character", {y:72,opacity:0,rotate:16,scale:.78,duration:.75}, .38);
-      gsap.to(".lego-character", {x:34,y:-14,rotate:-6,duration:2.5,ease:"sine.inOut",repeat:-1,yoyo:true,delay:1.1});
-      gsap.to(".lego-shadow", {scaleX:.74,opacity:.38,duration:2.5,ease:"sine.inOut",repeat:-1,yoyo:true,delay:1.1});
+        .from(".duel-strip", {y:26,opacity:0,duration:.5}, .55);
+      gsap.timeline({repeat:-1,repeatDelay:1,delay:1.4})
+        .to(".duel-left", {x:31,rotate:8,duration:.33,ease:"power2.in"})
+        .to(".duel-right", {x:-31,rotate:-8,duration:.33,ease:"power2.in"}, "<")
+        .fromTo(".duel-clash", {opacity:0,scale:.3,rotate:-45,xPercent:-50}, {opacity:1,scale:1.25,rotate:35,xPercent:-50,duration:.16}, "<.2")
+        .to(".duel-clash", {opacity:0,scale:1.8,duration:.24})
+        .to(".duel-left", {x:0,rotate:-6,duration:.48,ease:"back.out(2)"}, "<")
+        .to(".duel-right", {x:0,rotate:6,duration:.48,ease:"back.out(2)"}, "<")
+        .to([".duel-left",".duel-right"], {rotate:0,duration:.25});
     });
     return () => media.revert();
   }, {scope:stage});
@@ -43,13 +49,16 @@ export function HeroSection() {
             <span className="card-index inverse">9<small>♦</small></span>
           </div>
         </figure>
-        <div className="lego-hero" role="img" aria-label="Lego Joker character moving beside the ENVI Nine playing card">
-          <span className="lego-shadow" aria-hidden="true"/>
-          <img className="lego-character" src="/Lego1.webp" width="602" height="758" alt="" fetchPriority="high"/>
-          <span className="lego-spark lego-spark-one" aria-hidden="true">✦</span>
-          <span className="lego-spark lego-spark-two" aria-hidden="true">✦</span>
-        </div>
       </ParallaxLayer>
+    </div>
+    <div className="wrap duel-strip">
+      <p className="duel-caption">THE JOKER'S GAME <span aria-hidden="true">♦</span></p>
+      <div className="duel-stage" role="img" aria-label="Two small Lego Joker figures lunge toward each other in a comic-style face-off">
+        <div className="duel-fighter duel-left"><img src="/Lego1.webp" width="602" height="758" alt="" fetchPriority="high"/></div>
+        <span className="duel-clash" aria-hidden="true">✹</span>
+        <div className="duel-fighter duel-right"><img src="/Lego1.webp" width="602" height="758" alt="" fetchPriority="high"/></div>
+      </div>
+      <p className="duel-laugh" aria-hidden="true">HA! HA! HA!</p>
     </div>
     <div className="wrap hero-foot"><span><MapPin size={15}/> Devagiri, Calicut</span><span className="suit-run" aria-hidden="true">♠ <i>♥</i> ♣ <i>♦</i></span><a href="#theme">Explore the theme <b aria-hidden="true">↓</b></a></div>
   </section>;

@@ -40,13 +40,19 @@
 .primary { background:var(--pink); color:#180b13; }
 .ghost { border-color:#74556a; background:#21161f; color:var(--paper); }
 .deck-stage { width:100%; display:grid; place-items:center; position:relative; }
-.lego-hero { position:absolute; z-index:3; right:-2%; bottom:0; width:clamp(150px,18vw,235px); aspect-ratio:602/758; pointer-events:none; }
-.lego-character { display:block; position:relative; z-index:2; width:100%; height:100%; object-fit:contain; transform-origin:50% 88%; filter:drop-shadow(0 14px 16px #080208bf) drop-shadow(0 0 16px #fb42aa55); }
-.lego-shadow { position:absolute; z-index:1; left:10%; bottom:0; width:78%; height:10%; border-radius:50%; background:#030103; opacity:.6; transform-origin:center; filter:blur(9px); }
-.lego-spark { position:absolute; z-index:3; color:#ff79c8; font-size:1.45rem; text-shadow:0 0 12px #fb42aa; animation:lego-sparkle 2.8s ease-in-out infinite; }
-.lego-spark-one { left:3%; top:20%; }
-.lego-spark-two { right:-4%; top:50%; font-size:.9rem; animation-delay:1.2s; }
-@keyframes lego-sparkle { 0%,100% { transform:scale(.7) rotate(-20deg); opacity:.35; } 50% { transform:scale(1.2) rotate(20deg); opacity:1; } }
+.duel-strip { position:relative; display:grid; grid-template-columns:1fr minmax(240px,310px) 1fr; align-items:center; gap:1rem; min-height:132px; padding:.25rem 1rem; border-top:1px solid #68435c; overflow:hidden; background:linear-gradient(90deg,#180c17,#2d1023 50%,#180c17); }
+.duel-strip::before { content:""; position:absolute; inset:0; z-index:0; background:url('/harlequin-grid.svg') center/165px repeat; opacity:.25; pointer-events:none; }
+.duel-caption,.duel-laugh { position:relative; z-index:1; font:800 clamp(1.1rem,2vw,1.7rem)/1 var(--display); letter-spacing:.09em; color:#ffc0e4; text-shadow:0 0 13px #e100a455; }
+.duel-caption span { color:var(--pink); margin-left:.4rem; }
+.duel-laugh { justify-self:end; font:italic 700 clamp(1.35rem,2.7vw,2.3rem)/1 Georgia,serif; transform:rotate(-7deg); color:#ff7bc6; }
+.duel-stage { position:relative; z-index:1; height:124px; overflow:visible; }
+.duel-stage::before { content:""; position:absolute; left:13%; right:13%; bottom:8%; height:13%; background:#030103; border-radius:50%; filter:blur(7px); }
+.duel-fighter { position:absolute; bottom:0; width:96px; height:120px; transform-origin:50% 90%; }
+.duel-fighter img { display:block; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 0 8px #ed4faf88); }
+.duel-left { left:16%; }
+.duel-right { right:16%; }
+.duel-right img { transform:scaleX(-1); filter:hue-rotate(68deg) saturate(1.15) drop-shadow(0 0 8px #9b69ee99); }
+.duel-clash { position:absolute; z-index:2; top:23%; left:50%; color:white; font-size:3.6rem; line-height:1; text-shadow:0 0 15px #ff3aa9,0 0 30px #c00083; transform:translateX(-50%) scale(.3); opacity:0; }
 .deck-stage::before,.deck-stage::after { content:""; position:absolute; width:13px; height:13px; background:#ed56b2; transform:rotate(45deg) skew(8deg,8deg); }
 .deck-stage::before { right:1%; top:11%; }
 .deck-stage::after { left:0; bottom:14%; width:8px; height:8px; }
@@ -168,7 +174,13 @@
   .hero h1 em { margin-left:.09em; }
   .hero-desc { max-width:32rem; }
   .deck-stage { width:min(88%,390px); margin:auto; }
-  .lego-hero { right:-5%; width:42%; }
+  .duel-strip { grid-template-columns:1fr 220px; min-height:112px; padding-inline:.7rem; }
+  .duel-stage { height:108px; grid-column:2; grid-row:1 / span 2; }
+  .duel-fighter { width:82px; height:106px; }
+  .duel-left { left:7%; }
+  .duel-right { right:7%; }
+  .duel-caption { font-size:1.1rem; }
+  .duel-laugh { justify-self:start; align-self:start; font-size:1.3rem; }
   .hero-foot { min-height:54px; letter-spacing:0; font-size:.72rem; }
   .suit-run { display:none; }
   .card-index { font-size:1.55rem; }
@@ -196,7 +208,7 @@
   .envi9 *, .envi9 *::before, .envi9 *::after { scroll-behavior:auto !important; transition-duration:0s !important; }
   .button:hover,.button:active { transform:none; }
   .preview-spark { animation:none; }
-  .lego-spark { animation:none; }
+  .duel-clash { opacity:1; transform:translateX(-50%) scale(.75); }
   .event-card:hover,.event-card:focus-within,.event-card:hover .event-poster img,.event-card:focus-within .event-poster img { transform:none; }
   .schedule-list li:hover { transform:none; }
 }
