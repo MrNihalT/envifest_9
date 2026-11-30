@@ -5,9 +5,10 @@ import { CalendarDays, Layers3, MapPin } from "lucide-react";
 import { ParallaxLayer } from "../components/ParallaxLayer";
 
 
-export function HeroSection() {
+export function HeroSection({ reveal = true }: { reveal?: boolean }) {
   const stage = useRef<HTMLElement>(null);
   useGSAP(() => {
+    if (!reveal) return;
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
       gsap.timeline({defaults:{ease:"power3.out"}})
@@ -15,7 +16,7 @@ export function HeroSection() {
         .from(".deck-print", {clipPath:"inset(0 0 100% 0)",duration:.55}, .1);
     });
     return () => media.revert();
-  }, {scope:stage});
+  }, {scope:stage, dependencies:[reveal], revertOnUpdate:true});
   return <section id="hero" className="hero" aria-labelledby="festival-title" ref={stage}>
     <ParallaxLayer className="hero-atmosphere" speed={.14}><div className="halftone"/></ParallaxLayer>
     <div className="wrap hero-layout">
