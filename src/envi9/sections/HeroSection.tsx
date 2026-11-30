@@ -6,7 +6,7 @@ import { CalendarDays, Layers3, MapPin } from "lucide-react";
 import { ParallaxLayer } from "../components/ParallaxLayer";
 
 
-export function HeroSection({ reveal = true, onPlay }: { reveal?: boolean; onPlay: () => void }) {
+export function HeroSection({ reveal = true }: { reveal?: boolean }) {
   const stage = useRef<HTMLElement>(null);
   const [flipped, setFlipped] = useState(false);
   const reducedMotion = useReducedMotion();
@@ -60,6 +60,6 @@ export function HeroSection({ reveal = true, onPlay }: { reveal?: boolean; onPla
       </ParallaxLayer>
     </div>
     <div className="hero-edition" aria-hidden="true">ENTER THE UNEXPECTED</div>
-    <div className="wrap hero-foot"><span><MapPin size={15}/> Devagiri, Calicut</span><span className="suit-run" aria-hidden="true">♠ <i>♥</i> ♣ <i>♦</i></span><button type="button" onClick={onPlay}>Enter Vibe Center <b aria-hidden="true">✦</b></button></div>
+    <div className="wrap hero-foot"><span><MapPin size={15}/> Devagiri, Calicut</span><span className="suit-run" aria-hidden="true">♠ <i>♥</i> ♣ <i>♦</i></span><a href="/arcade/">Enter the arcade <b aria-hidden="true">✦</b></a></div>
   </section>;
 }

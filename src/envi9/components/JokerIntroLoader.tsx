@@ -30,9 +30,11 @@ export function JokerIntroLoader({ onReveal }: JokerIntroLoaderProps) {
       return;
     }
 
-    const image = new Image();
-    image.src = "/joker-cinema.jpg";
-    const imageReady = image.decode().catch(() => undefined);
+    const imageReady = Promise.allSettled(["/joker-cinema.jpg", "/joker-transparent.png", "/harley-transparent.png"].map(src => {
+      const image = new Image();
+      image.src = src;
+      return image.decode();
+    }));
     const fontsReady = document.fonts?.ready ?? Promise.resolve();
     let minimumTimer: ReturnType<typeof setTimeout> | undefined;
     let limitTimer: ReturnType<typeof setTimeout> | undefined;
@@ -78,19 +80,10 @@ export function JokerIntroLoader({ onReveal }: JokerIntroLoaderProps) {
       <div className="intro-topline"><span>ST. JOSEPH'S COLLEGE (AUTONOMOUS)</span><span>DEPARTMENT OF COMPUTER SCIENCE</span></div>
       <div className="intro-center">
         <div className="intro-laughter" aria-hidden="true"><span>HA</span><span>HA</span><span>HA</span></div>
-        <motion.div className="intro-grin" aria-hidden="true" initial={{ opacity: 0, scale: .7, rotate: -9 }}
-          animate={{ opacity: 1, scale: 1, rotate: -4 }} transition={{ duration: .9, ease: [.16, 1, .3, 1] }}>
-          <svg viewBox="0 0 600 340" fill="none">
-            <motion.g initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .2, duration: .5 }}>
-              <path d="M100 80 Q155 48 218 105 L172 128 Z M382 105 Q445 48 500 80 L428 128 Z" fill="#fffaff" />
-              <path d="M149 132 L167 183 L187 135 M413 135 L433 183 L451 132" fill="#e100a4" />
-            </motion.g>
-            <motion.g initial={{ clipPath: 'inset(0 100% 0 0)' }} animate={{ clipPath: 'inset(0 0% 0 0)' }} transition={{ delay: .45, duration: .85, ease: 'easeInOut' }}>
-              <path d="M68 165 Q300 332 532 165 Q479 306 300 310 Q121 306 68 165Z" fill="#e100a4" />
-              <path d="M95 190 Q300 315 505 190 Q443 280 300 286 Q157 280 95 190Z" fill="#fffaff" />
-              <path d="M148 218 L163 250 M202 243 L211 269 M264 256 L266 283 M332 256 L330 283 M397 243 L389 269 M452 218 L437 250" stroke="#25001d" strokeWidth="7" />
-            </motion.g>
-          </svg>
+        <motion.div className="intro-cast" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7 }} aria-hidden="true">
+          <span className="intro-nine">09</span>
+          <img className="intro-joker-cutout" src="/joker-transparent.png" width="600" height="900" alt=""/>
+          <img className="intro-harley-cutout" src="/harley-transparent.png" width="480" height="1026" alt=""/>
         </motion.div>
         <motion.p className="intro-kicker" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .22, duration: .45 }}>MCA TECHFEST · DEVAGIRI</motion.p>
         <motion.p className="intro-title" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .32, duration: .55 }}>

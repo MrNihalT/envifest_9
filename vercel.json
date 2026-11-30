@@ -1,23 +1,27 @@
 {
-    "rewrites": [
+  "rewrites": [
+    {
+      "source": "/arcade/:path*",
+      "destination": "/arcade/index.html"
+    },
+    {
+      "source": "/google(.*)\\.html",
+      "destination": "/google$1.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)\\.mp4",
+      "headers": [
         {
-            "source": "/google(.*)\\.html",
-            "destination": "/google$1.html"
-        },
-        {
-            "source": "/(.*)",
-            "destination": "/index.html"
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
         }
-    ],
-    "headers": [
-        {
-            "source": "/(.*)\\.mp4",
-            "headers": [
-                {
-                    "key": "Cache-Control",
-                    "value": "public, max-age=31536000, immutable"
-                }
-            ]
-        }
-    ]
+      ]
+    }
+  ]
 }
