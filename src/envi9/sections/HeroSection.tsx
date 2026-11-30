@@ -1,12 +1,15 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
+import { motion, useReducedMotion } from "motion/react";
 import { CalendarDays, Layers3, MapPin } from "lucide-react";
 import { ParallaxLayer } from "../components/ParallaxLayer";
 
 
 export function HeroSection({ reveal = true }: { reveal?: boolean }) {
   const stage = useRef<HTMLElement>(null);
+  const [flipped, setFlipped] = useState(false);
+  const reducedMotion = useReducedMotion();
   useGSAP(() => {
     if (!reveal) return;
     const media = gsap.matchMedia();
@@ -29,18 +32,31 @@ export function HeroSection({ reveal = true }: { reveal?: boolean }) {
           <a className="button ghost" href="#schedule"><CalendarDays size={17}/>View schedule</a></div>
       </ParallaxLayer>
       <ParallaxLayer className="deck-stage" speed={-.22}>
-        <figure className="deck-print" aria-label="Joker and Harley Quinn inside the festival emblem on a printed playing card">
+        <div className="deck-print">
           <div className="deck-back" aria-hidden="true"><div className="diamond-back"/></div>
-          <div className="deck-face" aria-hidden="true">
-            <div className="card-frame"/>
+          <motion.button type="button" className="hero-flip" aria-label="Flip the Joker and Harley card" aria-pressed={flipped}
+            onClick={() => setFlipped(value => !value)} animate={{ rotateY: flipped ? 180 : 0 }}
+            transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 110, damping: 19 }}>
+          <span className="deck-face hero-card-front" aria-hidden="true">
+            <span className="card-frame"/>
             <span className="card-index">9<small>♦</small></span>
-            <div className="card-cartouche">ENVIFEST</div>
-            <div className="card-image"><img src="/logoMain.jpeg" width="1600" height="1600" fetchPriority="high" alt=""/></div>
-            <div className="card-legend"><i>♦</i><strong>THE WILD CARD</strong><i>♦</i></div>
-            <div className="card-suits">♠ ♥ ♣ ♦</div>
+            <span className="card-cartouche">ENVIFEST</span>
+            <span className="card-image"><img src="/logoMain.jpeg" width="1600" height="1600" fetchPriority="high" alt=""/></span>
+            <span className="card-legend"><i>♦</i><strong>THE WILD CARD</strong><i>♦</i></span>
+            <span className="card-suits">♠ ♥ ♣ ♦</span>
             <span className="card-index inverse">9<small>♦</small></span>
-          </div>
-        </figure>
+          </span>
+          <span className="deck-face hero-card-reverse" aria-hidden="true">
+            <span className="card-frame"/><span className="card-index">J<small>♠</small></span>
+            <span className="card-cartouche">EXPECT THE UNEXPECTED</span>
+            <span className="card-image"><img src="/Lego4.webp" width="442" height="530" alt="" /></span>
+            <span className="card-legend"><strong>LAST LAUGH.</strong></span>
+            <span className="card-suits">YOUR MOVE.</span>
+            <span className="card-index inverse">J<small>♠</small></span>
+          </span>
+          </motion.button>
+          <span className="hero-flip-hint">{flipped ? "THE JOKER IS IN PLAY" : "EVERY CARD HAS A SECOND SIDE"}<b> TAP TO FLIP ↻</b></span>
+        </div>
       </ParallaxLayer>
     </div>
     <div className="wrap hero-foot"><span><MapPin size={15}/> Devagiri, Calicut</span><span className="suit-run" aria-hidden="true">♠ <i>♥</i> ♣ <i>♦</i></span><a href="#theme">Explore the theme <b aria-hidden="true">↓</b></a></div>

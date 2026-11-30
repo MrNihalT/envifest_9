@@ -11,11 +11,8 @@ export function JokerIntroLoader({ onReveal }: JokerIntroLoaderProps) {
   const reducedMotion = useReducedMotion() === true;
   const [visible, setVisible] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [blocking, setBlocking] = useState(visible);
-  const [flipped, setFlipped] = useState(false);
-  const [readyToFinish, setReadyToFinish] = useState(false);
   const finished = useRef(false);
   const skipped = useRef(false);
-  const holdUntil = useRef(0);
   const lenis = useLenis();
 
   const finish = useCallback(() => {
@@ -39,12 +36,12 @@ export function JokerIntroLoader({ onReveal }: JokerIntroLoaderProps) {
     const fontsReady = document.fonts?.ready ?? Promise.resolve();
     let minimumTimer: ReturnType<typeof setTimeout> | undefined;
     let limitTimer: ReturnType<typeof setTimeout> | undefined;
-    const minimum = new Promise<void>(resolve => { minimumTimer = setTimeout(resolve, 1950); });
+    const minimum = new Promise<void>(resolve => { minimumTimer = setTimeout(resolve, 2300); });
     const limit = new Promise<void>(resolve => { limitTimer = setTimeout(resolve, 2850); });
     let cancelled = false;
 
     Promise.all([minimum, Promise.race([Promise.allSettled([imageReady, fontsReady]), limit])])
-      .then(() => { if (!cancelled) setReadyToFinish(true); });
+      .then(() => { if (!cancelled) finish(); });
 
     return () => {
       cancelled = true;
@@ -52,17 +49,6 @@ export function JokerIntroLoader({ onReveal }: JokerIntroLoaderProps) {
       clearTimeout(limitTimer);
     };
   }, [finish, reducedMotion]);
-
-  useEffect(() => {
-    if (!readyToFinish || finished.current) return;
-    const timer = setTimeout(finish, Math.max(0, holdUntil.current - Date.now()));
-    return () => clearTimeout(timer);
-  }, [readyToFinish, flipped, finish]);
-
-  const flipCard = () => {
-    holdUntil.current = Date.now() + 1450;
-    setFlipped(value => !value);
-  };
 
   useEffect(() => {
     if (!blocking) return;
@@ -91,26 +77,29 @@ export function JokerIntroLoader({ onReveal }: JokerIntroLoaderProps) {
       <div className="intro-noise" aria-hidden="true" />
       <div className="intro-topline"><span>ST. JOSEPH'S COLLEGE (AUTONOMOUS)</span><span>DEPARTMENT OF COMPUTER SCIENCE</span></div>
       <div className="intro-center">
-        <motion.div className="intro-art" initial={{ opacity: 0, y: 30, rotate: -8, scale: .88 }}
-          animate={{ opacity: 1, y: 0, rotate: 0, scale: 1 }} transition={{ duration: .68, ease: [.2, .75, .2, 1] }}>
-          <span className="intro-card-back" aria-hidden="true" />
-          <motion.button type="button" className="intro-card-toggle" onClick={flipCard}
-            aria-label={flipped ? "Show ENVI emblem" : "Reveal the Joker card"} aria-pressed={flipped}
-            animate={{ rotateY: flipped ? 180 : 0, rotateZ: 8 }}
-            transition={{ type: "spring", stiffness: 190, damping: 23 }}>
-            <span className="intro-card-face intro-card-front"><span className="intro-card-corner">9 <i>♦</i></span><img src="/logoMain.jpeg" width="1600" height="1600" alt="" /><span className="intro-card-corner inverse">9 <i>♦</i></span></span>
-            <span className="intro-card-face intro-card-reverse"><span className="intro-joker-ha">HA!</span><img src="/Lego1.webp" width="560" height="560" alt="" /><span className="intro-joker-caption">THE WILD CARD</span></span>
-          </motion.button>
+        <div className="intro-laughter" aria-hidden="true"><span>HA</span><span>HA</span><span>HA</span></div>
+        <motion.div className="intro-grin" aria-hidden="true" initial={{ opacity: 0, scale: .7, rotate: -9 }}
+          animate={{ opacity: 1, scale: 1, rotate: -4 }} transition={{ duration: .9, ease: [.16, 1, .3, 1] }}>
+          <svg viewBox="0 0 600 340" fill="none">
+            <motion.g initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .2, duration: .5 }}>
+              <path d="M100 80 Q155 48 218 105 L172 128 Z M382 105 Q445 48 500 80 L428 128 Z" fill="#fffaff" />
+              <path d="M149 132 L167 183 L187 135 M413 135 L433 183 L451 132" fill="#e100a4" />
+            </motion.g>
+            <motion.g initial={{ clipPath: 'inset(0 100% 0 0)' }} animate={{ clipPath: 'inset(0 0% 0 0)' }} transition={{ delay: .45, duration: .85, ease: 'easeInOut' }}>
+              <path d="M68 165 Q300 332 532 165 Q479 306 300 310 Q121 306 68 165Z" fill="#e100a4" />
+              <path d="M95 190 Q300 315 505 190 Q443 280 300 286 Q157 280 95 190Z" fill="#fffaff" />
+              <path d="M148 218 L163 250 M202 243 L211 269 M264 256 L266 283 M332 256 L330 283 M397 243 L389 269 M452 218 L437 250" stroke="#25001d" strokeWidth="7" />
+            </motion.g>
+          </svg>
         </motion.div>
-        <p className="intro-card-hint">{flipped ? "THE JOKER IS IN PLAY · TAP AGAIN" : "TAP THE CARD TO REVEAL THE JOKER"}</p>
         <motion.p className="intro-kicker" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .22, duration: .45 }}>MCA TECHFEST · DEVAGIRI</motion.p>
         <motion.p className="intro-title" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .32, duration: .55 }}>
           ENVI <em>NINE.</em>
         </motion.p>
-        <p className="intro-status" role="status" aria-live="polite">PREPARING THE WILD CARD</p>
+        <p className="intro-status" role="status" aria-live="polite">LET THE CHAOS BEGIN</p>
         <span className="intro-track" aria-hidden="true"><span /></span>
       </div>
-      <div className="intro-bottomline"><span>♠ <i>♥</i> ♣ <i>♦</i></span><button type="button" onClick={() => { skipped.current = true; finish(); }}>Skip intro <span aria-hidden="true">↗</span></button></div>
+      <div className="intro-bottomline"><span>ENVI / 09</span><button type="button" onClick={() => { skipped.current = true; finish(); }}>Skip intro <span aria-hidden="true">↗</span></button></div>
     </motion.div>}
   </AnimatePresence>;
 }
