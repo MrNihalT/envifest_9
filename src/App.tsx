@@ -8,6 +8,7 @@ import { ThemeShowcase } from "./envi9/sections/ThemeShowcase";
 import { EventsSection, ScheduleTimeline } from "./envi9/sections/Programme";
 import { FestivalInfo } from "./envi9/sections/FestivalInfo";
 import "./envi9/styles/theme.css";
+import "./envi9/styles/cinematic.css";
 
 export default function App() {
   const [heroReady, setHeroReady] = useState(false);

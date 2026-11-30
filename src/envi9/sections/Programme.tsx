@@ -43,7 +43,7 @@ export function EventsSection() {
     </button>)}</div>
     <div className="event-grid" aria-live="polite">{visible.map((e,i) =>
       <article className="event-card" key={e.id} style={{"--card-index":i} as React.CSSProperties}>
-        <div className="event-poster"><img src={e.poster} alt="" width="1200" height="1599" loading="lazy"/><span className="poster-index">0{i+1}</span><span className="poster-suit" aria-hidden="true">{["♦","♠","♥","♣"][i%4]}</span><span className="poster-overlay" aria-hidden="true"/></div>
+        <div className="event-poster"><img src={e.poster} alt="" width="1200" height="1599" loading="lazy"/><span className="poster-index">{String(i+1).padStart(2,"0")}</span><span className="poster-suit" aria-hidden="true">{["♦","♠","♥","♣"][i%4]}</span><span className="poster-overlay" aria-hidden="true"/></div>
         <div className="event-card-body"><div className="event-meta"><span>{e.kind}</span><span>DAY {e.day} / {e.time}</span></div>
           <h3>{e.title}</h3><p>{e.description}</p>
           <button className="event-open" type="button" onClick={() => select(e)} aria-label={`Explore ${e.title}`}><span>{hasPayment(e) ? "Register / Pay" : "Explore event"}</span><ArrowUpRight aria-hidden="true" size={19}/></button>
@@ -67,6 +67,7 @@ export function ScheduleTimeline() {
     tabs.current?.querySelector<HTMLButtonElement>("#day-" + next)?.focus();
   }
   return <section id="schedule" className="schedule-section wrap" aria-labelledby="schedule-title">
+    <div className="schedule-watermark" aria-hidden="true">SHOWTIME.</div>
     <div className="schedule-head"><div><p className="kicker"><span className="pink-rule"/> THE TIMELINE</p><h2 className="section-title" id="schedule-title">The <em>schedule.</em></h2></div>
       <div className="day-tabs" role="tablist" aria-label="Festival day" ref={tabs}>{days.map(d =>
         <button key={d} id={`day-${d}`} role="tab" aria-selected={day === d} aria-controls={`programme-${d}`} tabIndex={d === day ? 0 : -1}

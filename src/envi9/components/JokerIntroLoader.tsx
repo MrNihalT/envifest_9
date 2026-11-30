@@ -31,7 +31,7 @@ export function JokerIntroLoader({ onReveal }: JokerIntroLoaderProps) {
     }
 
     const image = new Image();
-    image.src = "/logoMain.jpeg";
+    image.src = "/joker-cinema.jpg";
     const imageReady = image.decode().catch(() => undefined);
     const fontsReady = document.fonts?.ready ?? Promise.resolve();
     let minimumTimer: ReturnType<typeof setTimeout> | undefined;

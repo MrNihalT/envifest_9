@@ -3,6 +3,7 @@ import { BrandMark } from "../components/BrandMark";
 
 export function FestivalInfo() {
   return <footer id="info" className="info">
+    <div className="wrap footer-callout">YOUR NEXT<br/><em>WILD IDEA.</em><span>STARTS HERE.</span></div>
     <div className="wrap info-grid">
       <div><p className="kicker"><span className="pink-rule"/> FEST INFO</p>
         <h2 className="section-title">Meet us in <em>Devagiri.</em></h2></div>
