@@ -2,8 +2,8 @@ import { useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 
-/** A contained duel: characters stay near the corner and double as playground controls. */
-export function LegoCornerDuel({ onPlay }: { onPlay: () => void }) {
+/** A contained decorative duel with a pause control. */
+export function LegoCornerDuel() {
   const scene = useRef<HTMLDivElement>(null);
   const [paused, setPaused] = useState(false);
   useGSAP(() => {
@@ -24,9 +24,9 @@ export function LegoCornerDuel({ onPlay }: { onPlay: () => void }) {
   }, { scope: scene, dependencies: [paused], revertOnUpdate: true });
   return <div className="mini-duel" ref={scene}>
     <div className="mini-stage">
-      <button className="mini-left" type="button" onClick={onPlay} aria-label="Play with the left Lego Joker"><img className="mini-left-art" src="/Lego1.webp" width="602" height="758" alt=""/></button>
+      <div className="mini-left" aria-hidden="true"><img className="mini-left-art" src="/Lego1.webp" width="602" height="758" alt=""/></div>
       <span className="mini-zap" aria-hidden="true">HA!</span>
-      <button className="mini-right" type="button" onClick={onPlay} aria-label="Play with the right Lego Joker"><span><img className="mini-right-art" src="/Lego1.webp" width="602" height="758" alt=""/></span></button>
+      <div className="mini-right" aria-hidden="true"><span><img className="mini-right-art" src="/Lego1.webp" width="602" height="758" alt=""/></span></div>
     </div>
     <button className="mini-pause" type="button" onClick={() => setPaused(value => !value)} aria-pressed={paused}>{paused ? "Resume duel" : "Pause duel"}</button>
   </div>;

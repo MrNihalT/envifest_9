@@ -30,7 +30,7 @@ export function JokerIntroLoader({ onReveal }: JokerIntroLoaderProps) {
       return;
     }
 
-    const imageReady = Promise.allSettled(["/joker-cinema.jpg", "/joker-transparent.png", "/harley-transparent.png"].map(src => {
+    const imageReady = Promise.allSettled(["/joker-dc.jpg"].map(src => {
       const image = new Image();
       image.src = src;
       return image.decode();
@@ -80,10 +80,10 @@ export function JokerIntroLoader({ onReveal }: JokerIntroLoaderProps) {
       <div className="intro-topline"><span>ST. JOSEPH'S COLLEGE (AUTONOMOUS)</span><span>DEPARTMENT OF COMPUTER SCIENCE</span></div>
       <div className="intro-center">
         <div className="intro-laughter" aria-hidden="true"><span>HA</span><span>HA</span><span>HA</span></div>
-        <motion.div className="intro-cast" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7 }} aria-hidden="true">
-          <span className="intro-nine">09</span>
-          <img className="intro-joker-cutout" src="/joker-transparent.png" width="600" height="900" alt=""/>
-          <img className="intro-harley-cutout" src="/harley-transparent.png" width="480" height="1026" alt=""/>
+        <motion.div className="intro-signal" initial={{ opacity: 0, scale: .72, rotate: -18 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ duration: .9, ease: [.2, 1, .3, 1] }} aria-hidden="true">
+          <span className="intro-signal-ring"/><span className="intro-signal-ring"/>
+          <svg viewBox="0 0 260 260"><path d="M51 90 98 114 107 84M209 90 162 114 153 84"/><path d="M43 149 Q130 245 217 149 Q130 196 43 149Z"/><path d="M89 168 102 181M130 181v15M171 168l-13 13"/></svg>
+          <b>THE WILD CARD</b>
         </motion.div>
         <motion.p className="intro-kicker" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .22, duration: .45 }}>MCA TECHFEST · DEVAGIRI</motion.p>
         <motion.p className="intro-title" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .32, duration: .55 }}>

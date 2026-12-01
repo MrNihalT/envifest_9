@@ -1,0 +1,76 @@
+.mini-duel {
+  position: fixed;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  left: 10px;
+  z-index: 35;
+  width: 128px;
+  padding: 4px;
+  border: 1px solid #82406988;
+  border-radius: 8px;
+  background: #160a14dd;
+}
+
+.mini-stage {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  height: 71px;
+  position: relative;
+}
+
+.mini-left,
+.mini-right {
+  display: block;
+  width: 48px;
+  height: 65px;
+}
+
+.mini-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-origin: 50% 85%;
+  filter: drop-shadow(0 0 5px #ec4aa477);
+}
+
+.mini-right > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(-1);
+}
+
+.mini-right img {
+  filter: hue-rotate(65deg) drop-shadow(0 0 5px #9f6cff77);
+}
+
+.mini-zap {
+  position: absolute;
+  left: 45%;
+  top: 15%;
+  opacity: 0;
+  pointer-events: none;
+  font: 800 italic 1.2rem/1 var(--display);
+  color: #fff;
+  text-shadow: 0 0 8px #ff00af;
+}
+
+.mini-pause {
+  width: 100%;
+  font: 600 .65rem/1.3 Barlow, sans-serif;
+  padding: .4rem .1rem;
+  color: #f2c8e2;
+  min-height: 24px;
+}
+
+.mini-duel button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .mini-duel { width: 102px; left: 6px; bottom: 8px; }
+  .mini-stage { height: 55px; }
+  .mini-left, .mini-right { width: 40px; height: 54px; }
+  .mini-pause { padding: .3rem .1rem; }
+}

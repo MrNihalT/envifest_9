@@ -1,10 +1,6 @@
 {
   "rewrites": [
     {
-      "source": "/arcade/:path*",
-      "destination": "/arcade/index.html"
-    },
-    {
       "source": "/google(.*)\\.html",
       "destination": "/google$1.html"
     },

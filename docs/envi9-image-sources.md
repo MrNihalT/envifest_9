@@ -11,14 +11,6 @@ Downloaded 2026-11-30 for the requested local visual redesign. These are third-p
 
 The cinema images appear as atmosphere and theme chapter portraits. The official DC illustrations are used at small display sizes on the interactive hero card. Original ENVI identity assets and the requested preview event poster remain in place. Character art is decorative; readable names and descriptions are supplied in HTML.
 
-## Joker applause animation
-
-- Local file: `public/envi9/joker-applause.gif` (390 × 268; approximately 132 KB).
-- Source: https://tenor.com/view/joker-clapping-heath-ledger-gif-13455626
-- Media: https://media1.tenor.com/m/SdU6PfhOqVQAAAAd/joker-clapping.gif
-- Reference: Joker applause from *The Dark Knight*. Third-party film imagery; publication rights remain to be confirmed.
-- Used briefly in the skippable intro. In the arcade result screen it plays only on request, has a stop control, and uses a still portrait under reduced motion.
-
 ## Transparent movie cutouts
 
 These downloaded PNGs were inspected and their alpha channels verified (0–255). They are not AI-generated. Preview downloads containing a baked checkerboard were discarded.
@@ -28,4 +20,8 @@ These downloaded PNGs were inspected and their alpha channels verified (0–255)
 | `public/envi9/joker-transparent.png` | https://pngimg.com/uploads/joker/joker_PNG16.png (page: https://pngimg.com/image/29230) | 600 × 900 |
 | `public/envi9/harley-transparent.png` | https://pngimg.com/uploads/harley_quinn/harley_quinn_PNG19.png (page: https://pngimg.es/download/37043) | 480 × 1026 |
 
-Used within their native resolution as transparent character compositions in the loader and standalone arcade. The applause GIF is retained only as an optional arcade reward; the loader no longer uses it. As with other film artwork, confirm publication rights before public release.
+Used within their native resolution as transparent character compositions in the loader and story chapters. As with other film artwork, confirm publication rights before public release.
+
+## Original ENVI 9 audio
+
+`public/envi9/wild-card-waltz.mp3` is an original 32-second generated shadow-waltz loop produced in this workspace. It uses synthesized bells, bowed tones, bass, a brush pulse and a small diffuse echo. The uploaded 115-second reference screen recording contains one video stream and **no audio stream**, so no reference soundtrack was copied or extracted. Site audio starts only after a visitor enables it. Walking, card, magic and flag cues are synthesized in `src/envi9/components/StorySound.tsx`; optional narration uses original ENVI 9 text and the visitor's browser speech voice.

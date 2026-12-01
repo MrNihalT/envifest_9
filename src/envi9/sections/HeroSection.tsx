@@ -60,6 +60,6 @@ export function HeroSection({ reveal = true }: { reveal?: boolean }) {
       </ParallaxLayer>
     </div>
     <div className="hero-edition" aria-hidden="true">ENTER THE UNEXPECTED</div>
-    <div className="wrap hero-foot"><span><MapPin size={15}/> Devagiri, Calicut</span><span className="suit-run" aria-hidden="true">♠ <i>♥</i> ♣ <i>♦</i></span><a href="/arcade/">Enter the arcade <b aria-hidden="true">✦</b></a></div>
+    <div className="wrap hero-foot"><span><MapPin size={15}/> Devagiri, Calicut</span><span className="suit-run" aria-hidden="true">♠ <i>♥</i> ♣ <i>♦</i></span><a href="#events">Explore events <b aria-hidden="true">✦</b></a></div>
   </section>;
 }

@@ -1,20 +1,19 @@
 import { useLayoutEffect, useState } from "react";
 import { MotionConfig } from "motion/react";
 import { SmoothScrollWrapper } from "./envi9/components/SmoothScrollWrapper";
-import { ArcadePage, VibeInvitation, VibeLauncher } from "./envi9/components/VibeCenter";
 import { LegoCornerDuel } from "./envi9/components/LegoCornerDuel";
 import { JokerIntroLoader } from "./envi9/components/JokerIntroLoader";
-import { HeroSection } from "./envi9/sections/HeroSection";
+import { StoryExperience } from "./envi9/sections/StoryExperience";
 import { EventsSection, ScheduleTimeline } from "./envi9/sections/Programme";
 import { FestivalInfo } from "./envi9/sections/FestivalInfo";
 import "./envi9/styles/theme.css";
 import "./envi9/styles/cinematic.css";
-import "./envi9/styles/playground.css";
-import "./envi9/styles/arcade-page.css";
+import "./envi9/styles/lego-duel.css";
+import "./envi9/styles/story.css";
+import "./envi9/styles/story-reference.css";
 
 export default function App() {
-  const arcade = /^\/arcade(?:\/|$)/.test(location.pathname);
-  return <MotionConfig reducedMotion="user">{arcade ? <ArcadePage/> : <FestivalPage/>}</MotionConfig>;
+  return <MotionConfig reducedMotion="user"><FestivalPage/></MotionConfig>;
 }
 
 function FestivalPage() {
@@ -36,14 +35,12 @@ function FestivalPage() {
         <div className="envi9" id="top">
           <a className="skip" href="#main">Skip to content</a>
           <main id="main" tabIndex={-1}>
-            <HeroSection reveal={heroReady} />
-            <VibeInvitation />
+            <StoryExperience />
             <EventsSection />
             <ScheduleTimeline />
             <FestivalInfo />
           </main>
-          <LegoCornerDuel onPlay={() => location.assign("/arcade/")} />
-          <VibeLauncher />
+          <LegoCornerDuel />
         </div>
         <JokerIntroLoader onReveal={setHeroReady} />
     </SmoothScrollWrapper>
