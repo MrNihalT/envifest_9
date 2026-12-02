@@ -9,8 +9,8 @@ import type { Envi9Event } from "../data/types";
 gsap.registerPlugin(ScrollTrigger);
 
 type Stop = { at: number; position: [number, number, number]; look: [number, number, number] };
-export type HallView = "left" | "centre" | "right";
-type AsylumSceneProps = { hallView: HallView; hallBay: number; onPosterSelect: (event: Envi9Event) => void };
+type HallView = "left" | "ahead" | "right";
+type AsylumSceneProps = { hallView: HallView; hallPoster: number; onPosterChange: (index: number) => void; onPosterSelect: (event: Envi9Event) => void };
 const galleryEvents = events as Envi9Event[];
 
 const stops: Stop[] = [
@@ -131,13 +131,66 @@ function posterTexture(event: Envi9Event, index: number) {
   return texture;
 }
 
+/** Deterministic worn plaster: fine grain, limewash stains and hairline cracks. */
+function interiorTexture(floor = false) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 512;
+  const ctx = canvas.getContext("2d")!;
+  let seed = floor ? 4251 : 8713;
+  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  ctx.fillStyle = floor ? "#3b4039" : "#878679";
+  ctx.fillRect(0, 0, 512, 512);
+  if (floor) {
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+      ctx.fillStyle = (x + y) % 2 ? "#8b8977" : "#343e38";
+      ctx.fillRect(x * 64 + 2, y * 64 + 2, 60, 60);
+      ctx.strokeStyle = "#b9ad8128";
+      ctx.strokeRect(x * 64 + 6, y * 64 + 6, 52, 52);
+    }
+  }
+  const pixels = ctx.getImageData(0, 0, 512, 512);
+  for (let i = 0; i < pixels.data.length; i += 4) {
+    const grain = (random() - .5) * 28;
+    for (let c = 0; c < 3; c++) pixels.data[i + c] += grain;
+  }
+  ctx.putImageData(pixels, 0, 0);
+  for (let i = 0; i < 65; i++) {
+    const x = random() * 512, y = random() * 512, radius = 20 + random() * 110;
+    const stain = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    stain.addColorStop(0, i % 3 ? "#262e232b" : "#ded8bf26");
+    stain.addColorStop(1, "transparent");
+    ctx.fillStyle = stain;
+    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  }
+  ctx.strokeStyle = "#252d273d";
+  ctx.lineWidth = .8;
+  for (let i = 0; i < 8; i++) {
+    let x = random() * 512, y = random() * 512;
+    ctx.beginPath(); ctx.moveTo(x, y);
+    for (let j = 0; j < 7; j++) { x += (random() - .5) * 32; y += random() * 22; ctx.lineTo(x, y); }
+    ctx.stroke();
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.anisotropy = 4;
+  if (floor) texture.repeat.set(3, 12);
+  return texture;
+}
+
 function makeAsylum(scene: THREE.Scene, mobile: boolean) {
   const stoneMap = stoneTexture();
   const roofMap = roofTexture();
   const groundMap = stoneTexture();
   groundMap.repeat.set(24, 24);
   const stone = new THREE.MeshStandardMaterial({ map: stoneMap, color: 0xb0c0b3, bumpMap: stoneMap, bumpScale: .09, roughness: .94, metalness: .02 });
-  const corridorStone = new THREE.MeshStandardMaterial({ map: stoneMap, color: 0x65786a, bumpMap: stoneMap, bumpScale: .09, roughness: .96 });
+  const wallMap = interiorTexture();
+  const tileMap = interiorTexture(true);
+  const corridorStone = new THREE.MeshStandardMaterial({ map: wallMap, color: 0xaaa496, bumpMap: wallMap, bumpScale: .12, roughness: .97 });
+  const corridorTrim = new THREE.MeshStandardMaterial({ color: 0x605a49, roughness: .86 });
+  const panelling = new THREE.MeshStandardMaterial({ map: wallMap, color: 0x29382f, roughness: .65 });
+  const brass = new THREE.MeshStandardMaterial({ color: 0x9d7847, roughness: .5, metalness: .65 });
+  const tiles = new THREE.MeshStandardMaterial({ map: tileMap, roughness: .63, metalness: .05 });
   const facade = new THREE.MeshStandardMaterial({ map: stoneMap, color: 0x9dafa0, bumpMap: stoneMap, bumpScale: .09, roughness: .97 });
   const facadeTrim = new THREE.MeshStandardMaterial({ color: 0x586e60, roughness: .88 });
   const trim = new THREE.MeshStandardMaterial({ color: 0x34433d, roughness: .84, metalness: .08 });
@@ -150,7 +203,7 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
   const clockFace = new THREE.MeshStandardMaterial({ color: 0x121b18, roughness: .55, metalness: .2 });
   const clockRim = new THREE.MeshStandardMaterial({ color: 0xb08c59, emissive: 0x6b451d, emissiveIntensity: .35, metalness: .65, roughness: .4 });
   const lampMaterial = new THREE.MeshStandardMaterial({ color: 0xffd7a1, emissive: 0xffad5c, emissiveIntensity: 2 });
-  const materials = [stone, corridorStone, facade, facadeTrim, trim, iron, glass, floorMaterial, exteriorGround, roof, slate, clockFace, clockRim, lampMaterial];
+  const materials: THREE.Material[] = [corridorTrim, panelling, brass, tiles, stone, corridorStone, facade, facadeTrim, trim, iron, glass, floorMaterial, exteriorGround, roof, slate, clockFace, clockRim, lampMaterial];
   const geometries: THREE.BufferGeometry[] = [];
   const posterTextures: THREE.Texture[] = [];
   const posterMeshes: THREE.Mesh[] = [];
@@ -306,41 +359,70 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
   scene.add(new THREE.Mesh(archGeometry, iron));
 
   // The walk-through hall uses open, pointed stone arches so the far hall stays visible.
-  box(0, .06, -58, 18, .12, 72, exteriorGround);
+  box(0, .06, -58, 18, .12, 72, tiles);
   box(0, 11.2, -64, 18.2, .45, 60, corridorStone);
   box(0, 5.5, -94, 18.2, 11, .6, corridorStone);
   box(0, 4, -93.5, 4.8, 8, .22, iron);
   arch(0, 8.2, -93.1, 5.4, 2.4, facadeTrim);
   for (let z = -37; z >= -85; z -= 8) {
     for (const side of [-1, 1]) {
-      box(side * 8, 3.9, z, .72, 7.8, .9, corridorStone);
-      box(side * 8, 7.9, z, 1.08, .38, 1.1, facadeTrim);
-      box(side * 8.7, 3.85, z - 4, .48, 7.7, 6.8, corridorStone);
-      if (z > -55) {
-        box(side * 7.7, 6.5, z + .55, .3, .5, .35, lampMaterial);
-        if (!mobile) {
-          const light = new THREE.PointLight(0xffae60, 4, 9, 2);
-          light.position.set(side * 7.5, 6.5, z);
-          scene.add(light);
-        }
-      }
+      box(side * 8, 3.9, z, .55, 7.8, .65, corridorTrim);
+      box(side * 8, .3, z, 1.1, .6, 1.1, corridorTrim);
+      box(side * 8, .8, z, .8, .4, .85, corridorTrim);
+      box(side * 8, 7.7, z, 1.1, .24, 1.1, brass);
+      box(side * 8, 7.95, z, 1.3, .3, 1.3, corridorTrim);
+      box(side * 8.7, 4.6, z - 4, .48, 9.2, 7.6, corridorStone);
+      box(side * 8.4, .7, z - 4, .26, 1.4, 7.3, panelling);
+      box(side * 8.2, 1.43, z - 4, .28, .13, 7.3, brass);
+      box(side * 8.22, .12, z - 4, .35, .24, 7.5, corridorTrim);
+      for (const offset of [-2.5, 0, 2.5]) box(side * 8.2, .7, z - 4 + offset, .15, 1.2, .1, corridorTrim);
+      // Caged amber lanterns, mounted on projecting iron brackets.
+      box(side * 7.7, 6.3, z, .65, .12, .18, iron);
+      box(side * 7.35, 6.65, z, .4, .65, .4, lampMaterial);
+      for (const dx of [-.22, .22]) for (const dz of [-.22, .22]) box(side * 7.35 + dx, 6.65, z + dz, .045, .78, .045, iron);
+      box(side * 7.35, 7.06, z, .62, .13, .62, brass);
+      box(side * 7.35, 6.24, z, .55, .12, .55, iron);
     }
     const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-8, 7.7, z), new THREE.Vector3(-5.6, 8.3, z),
-      new THREE.Vector3(-2, 10, z), new THREE.Vector3(0, 10.9, z),
-      new THREE.Vector3(2, 10, z), new THREE.Vector3(5.6, 8.3, z),
-      new THREE.Vector3(8, 7.7, z),
+      new THREE.Vector3(-8, 7.8, z), new THREE.Vector3(-6.7, 8.15, z),
+      new THREE.Vector3(-3, 9.3, z), new THREE.Vector3(0, 10.8, z),
+      new THREE.Vector3(3, 9.3, z), new THREE.Vector3(6.7, 8.15, z),
+      new THREE.Vector3(8, 7.8, z),
     ]);
-    const geometry = new THREE.TubeGeometry(curve, 28, .34, 6, false);
-    geometries.push(geometry);
-    scene.add(new THREE.Mesh(geometry, corridorStone));
-    box(0, .08, z, 16, .08, .1, facadeTrim);
+    for (const offset of [-.22, .22]) {
+      const geometry = new THREE.TubeGeometry(curve, 36, .15, 8, false);
+      geometries.push(geometry);
+      const rib = new THREE.Mesh(geometry, corridorTrim);
+      rib.position.z = offset;
+      scene.add(rib);
+    }
+    box(0, 10.7, z, .58, .5, .8, brass);
+  }
+  for (const z of [-49, -65, -81]) {
+    cylinder(0, 9.8, z, .045, 2.4, iron);
+    const ringGeometry = new THREE.TorusGeometry(1.4, .06, 6, 24);
+    geometries.push(ringGeometry);
+    const ring = new THREE.Mesh(ringGeometry, iron);
+    ring.rotation.x = Math.PI / 2; ring.position.set(0, 8.6, z); scene.add(ring);
+    for (let i = 0; i < 6; i++) {
+      const angle = i * Math.PI / 3;
+      cylinder(Math.cos(angle) * 1.4, 8.8, z + Math.sin(angle) * 1.4, .1, .45, lampMaterial);
+    }
+    const light = new THREE.PointLight(0xffc17d, mobile ? 40 : 65, 24, 1.5);
+    light.position.set(0, 7.7, z); scene.add(light);
+  }
+  // Brass floor inlays and a pair of old institutional benches.
+  for (const x of [-2.1, 2.1]) box(x, .14, -64, .045, .025, 57, brass);
+  for (const side of [-1, 1]) {
+    box(side * 6.3, .95, -39, 1.3, .16, 3.4, panelling);
+    box(side * 6.8, 1.65, -39, .14, 1.4, 3.4, panelling);
+    for (const z of [-40.3, -37.7]) box(side * 6.3, .45, z, .9, .9, .16, iron);
   }
   galleryEvents.forEach((event, index) => {
     const bay = Math.floor(index / 4);
     const withinBay = index % 4;
-    const side = withinBay < 2 ? -1 : 1;
-    const depth = withinBay % 2;
+    const side = withinBay % 2 === 0 ? -1 : 1;
+    const depth = Math.floor(withinBay / 2);
     const z = -49 - bay * 16 - depth * 8;
     const frame = new THREE.Group();
     frame.position.set(side * 8.36, 4, z);
@@ -370,22 +452,23 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
     }
   }
 
-  return { leaves, posterMeshes, dispose: () => { stoneMap.dispose(); roofMap.dispose(); groundMap.dispose(); posterTextures.forEach(texture => texture.dispose()); geometries.forEach(geometry => geometry.dispose()); materials.forEach(material => material.dispose()); } };
+  return { leaves, posterMeshes, dispose: () => { stoneMap.dispose(); roofMap.dispose(); groundMap.dispose(); wallMap.dispose(); tileMap.dispose(); posterTextures.forEach(texture => texture.dispose()); geometries.forEach(geometry => geometry.dispose()); materials.forEach(material => material.dispose()); } };
 }
 
-export function AsylumScene({ hallView, hallBay, onPosterSelect }: AsylumSceneProps) {
+export function AsylumScene({ hallView, hallPoster, onPosterChange, onPosterSelect }: AsylumSceneProps) {
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const gallery = useRef({ hallView, hallBay, onPosterSelect });
-  gallery.current = { hallView, hallBay, onPosterSelect };
+  const gallery = useRef({ hallView, hallPoster, onPosterChange, onPosterSelect });
+  gallery.current = { hallView, hallPoster, onPosterChange, onPosterSelect };
   useGSAP(() => {
     const element = host.current;
     const journey = element?.closest<HTMLDivElement>(".asylum-journey");
+    const hall = journey?.querySelector<HTMLElement>("#hall");
     const surface = canvas.current;
-    if (!journey || !element || !surface || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!journey || !hall || !element || !surface || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const mobile = matchMedia("(max-width: 700px)").matches;
-    const path = mobile ? mobileStops : stops;
+    let path = mobile ? mobileStops : stops;
     const exteriorPlate = element.querySelector<HTMLElement>(".asylum-exterior-plate");
     let renderer: THREE.WebGLRenderer;
     try {
@@ -400,7 +483,7 @@ export function AsylumScene({ hallView, hallBay, onPosterSelect }: AsylumScenePr
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = mobile ? 1.72 : 1.42;
     renderer.shadowMap.enabled = !mobile;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(0x0b1516, .005);
     scene.add(new THREE.HemisphereLight(0xc9ded5, 0x293b32, 3));
@@ -428,19 +511,40 @@ export function AsylumScene({ hallView, hallBay, onPosterSelect }: AsylumScenePr
     const lookStart = new THREE.Vector3();
     const lookEnd = new THREE.Vector3();
     let disposed = false;
-    const viewMotion = { yaw: 0, bay: 0 };
+    const posterPose = (index: number) => {
+      const side = index % 2 === 0 ? -1 : 1;
+      const bay = Math.floor(index / 4), depth = Math.floor((index % 4) / 2);
+      const x = -side * (element.clientWidth < 700 ? 3.1 : .7);
+      return { x, z: -47.5 - bay * 16 - depth * 8, yaw: -side * Math.atan2(8.36 + Math.abs(x), 1.5) };
+    };
+    const viewMotion = posterPose(gallery.current.hallPoster);
+    const state = { progress: 0, hallProgress: 0 };
+    const wallRoute = (view: HallView) => galleryEvents.map((_, index) => index).filter(index => index % 2 === (view === "right" ? 1 : 0));
+    const galleryPose = () => {
+      const view = gallery.current.hallView;
+      if (view === "ahead") return { x: 0, z: -43 - state.hallProgress * 40, yaw: 0 };
+      const route = wallRoute(view);
+      const cursor = state.hallProgress * (route.length - 1);
+      return posterPose(route[Math.min(route.length - 1, Math.round(cursor))]);
+    };
+    let reportedPoster = gallery.current.hallPoster;
+    const reportPoster = () => {
+      if (gallery.current.hallView === "ahead") return;
+      const route = wallRoute(gallery.current.hallView);
+      const index = route[Math.min(route.length - 1, Math.round(state.hallProgress * (route.length - 1)))];
+      if (index !== reportedPoster) { reportedPoster = index; gallery.current.onPosterChange(index); }
+    };
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     const render = () => { if (!disposed && !document.hidden) renderer.render(scene, camera); };
     const setCamera = (progress: number) => {
-      // Keep both photographic plates on the same scroll state as the camera.
-      // A separate scrubbed timeline could leave the hall visible after a fast return to #top.
+      // The sky and guided poster view share the scroll camera's progress.
       const exteriorFade = THREE.MathUtils.clamp((progress - .08) / .62, 0, 1);
       if (exteriorPlate) {
         exteriorPlate.style.opacity = String(1 - exteriorFade);
         exteriorPlate.style.transform = `scale(${1 + .15 * exteriorFade})`;
       }
-      element.classList.toggle("asylum-world-interactive", progress > .76);
+      element.classList.toggle("asylum-world-interactive", progress > .98);
       const next = Math.min(path.length - 2, Math.max(0, path.findIndex((stop, i) => i < path.length - 1 && progress >= stop.at && progress <= path[i + 1].at)));
       const a = path[next], b = path[next + 1];
       const t = THREE.MathUtils.smoothstep((progress - a.at) / (b.at - a.at), 0, 1);
@@ -448,53 +552,73 @@ export function AsylumScene({ hallView, hallBay, onPosterSelect }: AsylumScenePr
       lookStart.set(...a.look); lookEnd.set(...b.look);
       current.lerpVectors(start, end, t);
       target.lerpVectors(lookStart, lookEnd, t);
-      const galleryWeight = THREE.MathUtils.smoothstep(progress, .7, .92);
-      current.z -= viewMotion.bay * 16 * galleryWeight;
-      target.z -= viewMotion.bay * 16 * galleryWeight;
-      const direction = target.clone().sub(current).applyAxisAngle(new THREE.Vector3(0, 1, 0), viewMotion.yaw * galleryWeight);
+      const galleryWeight = THREE.MathUtils.smoothstep(progress, .72, .99);
+      current.lerp(new THREE.Vector3(viewMotion.x, 4, viewMotion.z), galleryWeight);
+      const direction = new THREE.Vector3(0, 0, -24).applyAxisAngle(new THREE.Vector3(0, 1, 0), viewMotion.yaw);
+      target.lerp(current.clone().add(direction), galleryWeight);
       camera.position.copy(current);
-      camera.lookAt(current.clone().add(direction));
+      camera.lookAt(target);
+      const posterActive = progress > .98 && gallery.current.hallView !== "ahead";
+      surface.tabIndex = posterActive ? 0 : -1;
+      element.setAttribute("aria-hidden", posterActive ? "false" : "true");
+      surface.setAttribute("aria-label", `Open ${galleryEvents[gallery.current.hallPoster].title} event details`);
       render();
     };
     const resize = () => {
+      const narrow = element.clientWidth < 700;
+      path = narrow ? mobileStops : stops;
+      camera.fov = narrow ? 49 : 39;
       camera.aspect = element.clientWidth / Math.max(1, element.clientHeight);
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, narrow ? 1.25 : 1.7));
       renderer.setSize(element.clientWidth, element.clientHeight, false);
-      render();
+      setCamera(state.progress);
     };
     const observer = new ResizeObserver(resize);
     observer.observe(element);
     document.addEventListener("visibilitychange", render);
     resize();
-    const state = { progress: 0 };
     const tick = (_time: number, deltaMs: number) => {
-      const desiredYaw = gallery.current.hallView === "left" ? .94 : gallery.current.hallView === "right" ? -.94 : 0;
-      const desiredBay = gallery.current.hallBay;
-      const yaw = THREE.MathUtils.damp(viewMotion.yaw, desiredYaw, 6, deltaMs / 1000);
-      const bay = THREE.MathUtils.damp(viewMotion.bay, desiredBay, 5, deltaMs / 1000);
-      if (Math.abs(yaw - viewMotion.yaw) + Math.abs(bay - viewMotion.bay) > .0001) {
+      const pose = galleryPose();
+      const yaw = THREE.MathUtils.damp(viewMotion.yaw, pose.yaw, 6, deltaMs / 1000);
+      const x = THREE.MathUtils.damp(viewMotion.x, pose.x, 5, deltaMs / 1000);
+      const z = THREE.MathUtils.damp(viewMotion.z, pose.z, 5, deltaMs / 1000);
+      if (Math.abs(yaw - viewMotion.yaw) + Math.abs(x - viewMotion.x) + Math.abs(z - viewMotion.z) > .0001) {
         viewMotion.yaw = yaw;
-        viewMotion.bay = bay;
+        viewMotion.x = x;
+        viewMotion.z = z;
         setCamera(state.progress);
       }
+      reportPoster();
     };
     gsap.ticker.add(tick);
     const selectPoster = (event: MouseEvent) => {
-      if (state.progress < .76) return;
+      if (state.progress < .98 || gallery.current.hallView === "ahead") return;
       const bounds = surface.getBoundingClientRect();
       pointer.set(((event.clientX - bounds.left) / bounds.width) * 2 - 1, -((event.clientY - bounds.top) / bounds.height) * 2 + 1);
       raycaster.setFromCamera(pointer, camera);
       const hit = raycaster.intersectObjects(model.posterMeshes, false)[0];
       if (hit) gallery.current.onPosterSelect(galleryEvents[hit.object.userData.eventIndex as number]);
     };
+    const openFocusedPoster = (event: KeyboardEvent) => {
+      if (state.progress > .98 && gallery.current.hallView !== "ahead" && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        gallery.current.onPosterSelect(galleryEvents[gallery.current.hallPoster]);
+      }
+    };
     surface.addEventListener("click", selectPoster);
+    surface.addEventListener("keydown", openFocusedPoster);
     const timeline = gsap.timeline({
-      scrollTrigger: { trigger: journey, start: "top top", end: "bottom bottom", scrub: 1, invalidateOnRefresh: true },
+      scrollTrigger: { trigger: journey, start: "top top", endTrigger: hall, end: "top top", scrub: 1, invalidateOnRefresh: true },
       onUpdate: () => setCamera(state.progress),
     });
     timeline.to(state, { progress: 1, duration: 1, ease: "none" }, 0)
       .to(model.leaves[0].rotation, { y: -1.05, duration: .24, ease: "power2.inOut" }, .21)
       .to(model.leaves[1].rotation, { y: 1.05, duration: .24, ease: "power2.inOut" }, .21);
+    ScrollTrigger.create({
+      trigger: hall, start: "top top", end: "bottom bottom", invalidateOnRefresh: true,
+      onUpdate: self => { state.hallProgress = self.progress; reportPoster(); setCamera(state.progress); },
+    });
     setCamera(0);
 
     return () => {
@@ -502,6 +626,7 @@ export function AsylumScene({ hallView, hallBay, onPosterSelect }: AsylumScenePr
       observer.disconnect();
       gsap.ticker.remove(tick);
       surface.removeEventListener("click", selectPoster);
+      surface.removeEventListener("keydown", openFocusedPoster);
       document.removeEventListener("visibilitychange", render);
       model.dispose();
       renderer.dispose();
@@ -510,7 +635,7 @@ export function AsylumScene({ hallView, hallBay, onPosterSelect }: AsylumScenePr
 
   return <div className="asylum-world" ref={host} aria-hidden="true">
     <div className="asylum-exterior-plate" />
-    <canvas ref={canvas} className="asylum-canvas" />
+    <canvas ref={canvas} className="asylum-canvas" role="button" tabIndex={-1} aria-label="Open wall poster details" />
     <div className="asylum-world-vignette" />
   </div>;
 }

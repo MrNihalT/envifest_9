@@ -26,9 +26,9 @@ There is no backend, database, login, registration submission, or payment verifi
 
 ## What’s inside
 
-- **Cinematic homepage:** a short, skippable Joker signal intro and six illustrated chapters with a magic trick, character cards, a toy flag revolver, and a final card reveal.
+- **Cinematic homepage:** a short, skippable asylum gate intro and a 3D walk through the gate into the event wing.
 - **Festival programme:** 11 preview events, category filters, event detail dialogs, and Day 1 / Day 2 schedule tabs sharing one data source.
-- **Interactive details:** an original opt-in shadow-waltz audio loop, synthesized footsteps and cues, and a small pausable Lego duel. The festival has no navbar or playground games.
+- **Interactive details:** scroll through the posters on the left or right wall, open the event in view, and optionally hear footsteps only while scrolling. The festival has no navbar or playground games.
 - **Motion accessibility:** reduced-motion alternatives, visible keyboard focus, and native modal focus management with page scroll locking.
 
 ## Get started
@@ -140,7 +140,7 @@ Movie and comic artwork sources are recorded in [`docs/envi9-image-sources.md`](
 
 Give each animated element one owner. Use transform, opacity, or clip-path rather than tweening layout properties. Scope GSAP work with `useGSAP()` and clean up timers, listeners, and ticker callbacks. Reduced-motion visitors should see readable content without the intro or heavy parallax.
 
-The optional soundtrack is [`public/envi9/wild-card-waltz.mp3`](public/envi9/wild-card-waltz.mp3), an original generated 32-second shadow-waltz loop. The supplied 115-second screen recording has no audio stream, so no soundtrack could be extracted from it. Browser autoplay limits mean visitors must turn sound on.
+The audio control enables synthesized footsteps only while the page scrolls. The earlier soundtrack asset remains in the repository but is not played by the current homepage.
 
 Legacy `framer-motion` and `@studio-freight/lenis` dependencies remain for older code. New ENVI 9 components use `motion/react` and `lenis/react`. See [`AGENTS.md`](AGENTS.md) for the complete implementation guide.
 
