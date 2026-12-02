@@ -135,7 +135,6 @@
 .intro-title em,.intro-kicker,.intro-bottomline i,.intro-bottomline button span { color:#c5dc86 !important; }
 .intro-signal svg { color:#c4dc8a; }
 .intro-track > span { background:#c7dc92; }
-.mini-stage img { filter:drop-shadow(0 0 5px #9cc77c88); }
 .mini-zap { text-shadow:0 0 8px #b7d382; }
 .mini-pause { color:#d0dfbd; }
 @media (max-width:900px) {
@@ -208,10 +207,9 @@
 .asylum-world-fallback { background:#07100f url('/arkham-gate-cinematic.png') center/cover; }
 .asylum-world-no-webgl { background:#07100f url('/arkham-gate-cinematic.png') center/cover; }
 .asylum-world-no-webgl .asylum-exterior-plate { opacity:0; }
-.asylum-exterior-plate,.asylum-interior-plate { position:absolute; inset:-7%; background-position:center; background-size:cover; will-change:transform,opacity; }
+.asylum-exterior-plate { position:absolute; inset:-7%; background-position:center; background-size:cover; will-change:transform,opacity; }
 .asylum-exterior-plate { background-color:#0b171b; background-image:url('/asylum-storm-sky.png'); background-position:center 45%; }
 .asylum-exterior-plate::after { content:""; position:absolute; inset:52% 0 0; background:linear-gradient(transparent,#0b1614a8 74%,#06100e); }
-.asylum-interior-plate { background-image:url('/arkham-hall-cinematic.png'); opacity:0; transform:scale(1.14); }
 .asylum-canvas { position:absolute; inset:0; display:block; width:100%; height:100%; pointer-events:none; }
 .asylum-world-interactive .asylum-canvas { pointer-events:auto; cursor:pointer; }
 .asylum-world-vignette { position:absolute; inset:0; background:linear-gradient(90deg,#030808d6 0%,#03080888 27%,transparent 68%),linear-gradient(0deg,#030808fb 0%,#030808a3 19%,transparent 43%,#03080852 100%); }
@@ -277,7 +275,6 @@
 }
 @media (max-width:680px) {
   .asylum-exterior-plate { background-position:66% center; }
-  .asylum-interior-plate { background-position:center; }
   .asylum-world-vignette { background:linear-gradient(0deg,#050b0ae0 0%,#06110d96 40%,#06100e38 82%,#06100e1f 100%); }
   .asylum-step-frame { padding-block:1.2rem; }
   .asylum-hero-layout { display:block; padding:2.5rem 0 1rem; }
@@ -307,7 +304,6 @@
   .asylum-stage { position:relative; height:54svh; margin-bottom:0; }
   .asylum-world { background:#07100f url('/arkham-gate-cinematic.png') center/cover; }
   .asylum-exterior-plate { display:none; }
-  .asylum-interior-plate { opacity:0; }
   .asylum-step { min-height:auto; background:#0b1512; }
   .asylum-step-frame { min-height:auto; padding-block:4rem; }
   .asylum-step-arrival .asylum-step-frame { min-height:100svh; }
