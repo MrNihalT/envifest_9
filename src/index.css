@@ -2,8 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: dark; background: #100e11; color: #fffdfd; font-family: Barlow, Arial, sans-serif; }
+:root { color-scheme: dark; background: #080d0e; color: #e7e8df; font-family: Barlow, Arial, sans-serif; }
 body { margin: 0; min-width: 280px; }
 button, a { -webkit-tap-highlight-color: transparent; }
-:focus-visible { outline: 2px solid #ff9edb; outline-offset: 5px; }
-::selection { background: #e634a3; color: #100e11; }
+:focus-visible { outline: 2px solid #d4e889; outline-offset: 5px; }
+::selection { background: #c5da84; color: #080d0e; }

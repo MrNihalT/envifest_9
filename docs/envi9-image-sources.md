@@ -11,6 +11,22 @@ Downloaded 2026-11-30 for the requested local visual redesign. These are third-p
 
 The cinema images appear as atmosphere and theme chapter portraits. The official DC illustrations are used at small display sizes on the interactive hero card. Original ENVI identity assets and the requested preview event poster remain in place. Character art is decorative; readable names and descriptions are supplied in HTML.
 
+## Arkham redesign assets (2026-12-02)
+
+| Local asset (under public/envi9) | Origin | Use |
+| --- | --- | --- |
+| arkham-gate-cinematic.png | Generated in this workspace from the two supplied gate/asylum images as visual references; 1672 × 941 | Main hero backdrop and preview event artwork |
+| arkham-asylum-reference.webp | User-supplied `Arkham_Asylum.jpg.webp` | Footer architecture |
+| arkham-overlook.webp | User-supplied `1*hflSCgCu3fEjC6gXdLOj6A.webp` | Character file and environment section |
+| arkham-hall-cinematic.png | Generated in this workspace as an original gothic hall environment | Interior backdrop for the scroll journey |
+| asylum-storm-sky.png | Generated in this workspace as a sky-only plate with no architecture | Atmospheric background behind the modeled 3D asylum |
+
+The generated gate is a new high-resolution interpretation of the supplied architecture, not a pixel-faithful upscale. The user-supplied Arkham imagery and the movie character portraits remain third-party game/film material. Their publication rights have not been confirmed. Keep this redesign local until the organizers clear those assets or provide licensed replacements.
+
+The opening journey uses an opaque, procedurally modeled Three.js asylum, gate and corridor against a sky-only image plate. Its scroll camera travels through the gate into the hall. The original gate image remains available as a non-WebGL fallback and preview artwork. The hall image supplies atmospheric depth beyond the modeled corridor; these images are not 3D scans.
+
+The earlier test event poster is no longer displayed by preview event records. All eleven records remain illustrative and payment stays disabled.
+
 ## Transparent movie cutouts
 
 These downloaded PNGs were inspected and their alpha channels verified (0–255). They are not AI-generated. Preview downloads containing a baked checkerboard were discarded.

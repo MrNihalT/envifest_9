@@ -1,92 +1,102 @@
-import { useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState, type KeyboardEvent } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { motion, useReducedMotion } from "motion/react";
-import { Volume2, VolumeX, ArrowDown, Sparkles } from "lucide-react";
+import { Volume2, VolumeX } from "lucide-react";
 import { useStorySound } from "../components/StorySound";
+import { events } from "../data/events";
+import { EventQRModal } from "../components/EventQRModal";
+import type { Envi9Event } from "../data/types";
+import type { HallView } from "../components/AsylumScene";
 
 gsap.registerPlugin(ScrollTrigger);
+const AsylumScene = lazy(() => import("../components/AsylumScene").then(module => ({ default: module.AsylumScene })));
+const galleryEvents = events as Envi9Event[];
 
-const cards = [
-  { suit: "♠", title: "BUILD", detail: "A clever idea can change the whole game.", image: "/joker-dc.jpg" },
-  { suit: "♥", title: "BATTLE", detail: "Bring your sharpest mind to the table.", image: "/harley-dc.jpg" },
-  { suit: "♣", title: "CREATE", detail: "Make a little beautiful madness.", image: "/logoMain.jpeg" },
-];
+const files = [
+  { id: "joker", name: "The Joker", role: "The mastermind", image: "/joker-cinema.jpg", alt: "Close portrait of the Joker in theatrical face paint", quote: "A little chaos makes room for a brilliant idea.", note: "The Joker takes the lead in this year's story. His invitation: bring your sharpest ideas into the open." },
+  { id: "harley", name: "Harley Quinn", role: "The accomplice", image: "/harley-cinema.jpg", alt: "Portrait of Harley Quinn with a mallet", quote: "Rules are more interesting when you know how to bend them.", note: "Harley brings colour, nerve and an appetite for the unexpected to the asylum's halls." },
+  { id: "batman", name: "The Batman", role: "The counterforce", image: "/arkham-overlook.webp", alt: "Batman overlooking Arkham's rooftops beneath a stormy moon", quote: "Look closer. The answer is always in the details.", note: "Across the rooftops, a watchful rival reminds us that every good puzzle has a solution." },
+] as const;
 
 export function StoryExperience() {
-  const root = useRef<HTMLElement>(null);
-  const [chosen, setChosen] = useState<number | null>(null);
-  const [gun, setGun] = useState(false);
-  const [trick, setTrick] = useState(false);
-  const [finale, setFinale] = useState(false);
-  const reduce = useReducedMotion() === true;
+  const root = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const [hallView, setHallView] = useState<HallView>("centre");
+  const [hallBay, setHallBay] = useState(0);
+  const [selectedEvent, selectEvent] = useState<Envi9Event | null>(null);
   const sound = useStorySound();
+  const bayEvents = galleryEvents.slice(hallBay * 4, hallBay * 4 + 4);
+  const visibleBayEvents = hallView === "right" ? [...bayEvents.slice(2), ...bayEvents.slice(0, 2)] : bayEvents;
 
   useGSAP(() => {
     const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference) and (min-width: 800px)", () => {
-      const walker = root.current?.querySelector<HTMLElement>(".walk-figure");
-      const walkScene = root.current?.querySelector<HTMLElement>(".story-walk");
-      if (walker && walkScene) {
-        gsap.fromTo(walker, { x: "-32vw" }, { x: "28vw", ease: "none", scrollTrigger: { trigger: walkScene, start: "top bottom", end: "bottom top", scrub: .6 } });
-        gsap.to(walker.querySelector("img"), { y: -8, yoyo: true, repeat: -1, duration: .38, ease: "sine.inOut" });
-      }
-      gsap.utils.toArray<HTMLElement>(".story-chapter").forEach(section => {
-        gsap.from(section.querySelectorAll(".story-reveal"), {
-          y: 55, opacity: 0, stagger: .12, duration: .8, ease: "power2.out",
-          scrollTrigger: { trigger: section, start: "top 72%", once: true },
-        });
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.utils.toArray<HTMLElement>(".asylum-step-copy, .arkham-scroll-reveal").forEach(element => {
+        gsap.from(element, { y: 36, opacity: 0, duration: .75, ease: "power2.out", scrollTrigger: { trigger: element, start: "top 82%", once: true } });
       });
     });
     return () => media.revert();
   }, { scope: root });
 
-  const magic = () => { setTrick(value => !value); sound.cue("magic"); sound.speak(1); };
-  const choose = (index: number) => { setChosen(index); sound.cue("card"); sound.speak(2); };
-  const fire = () => { setGun(false); requestAnimationFrame(() => setGun(true)); sound.cue("pop"); sound.speak(3); };
-  const flip = () => { setFinale(value => !value); sound.cue("card"); sound.speak(4); };
+  const choose = (index: number) => { setActive(index); sound.cue("card"); };
+  const onTabKey = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const next = event.key === "Home" ? 0 : event.key === "End" ? files.length - 1 : (active + (event.key === "ArrowRight" ? 1 : -1) + files.length) % files.length;
+    choose(next);
+    root.current?.querySelector<HTMLButtonElement>("#file-tab-" + next)?.focus();
+  };
 
-  return <section className="story" ref={root} aria-label="ENVI Nine interactive Joker story">
-    <div className="story-fixed-ui"><span className="story-mark">ENVI<span> / 09</span></span><button type="button" onClick={sound.toggle} aria-pressed={sound.enabled} aria-label={sound.enabled ? "Turn story sound off" : "Turn story sound on"}>{sound.enabled ? <Volume2 size={19}/> : <VolumeX size={19}/>}<span> SOUND {sound.enabled ? "ON" : "OFF"}</span></button></div>
-    <section className="story-chapter story-opening" aria-labelledby="story-title">
-      <div className="story-skyline" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/><i/></div>
-      <div className="story-opening-copy story-reveal"><p className="story-eyebrow">ST. JOSEPH’S COLLEGE · DEVAGIRI · MCA TECHFEST</p><p className="story-prologue">THE WILD CARD EXPERIENCE</p><h1 id="story-title">ENVI <em>NINE</em><span>.</span></h1><p className="story-lead">The city has a new wild card.<br/>This time, it’s <strong>you.</strong></p><a className="story-link" href="#story-walk">ENTER THE STORY <ArrowDown size={17}/></a></div>
-      <span className="story-issue" aria-hidden="true">ISSUE 09<br/>THE WILD CARD EDITION</span>
-    </section>
+  return <div className="arkham-story" ref={root}>
+    <div className="asylum-journey">
+      <div className="asylum-stage"><Suspense fallback={<div className="asylum-world asylum-world-fallback" aria-hidden="true"/>}><AsylumScene hallView={hallView} hallBay={hallBay} onPosterSelect={selectEvent}/></Suspense></div>
+      <div className="asylum-steps">
+        <section className="asylum-step asylum-step-arrival" aria-labelledby="arkham-title">
+          <div className="wrap asylum-step-frame">
+            <div className="arkham-topline"><a className="arkham-wordmark" href="#top" aria-label="ENVI Nine, back to top">ENVI<span>9</span><small>THE WILD CARD EDITION</small></a><span>ST. JOSEPH’S COLLEGE (AUTONOMOUS)<br/>DEVAGIRI · CALICUT</span></div>
+            <div className="asylum-hero-layout"><div className="asylum-step-copy asylum-hero-copy"><p className="arkham-overline"><span className="live-indicator"/> TRANSMISSION 09 / THE JOKER HAS THE KEYS</p><h1 id="arkham-title">Enter<br/><em>Arkham.</em></h1><p className="arkham-hero-lead">A different kind of madness is coming to Devagiri.</p><p className="arkham-hero-body">ENVI 9 is the techfest of the Department of Computer Science. Follow the Joker through an asylum of ideas, challenges and surprises.</p><div className="arkham-hero-actions"><a className="arkham-button" href="#events">Explore the programme</a><a className="arkham-text-link" href="#schedule">View two-day schedule</a></div></div><figure className="hero-portrait"><img src="/joker-cinema.jpg" alt="The Joker's painted face emerging from the dark" loading="eager"/><figcaption><span>SUBJECT 001</span><strong>THE JOKER</strong><span>STATUS / AT LARGE</span></figcaption></figure></div>
+            <div className="arkham-hero-bottom"><span>ENVI NINE / THE GATES ARE OPEN</span><a href="#gate">SCROLL TO APPROACH <span aria-hidden="true">↓</span></a><button type="button" className="sound-toggle" onClick={sound.toggle} aria-pressed={sound.enabled} aria-label={sound.enabled ? "Turn sound off" : "Turn sound on"}>{sound.enabled ? <Volume2 size={17}/> : <VolumeX size={17}/>} SOUND {sound.enabled ? "ON" : "OFF"}</button></div>
+          </div>
+        </section>
+        <section id="gate" className="asylum-step asylum-step-gate" aria-labelledby="gate-title"><div className="wrap asylum-step-frame asylum-align-right"><div className="asylum-step-copy gate-message"><p className="arkham-label">01 / THE GATE</p><h2 id="gate-title">The locks<br/>are <em>off.</em></h2><p>Someone opened Arkham after dark. The Joker left the door ajar and a challenge on the other side.</p><span className="gate-scribble" aria-hidden="true">HA HA HA</span></div></div></section>
+        <section id="threshold" className="asylum-step asylum-step-threshold" aria-labelledby="threshold-title"><div className="wrap asylum-step-frame"><div className="asylum-step-copy threshold-message"><p className="arkham-label">02 / THROUGH THE DOORS</p><h2 id="threshold-title">Every idea<br/>has a <em>way in.</em></h2><p>Step beyond the gate. The asylum halls are full of challenges, surprises and strange new possibilities.</p><a className="arkham-text-link" href="#hall">Enter the hall</a></div></div></section>
+        <section id="hall" className="asylum-step asylum-step-hall" aria-labelledby="hall-title">
+          <div className="wrap hall-gallery-frame">
+            <div className="hall-gallery-top">
+              <div className="hall-gallery-intro asylum-step-copy">
+                <p className="arkham-label">03 / THE EVENT WING</p>
+                <h2 id="hall-title">The walls have <em>plans.</em></h2>
+                <p>Turn toward a wall and open a poster. Event details remain previews until confirmed by the organizers.</p>
+              </div>
+              <div className="hall-view-controls" role="group" aria-label="Turn camera in the event wing">
+                {(["left", "centre", "right"] as const).map(view => <button key={view} type="button" aria-pressed={hallView === view} onClick={() => setHallView(view)}>{view === "centre" ? "Look ahead" : `${view === "left" ? "Left" : "Right"} wall`}</button>)}
+              </div>
+            </div>
+            <div className="hall-gallery-bottom">
+              <div className="hall-bay-heading"><p className="arkham-label">ARCH {String(hallBay + 1).padStart(2,"0")} / 03</p><p aria-live="polite">{hallView === "centre" ? "Both walls" : `${hallView === "left" ? "Left" : "Right"} wall in view`} · {bayEvents.length} events</p></div>
+              <div className="hall-gallery-posters" aria-label="Events in this arch">
+                {visibleBayEvents.map(event => <button key={event.id} type="button" className="hall-gallery-poster" onClick={() => selectEvent(event)}>
+                  <span>{event.kind} · Day {event.day}</span><strong>{event.title}</strong><small>Open event details</small>
+                </button>)}
+              </div>
+              <div className="hall-gallery-footer">
+                <div className="hall-bay-controls"><button type="button" onClick={() => setHallBay(value => Math.max(0,value - 1))} disabled={hallBay === 0}>Previous arch</button><button type="button" onClick={() => setHallBay(value => Math.min(2,value + 1))} disabled={hallBay === 2}>Next arch</button></div>
+                <a href="#events">View all eleven events</a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <EventQRModal event={selectedEvent} onClose={() => selectEvent(null)}/>
 
-    <section id="story-walk" className="story-chapter story-walk" aria-labelledby="walk-title">
-      <div className="story-walk-frame" aria-hidden="true"><div className="story-ink-cloud"/><div className="walk-figure"><img src="/joker-transparent.png" alt=""/></div><span className="walk-ground"/></div>
-      <div className="story-walk-copy story-reveal"><p className="story-eyebrow">01 / THE ARRIVAL</p><h2 id="walk-title">A grin enters <em>Devagiri.</em></h2><p>Some stories begin with a plan. This one begins with a wild card—and a campus full of minds ready to play it.</p><a href="#story-magic">TURN THE PAGE ↓</a></div>
-      <div className="story-walk-inset" aria-hidden="true"><img src="/joker-dc.jpg" alt=""/></div>
-      <div className="story-walk-number" aria-hidden="true">01 / 05</div>
+    <section id="characters" className="character-section wrap" aria-labelledby="characters-title">
+      <div className="character-heading arkham-scroll-reveal"><div><p className="arkham-label">ARKHAM / PERSONNEL RECORDS</p><h2 id="characters-title">Everyone has<br/><em>a part to play.</em></h2></div><p>Three figures. Three ways into the story. Open a file to meet the faces behind this year’s theme.</p></div>
+      <div className="character-layout arkham-scroll-reveal">
+        <div className="character-tabs" role="tablist" aria-label="Character files">{files.map((file, index) => <button key={file.id} type="button" id={"file-tab-" + index} role="tab" aria-selected={active === index} aria-controls="character-panel" tabIndex={active === index ? 0 : -1} onClick={() => choose(index)} onKeyDown={onTabKey}><span className="file-index">0{index + 1} / SUBJECT</span><strong>{file.name}</strong><span className="file-role">{file.role}</span></button>)}</div>
+        <div id="character-panel" className={"character-panel character-" + files[active].id} role="tabpanel" aria-labelledby={"file-tab-" + active} tabIndex={0}><div className="character-photo"><img src={files[active].image} alt={files[active].alt} loading="lazy"/></div><div className="character-panel-copy"><p className="arkham-label">CLASSIFIED / ENVI 9</p><blockquote>“{files[active].quote}”</blockquote><p>{files[active].note}</p></div></div>
+      </div>
     </section>
-
-    <section id="story-magic" className="story-chapter story-magic" aria-labelledby="magic-title">
-      <img className="story-magic-joker" src="/joker-transparent.png" alt="" aria-hidden="true" loading="lazy"/>
-      <div className="story-caption story-reveal"><span>02 / THE INVITATION</span><h2 id="magic-title">Watch the <em>hand.</em></h2><p>One little trick. A thousand possibilities. The stage is set for two days of inventive chaos.</p></div>
-      <button className={`magic-hand ${trick ? "is-open" : ""}`} type="button" onClick={magic} aria-label={trick ? "Close the magic hand" : "Open the magic hand to reveal a card"}><span className="magic-cuff"/><span className="magic-palm" aria-hidden="true"><svg viewBox="0 0 180 180"><defs><pattern id="hand-engraving" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(14)"><path d="M0 0v8M4 0v8" stroke="#181313" strokeWidth=".7"/></pattern></defs><path d="M44 137 33 101 Q28 88 38 83 Q46 78 52 87 L59 101 52 51 Q50 38 60 36 Q71 34 74 48 L80 91 76 31 Q76 17 88 17 Q100 17 101 31 L103 88 106 42 Q107 28 119 29 Q131 30 130 44 L127 94 139 65 Q145 53 156 58 Q167 63 160 75 L138 132 Q128 157 99 164 L74 162 Q55 159 44 137Z"/><path className="hand-hatch" d="M44 137 33 101 Q28 88 38 83 Q46 78 52 87 L59 101 52 51 Q50 38 60 36 Q71 34 74 48 L80 91 76 31 Q76 17 88 17 Q100 17 101 31 L103 88 106 42 Q107 28 119 29 Q131 30 130 44 L127 94 139 65 Q145 53 156 58 Q167 63 160 75 L138 132 Q128 157 99 164 L74 162 Q55 159 44 137Z"/></svg></span><span className="magic-secret" aria-hidden="true">ENVI<br/>9</span><span className="magic-instruction">{trick ? "AGAIN? ↻" : "TAP FOR A TRICK ✦"}</span></button>
-      <div className="story-floor" aria-hidden="true"/>
-    </section>
-
-    <section className="story-chapter story-cards" aria-labelledby="cards-title">
-      <div className="story-caption story-reveal"><span>03 / CHOOSE YOUR CHAOS</span><h2 id="cards-title">Pick a <em>card.</em></h2><p>Three doors. One festival. Which side of the deck are you on?</p></div>
-      <div className="story-card-deck" role="group" aria-label="Choose a festival card">{cards.map((card, index) => <button key={card.title} type="button" className={`story-pick-card ${chosen === index ? "selected" : ""}`} onClick={() => choose(index)} aria-pressed={chosen === index} style={{"--card-rotation": `${(index - 1) * 8}deg`} as React.CSSProperties}><span className="pick-corner">ENVI / 09 <span>{card.suit}</span></span><span className="pick-art"><img src={card.image} alt="" loading="lazy"/></span><strong>{card.title}</strong><span className="pick-detail">{chosen === index ? card.detail : "TAP TO REVEAL"}</span></button>)}</div>
-      <a className="story-underlink" href="#events">SEE ALL 11 EVENTS ↗</a>
-    </section>
-
-    <section className="story-chapter story-pop" aria-labelledby="pop-title">
-      <div className="story-caption story-reveal"><span>04 / EXPECT THE UNEXPECTED</span><h2 id="pop-title">Bang? <em>Gotcha.</em></h2><p>Every twist has another side. Go on—pull the trigger.</p></div>
-      <button type="button" className={`flag-gun ${gun ? "fired" : ""}`} onClick={fire} aria-label="Pull the toy revolver trigger and reveal a BANG flag"><svg viewBox="0 0 560 300" role="img" aria-label="Comic toy revolver"><path className="gun-outline" d="M78 102h154l36-36h66l-9 36h151v42H325l-28 24-25-9-46 25-26-25-37 9-22 83-61-10 14-105H78z"/><circle cx="261" cy="139" r="47"/><circle cx="261" cy="139" r="22"/><path d="M187 161l47 41 37-19"/><path d="M331 107h139"/></svg><span className="flag-stream" aria-hidden="true"><span>HA!<small>BANG?</small></span></span><span className="gun-prompt">{gun ? "ONE MORE? ↻" : "PULL THE TRIGGER"}</span></button>
-      <p className="story-safety">A cartoon gag. The only real danger is missing out.</p>
-    </section>
-
-    <section className="story-chapter story-finale" aria-labelledby="finale-title">
-      <img className="finale-joker-figure" src="/joker-transparent.png" alt="" aria-hidden="true" loading="lazy"/>
-      <div className="story-caption story-reveal"><span>05 / THE LAST REVEAL</span><h2 id="finale-title">The last <em>laugh.</em></h2><p>The Joker holds one final card. Flip it and find out whose move comes next.</p></div>
-      <motion.button className="finale-card" type="button" aria-label="Flip the final Joker card" aria-pressed={finale} onClick={flip} animate={{ rotateY: finale ? 180 : 0 }} transition={reduce ? {duration:0} : {type:"spring", stiffness:110, damping:20}}><span className="finale-face"><img src="/joker-dc.jpg" alt=""/><b>THE JOKER</b></span><span className="finale-face finale-back"><strong>YOUR<br/>MOVE.</strong><small>ENVI NINE · DEVAGIRI</small></span></motion.button>
-      <div className="finale-actions"><a href="#events">EXPLORE EVENTS ↗</a><a href="#schedule">VIEW SCHEDULE ↗</a></div>
-      <Sparkles className="finale-spark" aria-hidden="true"/>
-    </section>
-  </section>;
+  </div>;
 }

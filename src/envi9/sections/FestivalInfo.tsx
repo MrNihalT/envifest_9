@@ -3,10 +3,10 @@ import { BrandMark } from "../components/BrandMark";
 
 export function FestivalInfo() {
   return <footer id="info" className="info">
-    <div className="wrap footer-callout">YOUR NEXT<br/><em>WILD IDEA.</em><span>STARTS HERE.</span></div>
+    <div className="wrap footer-callout">THE GATES<br/><em>ARE OPEN.</em><span>THE NEXT MOVE IS YOURS.</span></div>
     <div className="wrap info-grid">
-      <div><p className="kicker"><span className="pink-rule"/> FEST INFO</p>
-        <h2 className="section-title">Meet us in <em>Devagiri.</em></h2></div>
+      <div><p className="kicker"><span className="pink-rule"/> THE REAL-WORLD LOCATION</p>
+        <h2 className="section-title">Find us in <em>Devagiri.</em></h2></div>
       <address><strong>Department of Computer Science</strong><br/>St. Joseph’s College (Autonomous)<br/>Devagiri, Calicut, Kerala<br/>
         <a className="map-link" href="https://www.google.com/maps/search/?api=1&query=St.+Joseph%27s+College+Devagiri+Calicut"><MapPin size={15}/>Find the college on Maps</a></address>
     </div>

@@ -9,6 +9,7 @@ import type { Envi9Event } from "../data/types";
 import { EventQRModal } from "../components/EventQRModal";
 
 const programme: Envi9Event[] = events;
+const previewImages = ["/arkham-gate-cinematic.png", "/arkham-hall-cinematic.png", "/arkham-overlook.webp", "/joker-cinema.jpg", "/harley-cinema.jpg", "/arkham-asylum-reference.webp"];
 const categories = ["All", "Build", "Battle", "Create", "Explore"] as const;
 type CategoryFilter = (typeof categories)[number];
 function hasPayment(event: Envi9Event) {
@@ -34,8 +35,8 @@ export function EventsSection() {
     return () => media.revert();
   }, {scope:section});
   return <section id="events" ref={section} aria-labelledby="events-title" className="programme-section wrap">
-    <p className="kicker"><span className="pink-rule"/> THE PROGRAMME</p>
-    <div className="programme-heading"><h2 className="section-title" id="events-title">Pick your <em>chaos.</em></h2><p>Eleven ways to play the wild card.</p></div>
+    <p className="kicker"><span className="pink-rule"/> INSIDE THE ASYLUM</p>
+    <div className="programme-heading"><h2 className="section-title" id="events-title">Choose your <em>challenge.</em></h2><p>A preview of eleven ways to enter the story.</p></div>
     <div className="preview-banner" role="note"><span className="preview-spark" aria-hidden="true">✦</span><p><strong>Preview lineup.</strong> Event names, formats and times are sample content. Dates, fees, venues and registration will be confirmed by the organizers.</p></div>
     <div className="event-filters" role="group" aria-label="Filter events">{categories.map(item => <button type="button" key={item} aria-pressed={category === item} onClick={() => setCategory(item)}>
       {category === item && <motion.span className="event-filter-active" layoutId="event-filter" transition={reduce ? {duration:0} : {type:"spring",stiffness:360,damping:32}}/>}
@@ -43,7 +44,7 @@ export function EventsSection() {
     </button>)}</div>
     <div className="event-grid" aria-live="polite">{visible.map((e,i) =>
       <article className="event-card" key={e.id} style={{"--card-index":i} as React.CSSProperties}>
-        <div className="event-poster"><img src={e.poster} alt="" width="1200" height="1599" loading="lazy"/><span className="poster-index">{String(i+1).padStart(2,"0")}</span><span className="poster-suit" aria-hidden="true">{["♦","♠","♥","♣"][i%4]}</span><span className="poster-overlay" aria-hidden="true"/></div>
+        <div className="event-poster"><img src={e.preview ? previewImages[i % previewImages.length] : e.poster} alt="" width="1792" height="1024" loading="lazy"/><span className="poster-index">FILE {String(i+1).padStart(2,"0")}</span><span className="poster-suit" aria-hidden="true">✕</span><span className="poster-overlay" aria-hidden="true"/></div>
         <div className="event-card-body"><div className="event-meta"><span>{e.kind}</span><span>DAY {e.day} / {e.time}</span></div>
           <h3>{e.title}</h3><p>{e.description}</p>
           <button className="event-open" type="button" onClick={() => select(e)} aria-label={`Explore ${e.title}`}><span>{hasPayment(e) ? "Register / Pay" : "Explore event"}</span><ArrowUpRight aria-hidden="true" size={19}/></button>
@@ -67,8 +68,8 @@ export function ScheduleTimeline() {
     tabs.current?.querySelector<HTMLButtonElement>("#day-" + next)?.focus();
   }
   return <section id="schedule" className="schedule-section wrap" aria-labelledby="schedule-title">
-    <div className="schedule-watermark" aria-hidden="true">SHOWTIME.</div>
-    <div className="schedule-head"><div><p className="kicker"><span className="pink-rule"/> THE TIMELINE</p><h2 className="section-title" id="schedule-title">The <em>schedule.</em></h2></div>
+    <div className="schedule-watermark" aria-hidden="true">AFTER DARK.</div>
+    <div className="schedule-head"><div><p className="kicker"><span className="pink-rule"/> TWO DAYS / ONE STORY</p><h2 className="section-title" id="schedule-title">The <em>schedule.</em></h2></div>
       <div className="day-tabs" role="tablist" aria-label="Festival day" ref={tabs}>{days.map(d =>
         <button key={d} id={`day-${d}`} role="tab" aria-selected={day === d} aria-controls={`programme-${d}`} tabIndex={d === day ? 0 : -1}
           onClick={() => setDay(d)} onKeyDown={keyboard}>

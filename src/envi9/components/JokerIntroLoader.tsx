@@ -30,7 +30,7 @@ export function JokerIntroLoader({ onReveal }: JokerIntroLoaderProps) {
       return;
     }
 
-    const imageReady = Promise.allSettled(["/joker-dc.jpg"].map(src => {
+    const imageReady = Promise.allSettled(["/asylum-storm-sky.png"].map(src => {
       const image = new Image();
       image.src = src;
       return image.decode();
@@ -38,8 +38,8 @@ export function JokerIntroLoader({ onReveal }: JokerIntroLoaderProps) {
     const fontsReady = document.fonts?.ready ?? Promise.resolve();
     let minimumTimer: ReturnType<typeof setTimeout> | undefined;
     let limitTimer: ReturnType<typeof setTimeout> | undefined;
-    const minimum = new Promise<void>(resolve => { minimumTimer = setTimeout(resolve, 2300); });
-    const limit = new Promise<void>(resolve => { limitTimer = setTimeout(resolve, 2850); });
+    const minimum = new Promise<void>(resolve => { minimumTimer = setTimeout(resolve, 1200); });
+    const limit = new Promise<void>(resolve => { limitTimer = setTimeout(resolve, 1800); });
     let cancelled = false;
 
     Promise.all([minimum, Promise.race([Promise.allSettled([imageReady, fontsReady]), limit])])
