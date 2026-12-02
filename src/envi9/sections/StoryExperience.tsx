@@ -20,7 +20,12 @@ export function StoryExperience() {
   const [selectedEvent, selectEvent] = useState<Envi9Event | null>(null);
   const sound = useStorySound();
   const currentPoster = galleryEvents[hallPoster];
-  const chooseWall = (view: HallView) => { setHallView(view); if (view !== "ahead") setHallPoster(view === "right" ? 1 : 0); };
+  const chooseWall = (view: HallView) => {
+    setHallView(view);
+    // The 3D scene owns the active file while scrolling. Static fallback
+    // needs an explicit first file because its scroll camera is disabled.
+    if (view !== "ahead" && matchMedia("(prefers-reduced-motion: reduce)").matches) setHallPoster(view === "right" ? 1 : 0);
+  };
 
   useGSAP(() => {
     const media = gsap.matchMedia();
@@ -34,16 +39,16 @@ export function StoryExperience() {
 
   return <div className="arkham-story" ref={root}>
     <div className="asylum-journey">
-      <div className="asylum-stage"><Suspense fallback={<div className="asylum-world asylum-world-fallback" aria-hidden="true"/>}><AsylumScene hallView={hallView} hallPoster={hallPoster} onPosterChange={setHallPoster} onPosterSelect={selectEvent}/></Suspense></div>
+      <div className="asylum-stage"><Suspense fallback={<div className="asylum-world asylum-world-fallback" aria-hidden="true"/>}><AsylumScene hallView={hallView} hallPoster={hallPoster} onPosterChange={setHallPoster} onPosterSelect={selectEvent} onGateOpen={sound.playGate}/></Suspense></div>
       <div className="asylum-steps">
         <section className="asylum-step asylum-step-arrival" aria-labelledby="arkham-title">
           <div className="wrap asylum-step-frame">
             <div className="arkham-topline"><a className="arkham-wordmark" href="#top" aria-label="ENVI Nine, back to top">ENVI<span>9</span><small>THE WILD CARD EDITION</small></a><span>ST. JOSEPH’S COLLEGE (AUTONOMOUS)<br/>DEVAGIRI · CALICUT</span></div>
-            <div className="asylum-hero-layout"><div className="asylum-step-copy asylum-hero-copy"><p className="arkham-overline"><span className="live-indicator"/> TRANSMISSION 09 / THE JOKER HAS THE KEYS</p><h1 id="arkham-title">Enter<br/><em>Arkham.</em></h1><p className="arkham-hero-lead">A different kind of madness is coming to Devagiri.</p><p className="arkham-hero-body">ENVI 9 is the techfest of the Department of Computer Science. Follow the Joker through an asylum of ideas, challenges and surprises.</p><div className="arkham-hero-actions"><a className="arkham-button" href="#events">Explore the programme</a><a className="arkham-text-link" href="#schedule">View two-day schedule</a></div></div><figure className="hero-portrait"><img src="/joker-cinema.jpg" alt="The Joker's painted face emerging from the dark" loading="eager"/><figcaption><span>SUBJECT 001</span><strong>THE JOKER</strong><span>STATUS / AT LARGE</span></figcaption></figure></div>
-            <div className="arkham-hero-bottom"><span>ENVI NINE / THE GATES ARE OPEN</span><a href="#gate">SCROLL TO APPROACH <span aria-hidden="true">↓</span></a><button type="button" className="sound-toggle" onClick={sound.toggle} aria-pressed={sound.enabled} aria-label={sound.enabled ? "Turn footsteps off" : "Turn footsteps on"}>{sound.enabled ? <Volume2 size={17}/> : <VolumeX size={17}/>} FOOTSTEPS {sound.enabled ? "ON" : "OFF"}</button></div>
+            <div className="asylum-hero-layout"><div className="asylum-step-copy asylum-hero-copy"><p className="arkham-overline"><span className="live-indicator"/> TRANSMISSION 09 / THE JOKER HAS THE KEYS</p><h1 id="arkham-title">Enter<br/><em>Arkham.</em></h1><p className="arkham-hero-lead">A different kind of madness is coming to Devagiri.</p><p className="arkham-hero-body">ENVI 9 is the techfest of the Department of Computer Science. Follow the Joker through an asylum of ideas, challenges and surprises.</p><div className="arkham-hero-actions"><a className="arkham-button" href="#events">Explore the programme</a><a className="arkham-text-link" href="#schedule">View two-day schedule</a></div></div></div>
+            <div className="arkham-hero-bottom"><span>ENVI NINE / THE GATES ARE OPEN</span><a href="#gate">SCROLL TO APPROACH <span aria-hidden="true">↓</span></a><button type="button" className="sound-toggle" onClick={sound.toggle} aria-pressed={sound.enabled} aria-label={sound.enabled ? "Turn site sound off" : "Turn site sound on"}>{sound.enabled ? <Volume2 size={17}/> : <VolumeX size={17}/>} SOUND {sound.enabled ? "ON" : "OFF"}</button></div>
           </div>
         </section>
-        <section id="gate" className="asylum-step asylum-step-gate" aria-labelledby="gate-title"><div className="wrap asylum-step-frame asylum-align-right"><div className="asylum-step-copy gate-message"><p className="arkham-label">01 / THE GATE</p><h2 id="gate-title">The locks<br/>are <em>off.</em></h2><p>Someone opened Arkham after dark. The Joker left the door ajar and a challenge on the other side.</p><span className="gate-scribble" aria-hidden="true">HA HA HA</span></div></div></section>
+        <section id="gate" className="asylum-step asylum-step-gate" aria-labelledby="gate-title"><div className="wrap asylum-step-frame asylum-align-right"><div className="asylum-step-copy gate-message"><p className="arkham-label">01 / THE GATE</p><h2 id="gate-title">The locks<br/>are <em>off.</em></h2><p>Someone opened Arkham after dark. The Joker left the door ajar and a challenge on the other side.</p></div></div></section>
         <section id="threshold" className="asylum-step asylum-step-threshold" aria-label="Through the doors"/>
         <section id="hall" className="asylum-step asylum-step-hall" data-view={hallView} aria-label="Explore the event wing">
           <div className="wrap hall-gallery-frame">

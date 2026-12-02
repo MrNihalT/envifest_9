@@ -80,12 +80,14 @@ export function JokerIntroLoader({ onReveal }: JokerIntroLoaderProps) {
       <div className="intro-asylum-gate" aria-hidden="true"><span/><span/></div>
       <div className="intro-topline"><span>ST. JOSEPH’S COLLEGE (AUTONOMOUS)</span><span>DEPARTMENT OF COMPUTER SCIENCE</span></div>
       <div className="intro-asylum-copy">
+        <div className="intro-case-file"><span>CASE FILE / 009</span><span>ACCESS GRANTED</span></div>
         <p className="intro-case">ENVI 9 <span>·</span> THE WILD CARD EDITION</p>
-        <div className="intro-asylum-title">THE GATES<br/><em>ARE OPEN.</em></div>
-        <p className="intro-asylum-note">A message from inside Arkham.<br/>Follow the Joker in.</p>
+        <div className="intro-asylum-title">WELCOME<br/>TO <em>ARKHAM.</em></div>
+        <div className="intro-asylum-seal" aria-hidden="true"><span>9</span><i/></div>
+        <p className="intro-asylum-note">THE JOKER LEFT THE GATE UNLOCKED.</p>
         <span className="intro-asylum-line" aria-hidden="true" />
       </div>
-      <div className="intro-bottomline"><span>ENVI / 09</span><button type="button" onClick={() => { skipped.current = true; finish(); }}>Skip intro</button></div>
+      <div className="intro-bottomline"><span>ARKHAM ASYLUM / DEVAGIRI</span><button type="button" onClick={() => { skipped.current = true; finish(); }}>Skip intro ↗</button></div>
     </motion.div>}
   </AnimatePresence>;
 }
