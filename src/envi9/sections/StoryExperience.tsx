@@ -17,6 +17,7 @@ export function StoryExperience() {
   const root = useRef<HTMLDivElement>(null);
   const [hallView, setHallView] = useState<HallView>("left");
   const [hallPoster, setHallPoster] = useState(1);
+  const [hallArtwork, setHallArtwork] = useState<HallView | null>(null);
   const [scheduleInView, setScheduleInView] = useState(false);
   const [selectedEvent, selectEvent] = useState<Envi9Event | null>(null);
   const sound = useStorySound();
@@ -41,7 +42,7 @@ export function StoryExperience() {
 
   return <div className="arkham-story" ref={root}>
     <div className="asylum-journey">
-      <div className="asylum-stage"><Suspense fallback={<div className="asylum-world asylum-world-fallback" aria-hidden="true"/>}><AsylumScene hallView={hallView} hallPoster={hallPoster} onViewChange={chooseWall} onPosterChange={setHallPoster} onPosterSelect={selectEvent} onScheduleView={setScheduleInView} onWalk={sound.walk}/></Suspense></div>
+      <div className="asylum-stage"><Suspense fallback={<div className="asylum-world asylum-world-fallback" aria-hidden="true"/>}><AsylumScene hallView={hallView} hallPoster={hallPoster} onViewChange={chooseWall} onPosterChange={setHallPoster} onPosterSelect={selectEvent} onScheduleView={setScheduleInView} onArtworkChange={setHallArtwork} onWalk={sound.walk}/></Suspense></div>
       <div className="asylum-steps">
         <section className="asylum-step asylum-step-arrival" aria-labelledby="arkham-title">
           <div className="wrap asylum-step-frame">
@@ -50,7 +51,7 @@ export function StoryExperience() {
             <div className="arkham-hero-bottom"><span>ENVI NINE / THE GATES ARE OPEN</span><a href="#gate">SCROLL TO APPROACH <span aria-hidden="true">↓</span></a><button type="button" className="sound-toggle" onClick={sound.toggle} aria-pressed={sound.enabled} aria-label={!sound.enabled ? "Turn site sound on" : sound.active ? "Turn site sound off" : "Tap to start site sound"}>{sound.enabled ? <Volume2 size={17}/> : <VolumeX size={17}/>} {sound.active ? "SOUND ON" : sound.enabled ? "TAP FOR SOUND" : "SOUND OFF"}</button></div>
           </div>
         </section>
-        <section id="gate" className="asylum-step asylum-step-gate" aria-labelledby="gate-title"><div className="wrap asylum-step-frame asylum-align-right"><div className="asylum-step-copy gate-message"><p className="arkham-label">01 / THE GATE</p><h2 id="gate-title">The locks<br/>are <em>off.</em></h2><p>Someone opened Arkham after dark. The Joker left the door ajar and a challenge on the other side.</p></div></div></section>
+        <section id="gate" className="asylum-step asylum-step-gate" aria-label="Approach the asylum gates"/>
         <section id="threshold" className="asylum-step asylum-step-threshold" aria-label="Through the doors"/>
         <section id="hall" className="asylum-step asylum-step-hall" data-view={hallView} aria-label="Explore the event wing">
           <div className="wrap hall-gallery-frame">
@@ -62,8 +63,8 @@ export function StoryExperience() {
             <span className="hall-touch-hint">Swipe sideways to turn · swipe up or down to walk</span>
             <span className="hall-key-hint" aria-hidden="true">← Left wall · Right wall →</span>
             <div className="hall-navigation" aria-live="polite">
-              {scheduleInView && hallView === "left" ? <a className="hall-current-event" href="#schedule"><span>FINAL FRAME / LEFT WALL</span><strong>The programme</strong><span>Open the two-day schedule ↗</span></a> : <button type="button" className="hall-current-event" onClick={() => selectEvent(hallView === "ahead" ? galleryEvents[0] : currentPoster)}><span>FILE {String((hallView === "ahead" ? 0 : hallPoster) + 1).padStart(2,"0")} / {hallView === "ahead" ? "MAIN HALL" : `${hallView.toUpperCase()} WALL`}</span><strong>{hallView === "ahead" ? galleryEvents[0].title : currentPoster.title}</strong><span>Open event details ↗</span></button>}
-              <span className="hall-scroll-hint">{scheduleInView && hallView === "left" ? "Continue down for the full schedule ↓" : hallView === "ahead" ? "Scroll forward to leave the event wing." : "Scroll to the next wall poster ↓"}</span>
+              {scheduleInView && hallView === "left" ? <a className="hall-current-event" href="#schedule"><span>FINAL FRAME / LEFT WALL</span><strong>The programme</strong><span>Open the two-day schedule ↗</span></a> : hallArtwork === hallView && hallView !== "ahead" ? <div className="hall-current-event"><span>FIRST BAY / {hallView.toUpperCase()} WALL</span><strong>{hallView === "left" ? "The Joker" : "Harley Quinn"}</strong><span>Scroll forward to the event files ↓</span></div> : <button type="button" className="hall-current-event" onClick={() => selectEvent(hallView === "ahead" ? galleryEvents[0] : currentPoster)}><span>FILE {String((hallView === "ahead" ? 0 : hallPoster) + 1).padStart(2,"0")} / {hallView === "ahead" ? "MAIN HALL" : `${hallView.toUpperCase()} WALL`}</span><strong>{hallView === "ahead" ? galleryEvents[0].title : currentPoster.title}</strong><span>Open event details ↗</span></button>}
+              <span className="hall-scroll-hint">{scheduleInView && hallView === "left" ? "Continue down for the full schedule ↓" : hallView === "ahead" ? "Scroll forward to leave the event wing." : hallArtwork === hallView ? "Scroll to the first wall poster ↓" : "Scroll to the next wall poster ↓"}</span>
               <a className="hall-schedule-link" href="#schedule">View the schedule ↗</a>
             </div>
           </div>

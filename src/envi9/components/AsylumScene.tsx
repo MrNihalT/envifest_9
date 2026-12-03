@@ -10,7 +10,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 type Stop = { at: number; position: [number, number, number]; look: [number, number, number] };
 type HallView = "left" | "ahead" | "right";
-type AsylumSceneProps = { hallView: HallView; hallPoster: number; onViewChange: (view: HallView) => void; onPosterChange: (index: number) => void; onPosterSelect: (event: Envi9Event) => void; onScheduleView: (visible: boolean) => void; onWalk: (distance: number) => void };
+type AsylumSceneProps = { hallView: HallView; hallPoster: number; onViewChange: (view: HallView) => void; onPosterChange: (index: number) => void; onPosterSelect: (event: Envi9Event) => void; onScheduleView: (visible: boolean) => void; onArtworkChange: (view: HallView | null) => void; onWalk: (distance: number) => void };
 const galleryEvents = events as Envi9Event[];
 
 const stops: Stop[] = [
@@ -123,14 +123,14 @@ function gateLetteringTexture() {
     ctx.save();
     ctx.translate((x + 7) / 14 * canvas.width, (12.1 - y) / 5.8 * canvas.height);
     ctx.rotate(x / 7 * .33);
-    // A narrow iron highlight separates the black serif letters from the night sky.
-    ctx.lineWidth = 9;
-    ctx.strokeStyle = "#a7a99e";
+    // Warm brass matches the clock rim while the dark keyline keeps the letters legible.
+    ctx.lineWidth = 11;
+    ctx.strokeStyle = "#090c0a";
     ctx.strokeText(letter, 0, 0);
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = "#050707";
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#d6b778";
     ctx.strokeText(letter, 0, 0);
-    ctx.fillStyle = "#0a0e0d";
+    ctx.fillStyle = "#b08c59";
     ctx.fillText(letter, 0, 0);
     ctx.restore();
   }
@@ -251,37 +251,6 @@ function interiorTexture(floor = false) {
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
   texture.anisotropy = 4;
   if (floor) texture.repeat.set(3, 12);
-  return texture;
-}
-
-function batmanPaintTexture() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 640;
-  const ctx = canvas.getContext("2d")!;
-  let seed = 3191;
-  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  ctx.translate(512, 305);
-  ctx.rotate(-.08);
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = "#aeb9a599";
-  ctx.font = "900 132px Impact, sans-serif";
-  ctx.fillText("THE BAT", 0, -80);
-  ctx.fillText("IS WATCHING", 0, 70);
-  ctx.fillStyle = "#aeb9a560";
-  for (let i = 0; i < 1200; i++) {
-    const x = (random() - .5) * 900, y = (random() - .5) * 390;
-    ctx.fillRect(x, y, random() * 5 + 1, random() * 18 + 1);
-  }
-  ctx.strokeStyle = "#8e2832a8";
-  ctx.lineWidth = 16;
-  ctx.beginPath();
-  ctx.moveTo(-260, 170);
-  ctx.quadraticCurveTo(20, 225, 310, 160);
-  ctx.stroke();
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
 }
 
@@ -425,64 +394,6 @@ function scheduleBoardTexture() {
   return texture;
 }
 
-function redCrossTexture() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 768; canvas.height = 1024;
-  const ctx = canvas.getContext("2d")!;
-  let seed = 9357;
-  const random = () => ((seed = seed * 16807 % 2147483647) / 2147483647);
-  ctx.lineCap = "round";
-  for (const direction of [-1, 1]) {
-    for (let pass = 0; pass < 5; pass++) {
-      ctx.strokeStyle = pass % 2 ? "#880b14bd" : "#55070bdc";
-      ctx.lineWidth = 9 + random() * 18;
-      ctx.beginPath();
-      for (let step = 0; step <= 22; step++) {
-        const t = step / 22;
-        const x = direction === 1 ? 106 + t * 558 : 662 - t * 558;
-        const y = 125 + t * 750;
-        const jitter = (random() - .5) * (pass ? 21 : 11);
-        if (step === 0) ctx.moveTo(x + jitter, y); else ctx.lineTo(x + jitter, y + jitter);
-      }
-      ctx.stroke();
-    }
-  }
-  for (let i = 0; i < 190; i++) {
-    const x = 55 + random() * 660, y = 85 + random() * 850;
-    const nearStroke = Math.abs(x - (106 + (y - 125) / 750 * 558)) < 120 || Math.abs(x - (662 - (y - 125) / 750 * 558)) < 120;
-    if (!nearStroke && random() > .12) continue;
-    ctx.fillStyle = random() > .55 ? "#7c0b14bc" : "#4b060acb";
-    ctx.beginPath(); ctx.ellipse(x, y, 1 + random() * 7, 1 + random() * 5, random() * 3, 0, Math.PI * 2); ctx.fill();
-    if (random() > .88) {
-      ctx.fillRect(x, y, 2 + random() * 3, 20 + random() * 90);
-    }
-  }
-  return new THREE.CanvasTexture(canvas);
-}
-
-function muralWearTexture() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 512; canvas.height = 768;
-  const ctx = canvas.getContext("2d")!;
-  let seed = 3409;
-  const random = () => ((seed = seed * 16807 % 2147483647) / 2147483647);
-  ctx.fillStyle = "#fff";
-  ctx.beginPath(); ctx.moveTo(48, 65);
-  for (let x = 48; x <= 475; x += 24) ctx.lineTo(x, 28 + random() * 58);
-  for (let y = 80; y <= 705; y += 26) ctx.lineTo(472 + random() * 26, y);
-  for (let x = 480; x >= 35; x -= 24) ctx.lineTo(x, 692 + random() * 48);
-  for (let y = 705; y >= 75; y -= 26) ctx.lineTo(18 + random() * 32, y);
-  ctx.closePath(); ctx.fill();
-  ctx.globalCompositeOperation = "destination-out";
-  for (let i = 0; i < 580; i++) {
-    const x = random() * 512, y = random() * 768;
-    ctx.globalAlpha = .12 + random() * .4;
-    ctx.fillRect(x, y, .5 + random() * 12, .5 + random() * 3);
-  }
-  ctx.globalAlpha = 1;
-  return new THREE.CanvasTexture(canvas);
-}
-
 function floorStainTexture() {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 512;
@@ -551,7 +462,6 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
     joker: textureLoader.load("/joker-wall-mural.png"),
     harley: textureLoader.load("/harley-wall-mural.png"),
     drip: textureLoader.load("/joker-drip-graffiti.png"),
-    batman: batmanPaintTexture(),
   };
   Object.values(muralMaps).forEach(texture => { texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = mobile ? 2 : 4; });
   const floorMaskMaps = [
@@ -564,10 +474,8 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
   harleyGateMap.colorSpace = THREE.SRGBColorSpace;
   harleyGateMap.anisotropy = mobile ? 2 : 4;
   const archiveMap = textureLoader.load("/asylum-archive-duo.jpg");
-  const batmanPhoto = textureLoader.load("/batman-wall-reference.jpg");
-  [archiveMap, batmanPhoto].forEach(texture => { texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = mobile ? 2 : 4; });
-  const wearMap = muralWearTexture();
-  const crossMap = redCrossTexture();
+  archiveMap.colorSpace = THREE.SRGBColorSpace;
+  archiveMap.anisotropy = mobile ? 2 : 4;
   const stainMap = floorStainTexture();
   const paintMaps = { laugh: graffitiTexture("laugh"), harley: graffitiTexture("harley") };
   const wantedMaterial = new THREE.MeshBasicMaterial({ map: wantedMap, toneMapped: false, side: THREE.DoubleSide });
@@ -894,8 +802,8 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
   box(0, .06, -58, 18, .12, 72, tiles);
   box(0, 11.2, -64, 18.2, .45, 60, corridorStone);
   box(0, 5.5, -94, 18.2, 11, .6, corridorStone);
-  box(0, 4, -93.5, 4.8, 8, .22, iron);
-  arch(0, 8.2, -93.1, 5.4, 2.4, facadeTrim);
+  box(0, 4.45, -93.5, 6.9, 8.9, .22, iron);
+  arch(0, 8.65, -93.1, 7.4, 2.4, facadeTrim);
   // One continuous aged surface runs behind every file on each side of the hall.
   for (const side of [-1, 1]) {
     const geometry = new THREE.PlaneGeometry(56, 9.15);
@@ -944,32 +852,11 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
     }
     box(0, 10.7, z, .58, .5, .8, brass);
   }
-  // Transparent paint lives on the plaster between event files; the posters stay unobstructed.
-  mountMural("joker", -8.34, 4.35, -41, 5.9, 4.43, Math.PI / 2);
-  mountMural("harley", 8.34, 4.35, -41, 5.9, 4.43, -Math.PI / 2);
-  mountMural("batman", 8.34, 7.9, -65, 3.2, 2, -Math.PI / 2);
-  // The far wall uses two painted provocations, leaving the entrance portraits unique.
-  mountMural("drip", -5.7, 5.05, -93.07, 4.6, 5.8, 0);
+  // The first open bays are visible from the mobile hall camera and carry the character paintings.
+  mountMural("joker", -8.34, 4.35, -49, 5.9, 4.43, Math.PI / 2);
+  mountMural("harley", 8.34, 4.35, -49, 5.9, 4.43, -Math.PI / 2);
+  mountMural("drip", -5.7, 5.05, -93.07, 3.3, 4.1, 0);
   archiveFrame(8.31, 4.55, -81, 3.5, 4.5, archiveMap, 1);
-  const batmanGeometry = new THREE.PlaneGeometry(4.55, 6.9);
-  const batmanMaterial = new THREE.ShaderMaterial({
-    uniforms: { uPortrait: { value: batmanPhoto }, uWear: { value: wearMap } },
-    vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: "uniform sampler2D uPortrait; uniform sampler2D uWear; varying vec2 vUv; void main(){ vec3 source = texture2D(uPortrait, vUv).rgb; float light = dot(source, vec3(.27,.58,.15)); float tone = floor(clamp(pow(light, .66) * 6.0, 0.0, 5.0)) / 5.0; float grain = fract(sin(dot(floor(vUv * vec2(440.0,660.0)), vec2(12.9898,78.233))) * 43758.5453); vec3 pigment = mix(vec3(.13,.15,.14), vec3(.80,.81,.76), tone) * (.91 + grain * .13); float wear = texture2D(uWear, vUv).a; gl_FragColor = vec4(pigment, wear * .93); }",
-    transparent: true, depthWrite: false, side: THREE.DoubleSide,
-  });
-  geometries.push(batmanGeometry); materials.push(batmanMaterial);
-  const batmanPainting = new THREE.Mesh(batmanGeometry, batmanMaterial);
-  batmanPainting.position.set(5.65, 5.2, -93.035);
-  batmanPainting.renderOrder = 3;
-  scene.add(batmanPainting);
-  const crossGeometry = new THREE.PlaneGeometry(5.2, 7.4);
-  const crossMaterial = new THREE.MeshBasicMaterial({ map: crossMap, color: 0xc7aaa0, transparent: true, depthWrite: false, toneMapped: false });
-  geometries.push(crossGeometry); materials.push(crossMaterial);
-  const cross = new THREE.Mesh(crossGeometry, crossMaterial);
-  cross.position.set(5.65, 5.2, -93.01);
-  cross.renderOrder = 4;
-  scene.add(cross);
   droppedMask(0, -3.15, -53, -.45, 2.25, 2.45);
   const stainMaterial = new THREE.MeshBasicMaterial({ map: stainMap, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
   materials.push(stainMaterial);
@@ -1015,16 +902,16 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
   galleryEvents.forEach((event, index) => {
     const ahead = index === 0;
     const side = index % 2 === 1 ? -1 : 1;
-    const z = ahead ? -92.87 : -49 - Math.floor((index - 1) / 2) * 8;
+    const z = ahead ? -92.87 : -57 - Math.floor((index - 1) / 2) * 8;
     const frame = new THREE.Group();
-    frame.position.set(ahead ? 0 : side * 8.36, ahead ? 4.25 : 4, z);
+    frame.position.set(ahead ? 0 : side * 8.36, ahead ? 4.65 : 4, z);
     frame.rotation.y = ahead ? 0 : side === -1 ? Math.PI / 2 : -Math.PI / 2;
     scene.add(frame);
-    box(0, 0, -.15, ahead ? 4.45 : 3.9, ahead ? 6.15 : 5.15, .2, iron, frame);
-    box(0, 0, -.025, ahead ? 4.15 : 3.6, ahead ? 5.85 : 4.85, .06, clockRim, frame);
+    box(0, 0, -.15, ahead ? 6.5 : 3.9, ahead ? 7.6 : 5.15, .2, iron, frame);
+    box(0, 0, -.025, ahead ? 6.2 : 3.6, ahead ? 7.3 : 4.85, .06, clockRim, frame);
     const texture = posterTexture(event, index);
     posterTextures.push(texture);
-    const geometry = new THREE.PlaneGeometry(ahead ? 3.95 : 3.42, ahead ? 5.67 : 4.67);
+    const geometry = new THREE.PlaneGeometry(ahead ? 5.98 : 3.42, ahead ? 7.08 : 4.67);
     const material = new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide, toneMapped: false });
     geometries.push(geometry);
     materials.push(material);
@@ -1033,8 +920,8 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
     poster.userData.eventIndex = index;
     frame.add(poster);
     posterMeshes.push(poster);
-    box(0, ahead ? 3.02 : 2.52, .03, ahead ? 4.6 : 4.1, .12, .22, facadeTrim, frame);
-    box(0, ahead ? -3.02 : -2.52, .03, ahead ? 4.6 : 4.1, .12, .22, facadeTrim, frame);
+    box(0, ahead ? 3.72 : 2.52, .03, ahead ? 6.65 : 4.1, .12, .22, facadeTrim, frame);
+    box(0, ahead ? -3.72 : -2.52, .03, ahead ? 6.65 : 4.1, .12, .22, facadeTrim, frame);
   });
   // A physical wall frame previews the programme; the accessible full schedule stays below.
   const scheduleTexture = scheduleBoardTexture();
@@ -1066,14 +953,14 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
     }
   }
 
-  return { leaves, posterMeshes, scheduleBoard, dispose: () => { stoneMap.dispose(); hallStoneMap.dispose(); roofMap.dispose(); groundMap.dispose(); wallMap.dispose(); tileMap.dispose(); Object.values(muralMaps).forEach(texture => texture.dispose()); floorMaskMaps.forEach(texture => texture.dispose()); wantedMap.dispose(); harleyGateMap.dispose(); archiveMap.dispose(); batmanPhoto.dispose(); wearMap.dispose(); crossMap.dispose(); stainMap.dispose(); paintMaps.laugh.dispose(); paintMaps.harley.dispose(); gateLetters.dispose(); ivyMap.dispose(); crackMap.dispose(); windowCrackMap.dispose(); posterTextures.forEach(texture => texture.dispose()); geometries.forEach(geometry => geometry.dispose()); materials.forEach(material => material.dispose()); } };
+  return { leaves, posterMeshes, scheduleBoard, dispose: () => { stoneMap.dispose(); hallStoneMap.dispose(); roofMap.dispose(); groundMap.dispose(); wallMap.dispose(); tileMap.dispose(); Object.values(muralMaps).forEach(texture => texture.dispose()); floorMaskMaps.forEach(texture => texture.dispose()); wantedMap.dispose(); harleyGateMap.dispose(); archiveMap.dispose(); stainMap.dispose(); paintMaps.laugh.dispose(); paintMaps.harley.dispose(); gateLetters.dispose(); ivyMap.dispose(); crackMap.dispose(); windowCrackMap.dispose(); posterTextures.forEach(texture => texture.dispose()); geometries.forEach(geometry => geometry.dispose()); materials.forEach(material => material.dispose()); } };
 }
 
-export function AsylumScene({ hallView, hallPoster, onViewChange, onPosterChange, onPosterSelect, onScheduleView, onWalk }: AsylumSceneProps) {
+export function AsylumScene({ hallView, hallPoster, onViewChange, onPosterChange, onPosterSelect, onScheduleView, onArtworkChange, onWalk }: AsylumSceneProps) {
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const gallery = useRef({ hallView, hallPoster, onViewChange, onPosterChange, onPosterSelect, onScheduleView, onWalk });
-  gallery.current = { hallView, hallPoster, onViewChange, onPosterChange, onPosterSelect, onScheduleView, onWalk };
+  const gallery = useRef({ hallView, hallPoster, onViewChange, onPosterChange, onPosterSelect, onScheduleView, onArtworkChange, onWalk });
+  gallery.current = { hallView, hallPoster, onViewChange, onPosterChange, onPosterSelect, onScheduleView, onArtworkChange, onWalk };
   useGSAP(() => {
     const element = host.current;
     const journey = element?.closest<HTMLDivElement>(".asylum-journey");
@@ -1132,7 +1019,12 @@ export function AsylumScene({ hallView, hallPoster, onViewChange, onPosterChange
       const side = index % 2 === 1 ? -1 : 1;
       const depth = Math.floor((index - 1) / 2);
       const x = -side * (element.clientWidth < 700 ? 3.1 : .7);
-      return { x, z: -47.5 - depth * 8, yaw: -side * Math.atan2(8.36 + Math.abs(x), 1.5) };
+      return { x, z: -55.5 - depth * 8, yaw: -side * Math.atan2(8.36 + Math.abs(x), 1.5) };
+    };
+    const muralPose = (view: HallView) => {
+      const side = view === "left" ? -1 : 1;
+      const x = -side * (element.clientWidth < 700 ? 3.1 : .7);
+      return { x, z: -47.5, yaw: -side * Math.atan2(8.36 + Math.abs(x), 1.5) };
     };
     const viewMotion = posterPose(gallery.current.hallPoster || 1);
     const state = { progress: 0, hallProgress: 0 };
@@ -1146,25 +1038,31 @@ export function AsylumScene({ hallView, hallPoster, onViewChange, onPosterChange
     };
     // Leave a full stretch of the hall for the programme frame before the
     // following HTML schedule starts entering the viewport.
+    const muralEnd = .14;
     const scheduleStart = .72;
     const scheduleActive = () => gallery.current.hallView === "left" && state.hallProgress >= scheduleStart;
+    const artworkActive = () => gallery.current.hallView !== "ahead" && state.hallProgress < muralEnd;
     const galleryPose = () => {
       const view = gallery.current.hallView;
       if (view === "ahead") return { x: 0, z: -43 - state.hallProgress * 40, yaw: 0 };
+      if (artworkActive()) return muralPose(view);
       const route = wallRoute(view);
       if (view === "left") {
         if (scheduleActive()) return schedulePose();
-        return posterPose(route[Math.min(route.length - 1, Math.floor(state.hallProgress / (scheduleStart / route.length)))]);
+        return posterPose(route[Math.min(route.length - 1, Math.floor((state.hallProgress - muralEnd) / ((scheduleStart - muralEnd) / route.length)))]);
       }
-      const cursor = state.hallProgress * (route.length - 1);
+      const cursor = (state.hallProgress - muralEnd) / (1 - muralEnd) * (route.length - 1);
       return posterPose(route[Math.min(route.length - 1, Math.round(cursor))]);
     };
     let reportedPoster = gallery.current.hallPoster;
     let reportedSchedule = false;
+    let reportedArtwork: HallView | null = null;
     const reportPoster = () => {
       const atSchedule = scheduleActive();
       if (atSchedule !== reportedSchedule) { reportedSchedule = atSchedule; gallery.current.onScheduleView(atSchedule); }
-      if (gallery.current.hallView === "ahead" || atSchedule) return;
+      const artwork = artworkActive() ? gallery.current.hallView : null;
+      if (artwork !== reportedArtwork) { reportedArtwork = artwork; gallery.current.onArtworkChange(artwork); }
+      if (gallery.current.hallView === "ahead" || atSchedule || artwork) return;
       const route = wallRoute(gallery.current.hallView);
       // The label follows the damped camera, not the faster raw scroll progress.
       const index = route.reduce((nearest, candidate) =>
@@ -1212,9 +1110,10 @@ export function AsylumScene({ hallView, hallPoster, onViewChange, onPosterChange
       hasCameraPose = true;
       camera.lookAt(target);
       const posterActive = progress > .98;
-      surface.tabIndex = posterActive ? 0 : -1;
+      surface.tabIndex = posterActive && !artworkActive() ? 0 : -1;
       element.setAttribute("aria-hidden", posterActive ? "false" : "true");
-      surface.setAttribute("aria-label", scheduleActive() ? "Open the two-day schedule" : `Open ${galleryEvents[gallery.current.hallView === "ahead" ? 0 : gallery.current.hallPoster].title} event details`);
+      surface.setAttribute("role", artworkActive() ? "img" : "button");
+      surface.setAttribute("aria-label", scheduleActive() ? "Open the two-day schedule" : artworkActive() ? `${gallery.current.hallView === "left" ? "Joker" : "Harley Quinn"} wall painting` : `Open ${galleryEvents[gallery.current.hallView === "ahead" ? 0 : gallery.current.hallPoster].title} event details`);
       render();
     };
     const resize = () => {
@@ -1288,6 +1187,7 @@ export function AsylumScene({ hallView, hallPoster, onViewChange, onPosterChange
     const openFocusedPoster = (event: KeyboardEvent) => {
       if (state.progress > .98 && (event.key === "Enter" || event.key === " ")) {
         event.preventDefault();
+        if (artworkActive()) return;
         if (scheduleActive()) document.querySelector<HTMLAnchorElement>(".hall-schedule-link")?.click();
         else gallery.current.onPosterSelect(galleryEvents[gallery.current.hallView === "ahead" ? 0 : gallery.current.hallPoster]);
       }

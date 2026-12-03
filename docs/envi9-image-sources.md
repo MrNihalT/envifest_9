@@ -39,7 +39,7 @@ The earlier test event poster is no longer displayed by preview event records. T
 
 ## Hall details (2026-12-03)
 
-`public/envi9/asylum-archive-duo.jpg` is an original generated aged Joker and Harley-inspired portrait. Its single frame sits in the open right-wall bay after the event posters. `public/envi9/batman-wall-reference.jpg` is an optimized copy of the user's supplied Batman portrait; a scene shader renders it in quantized graphite tones with worn, irregular edges so it reads as a painting on the far wall. A separate procedural paint layer adds a red cross, flecks and drips. The Batman reference's publication rights are unconfirmed. Selected wall lanterns are dark and damaged, and procedural dark-red stains mark the corridor floor. The event posters remain readable and unobstructed. A second sound control in the hall exposes the browser's playback state; browsers that suspend audio still require an initial tap or key press to unlock it.
+`public/envi9/asylum-archive-duo.jpg` is an original generated aged Joker and Harley-inspired portrait. Its single frame sits in the open right-wall bay after the event posters. The Joker and Harley paintings occupy the first open pillar bays so they can be seen when entering on mobile. The six side event frames follow, with the enlarged Hackathon frame at the end of the hall. Selected wall lanterns are dark and damaged, and procedural dark-red stains mark the corridor floor. The event posters remain readable and unobstructed. A second sound control in the hall exposes the browser's playback state; browsers that suspend audio still require an initial tap or key press to unlock it.
 
 ## Transparent movie cutouts
 
