@@ -1,7 +1,7 @@
 /* ENVI 9 / Arkham visual system. Existing animation owners remain unchanged. */
-@font-face { font-family:"Rubik Wet Paint"; src:url('../assets/fonts/RubikWetPaint-Regular.ttf') format('truetype'); font-style:normal; font-weight:400; font-display:swap; }
 @font-face { font-family:"Special Elite"; src:url('../assets/fonts/SpecialElite-Regular.ttf') format('truetype'); font-style:normal; font-weight:400; font-display:swap; }
-.envi9 { --ink:#080d0e; --paper:#e7e8df; --sub:#a9b3ae; --pink:#b8cf69; --line:#45504b; --arkham-display:"Rubik Wet Paint",Georgia,serif; --display:var(--arkham-display); background:#080d0e; color:var(--paper); font-family:"Special Elite",Georgia,serif; }
+@font-face { font-family:"Rye"; src:url('../assets/fonts/Rye-Regular.ttf') format('truetype'); font-style:normal; font-weight:400; font-display:swap; }
+.envi9 { --ink:#080d0e; --paper:#f4f0df; --sub:#b7c1b4; --pink:#c6da73; --line:#526044; --arkham-display:"Rye",Georgia,serif; --display:var(--arkham-display); background:#080d0e; color:var(--paper); font-family:"Special Elite",Georgia,serif; }
 .envi9 .wrap { width:min(1360px,89%); }
 .envi9 .kicker,.envi9 .arkham-label { color:#c2d491; font:700 .76rem/1.5 "Special Elite",Arial,sans-serif; letter-spacing:.18em; }
 .envi9 .pink-rule { background:#b5ca72; }
@@ -197,6 +197,14 @@
   .envi9 .event-poster { aspect-ratio:2; }
   .envi9 .event-card h3 { font-size:2.3rem; }
 }
+
+/* The first-load curtain carries only the festival mark and an accessible exit. */
+.intro-overlay { display:grid; place-items:center; background:radial-gradient(circle at 50% 47%,#301d33 0%,#0a0d0d 62%,#030506 100%) !important; }
+.intro-envi-logo { display:block; width:min(82vw,540px); height:auto; position:relative; z-index:1; filter:drop-shadow(0 18px 38px #000) drop-shadow(0 0 30px #a8318b66); animation:intro-mark-arrive 1.2s cubic-bezier(.2,.8,.2,1) both; }
+.intro-logo-skip { position:absolute; z-index:2; top:1.25rem; right:1.4rem; display:grid; place-items:center; width:44px; height:44px; border:1px solid #c1d596; background:#0b110fdf; color:#f4f0df; font:32px/1 Georgia,serif !important; cursor:pointer; }
+.intro-logo-skip:hover { background:#253321; }
+@keyframes intro-mark-arrive { from { opacity:0; transform:scale(.86) rotate(-5deg); } to { opacity:1; transform:scale(1) rotate(0); } }
+@media (prefers-reduced-motion:reduce) { .intro-envi-logo { animation:none; } }
 @media (prefers-reduced-motion:reduce) {
   .arkham-hero-image { will-change:auto; }
   .envi9 .event-card,.envi9 .event-poster img,.arkham-button { transition:none; }
@@ -244,6 +252,7 @@
 .hall-current-event strong { font:normal clamp(1.2rem,2.2vw,1.7rem)/1.05 var(--arkham-display); }
 .hall-current-event span:last-child { color:#f0e8d2; font:600 .85rem/1.3 "Special Elite",sans-serif; }
 .hall-scroll-hint { padding:.3rem .5rem; background:#07110fb8; color:#e7ead8; font:600 .78rem/1.3 "Special Elite",sans-serif; letter-spacing:.04em; }
+.hall-schedule-link { pointer-events:auto; display:inline-block; margin-top:.2rem; padding:.25rem .5rem; color:#d8e49c; border-bottom:1px solid #d8e49c; background:#07110fb8; font:600 .8rem/1.3 "Special Elite",serif; }
 .hall-gallery-frame button:focus-visible,.asylum-canvas:focus-visible { outline:2px solid #f0dcaa; outline-offset:4px; }
 .hall-poster-fallback { display:none; width:min(320px,80%); min-height:340px; padding:2rem; border:8px double #b49a65; background:#171f1a; color:#eee8d8; text-align:center; }
 .hall-poster-fallback span,.hall-poster-fallback small { display:block; font:600 .9rem/1.5 "Special Elite",sans-serif; color:#c5b589; }
@@ -337,7 +346,7 @@
 .envi9 .schedule-list li > span { line-height:1.25; }
 .envi9 .footer-callout { font-size:clamp(3.4rem,7.5vw,7.5rem); line-height:1.13; letter-spacing:0; }
 .envi9 :is(p,button,a,small,li,time,label,input,textarea,select) { font-family:"Special Elite",Georgia,serif !important; }
-.arkham-wordmark { font-family:"Rubik Wet Paint",Georgia,serif !important; font-size:2rem; line-height:1; letter-spacing:.02em; }
+.arkham-wordmark { font-family:"Rye",Georgia,serif !important; font-size:2rem; line-height:1; letter-spacing:.02em; }
 .arkham-hero-lead { font-family:"Special Elite",Georgia,serif; font-style:normal; font-size:clamp(1.35rem,2vw,1.8rem); }
 .asylum-step-copy > p:not(.arkham-label):not(.arkham-overline) { line-height:1.6; }
 .hall-current-event strong { line-height:1.25; }
@@ -370,3 +379,10 @@
   .intro-asylum-copy::before { width:96vw; }
 }
 @media (prefers-reduced-motion:reduce) { .intro-asylum-title { animation:none; } }
+.intro-overlay { background:radial-gradient(circle at 50% 47%,#301d33 0%,#0a0d0d 62%,#030506 100%) !important; }
+.envi9 .schedule-section { position:relative; z-index:2; background:#101814f5; border:1px solid #718261; padding-inline:clamp(1.4rem,4vw,4rem); box-shadow:0 22px 70px #0008; }
+.envi9 .day-tabs { border-color:#718261; }
+.envi9 .day-tabs button>.day-pill { background:#bfd477; }
+.envi9 .day-tabs button[aria-selected=true] { color:#101812; }
+.envi9 .schedule-note { background:#1b271f; color:#edeedc; border-left:4px solid #c0d579; }
+.envi9 .schedule-note svg { color:#bfd477; }

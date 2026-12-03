@@ -30,7 +30,7 @@ export function JokerIntroLoader({ onReveal }: JokerIntroLoaderProps) {
       return;
     }
 
-    const imageReady = Promise.allSettled(["/asylum-storm-sky.png"].map(src => {
+    const imageReady = Promise.allSettled(["/asylum-storm-sky.png", "/logo/Logo.png"].map(src => {
       const image = new Image();
       image.src = src;
       return image.decode();
@@ -76,18 +76,8 @@ export function JokerIntroLoader({ onReveal }: JokerIntroLoaderProps) {
   return <AnimatePresence onExitComplete={() => setBlocking(false)}>
     {visible && <motion.div className="intro-overlay" initial={false} exit={{ clipPath: "inset(0 0 100% 0)" }}
       transition={{ duration: .68, ease: [.76, 0, .24, 1] }}>
-      <div className="intro-asylum-image" aria-hidden="true" />
-      <div className="intro-asylum-gate" aria-hidden="true"><span/><span/></div>
-      <div className="intro-topline"><span>ST. JOSEPH’S COLLEGE (AUTONOMOUS)</span><span>DEPARTMENT OF COMPUTER SCIENCE</span></div>
-      <div className="intro-asylum-copy">
-        <div className="intro-case-file"><span>CASE FILE / 009</span><span>ACCESS GRANTED</span></div>
-        <p className="intro-case">ENVI 9 <span>·</span> THE WILD CARD EDITION</p>
-        <div className="intro-asylum-title">WELCOME<br/>TO <em>ARKHAM.</em></div>
-        <div className="intro-asylum-seal" aria-hidden="true"><span>9</span><i/></div>
-        <p className="intro-asylum-note">THE JOKER LEFT THE GATE UNLOCKED.</p>
-        <span className="intro-asylum-line" aria-hidden="true" />
-      </div>
-      <div className="intro-bottomline"><span>ARKHAM ASYLUM / DEVAGIRI</span><button type="button" onClick={() => { skipped.current = true; finish(); }}>Skip intro ↗</button></div>
+      <img className="intro-envi-logo" src="/logo/Logo.png" alt="ENVI 9" width="2000" height="2000" />
+      <button className="intro-logo-skip" type="button" aria-label="Skip intro" onClick={() => { skipped.current = true; finish(); }}>×</button>
     </motion.div>}
   </AnimatePresence>;
 }
