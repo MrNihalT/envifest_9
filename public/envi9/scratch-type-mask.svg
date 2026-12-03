@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="170" viewBox="0 0 360 170">
+  <mask id="wear">
+    <path fill="white" d="M0 0h360v170H0z"/>
+    <g fill="none" stroke="black" stroke-linecap="round">
+      <path stroke-width="2" d="m16 28 18-2m29 20 10-3m61-27 20 3m38 44 11-2m51-42 24 3m34 42 12-1M7 102l13 2m41 24 22-4m34 22 13-2m53-37 15 2m39 31 13-3m52-24 29 4"/>
+      <path stroke-width="1" d="m32 7 5 1m58 66 11-2m44 24 7-1m56-75 10 1m54 72 12-1m45-56 7 1M7 154l10-2m107-93 8 1m68 94 16-2m60-111 9 2m61 104 11-2"/>
+    </g>
+    <g fill="black">
+      <path d="m93 32 6 1-2 4-4-1zm65 108 5-1 2 3-6 2zm107-105 7 2-1 3-6-2zm-220 80 4-2 3 4-5 1zm265 18 6-1 2 3-7 2z"/>
+    </g>
+  </mask>
+  <path fill="white" mask="url(#wear)" d="M0 0h360v170H0z"/>
+</svg>

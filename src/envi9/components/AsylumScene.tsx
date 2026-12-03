@@ -10,20 +10,21 @@ gsap.registerPlugin(ScrollTrigger);
 
 type Stop = { at: number; position: [number, number, number]; look: [number, number, number] };
 type HallView = "left" | "ahead" | "right";
-type AsylumSceneProps = { hallView: HallView; hallPoster: number; onPosterChange: (index: number) => void; onPosterSelect: (event: Envi9Event) => void; onWalk: (distance: number) => void };
+type AsylumSceneProps = { hallView: HallView; hallPoster: number; onPosterChange: (index: number) => void; onPosterSelect: (event: Envi9Event) => void; onScheduleView: (visible: boolean) => void; onWalk: (distance: number) => void };
 const galleryEvents = events as Envi9Event[];
 
 const stops: Stop[] = [
   { at: 0, position: [-17, 7.4, 46], look: [0, 9.5, -25] },
   { at: .25, position: [-9, 5.8, 33], look: [0, 7, -24] },
-  { at: .48, position: [0, 3.7, 17], look: [0, 4.2, -29] },
+  { at: .48, position: [0, 3.7, 25], look: [0, 4.2, -29] },
   { at: .7, position: [0, 3.5, -15], look: [0, 3.8, -52] },
   { at: 1, position: [0, 3.2, -43], look: [0, 3.4, -67] },
 ];
 const mobileStops: Stop[] = [
   { at: 0, position: [-8, 6.2, 64], look: [0, 8.5, -25] },
-  { at: .25, position: [-4, 4.8, 39], look: [0, 6, -24] },
-  ...stops.slice(2),
+  { at: .25, position: [-4, 4.8, 48], look: [0, 6, -24] },
+  { at: .48, position: [0, 3.7, 36], look: [0, 4.2, -29] },
+  ...stops.slice(3),
 ];
 
 function stoneTexture() {
@@ -108,22 +109,26 @@ function gateLetteringTexture() {
   const title = "ARKHAM ASYLUM";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = "188px Rye, Georgia, serif";
-  const advances = [...title].map(letter => letter === " " ? ctx.measureText("M").width * .85 : ctx.measureText(letter).width);
+  ctx.font = "bold 132px Georgia, serif";
+  const advances = [...title].map(letter => letter === " " ? ctx.measureText("M").width * .72 : ctx.measureText(letter).width);
   const total = advances.reduce((sum, advance) => sum + advance, 0);
   let cursor = 0;
   for (let index = 0; index < title.length; index++) {
     const letter = title[index];
-    const x = -5.7 + 11.4 * (cursor + advances[index] / 2) / total;
+    const x = -5.15 + 10.3 * (cursor + advances[index] / 2) / total;
     cursor += advances[index];
     if (letter === " ") continue;
     const railY = 10.6 - 3.1 * Math.pow(Math.abs(x) / 7, 1.65);
-    const y = railY - .75;
+    const y = railY - .72;
     ctx.save();
     ctx.translate((x + 7) / 14 * canvas.width, (12.1 - y) / 5.8 * canvas.height);
-    ctx.rotate(x / 7 * .48);
-    ctx.lineWidth = 12;
-    ctx.strokeStyle = "#040807";
+    ctx.rotate(x / 7 * .33);
+    // A narrow iron highlight separates the black serif letters from the night sky.
+    ctx.lineWidth = 9;
+    ctx.strokeStyle = "#a7a99e";
+    ctx.strokeText(letter, 0, 0);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#050707";
     ctx.strokeText(letter, 0, 0);
     ctx.fillStyle = "#0a0e0d";
     ctx.fillText(letter, 0, 0);
@@ -165,10 +170,10 @@ function posterTexture(event: Envi9Event, index: number) {
   ctx.font = "italic 220px Georgia, serif";
   ctx.textAlign = "center";
   ctx.fillText(String(index + 1).padStart(2, "0"), 320, 420);
-  const words = event.title.split(" ");
+  const words = event.title.toUpperCase().split(" ");
   const lines: string[] = [];
   let line = "";
-  ctx.font = "64px Rye, Georgia, serif";
+  ctx.font = "64px Anton, Impact, sans-serif";
   for (const word of words) {
     const next = line ? `${line} ${word}` : word;
     if (ctx.measureText(next).width > 500 && line) { lines.push(line); line = word; }
@@ -176,7 +181,7 @@ function posterTexture(event: Envi9Event, index: number) {
   }
   if (line) lines.push(line);
   ctx.fillStyle = "#f2f0e6";
-  ctx.font = "64px Rye, Georgia, serif";
+  ctx.font = "64px Anton, Impact, sans-serif";
   lines.slice(0, 3).forEach((text, lineIndex) => ctx.fillText(text, 320, 568 + lineIndex * 69));
   ctx.textAlign = "left";
   ctx.font = "700 25px Barlow, sans-serif";
@@ -302,14 +307,13 @@ function wantedTexture() {
     ctx.fillStyle = "#201d1a";
     ctx.fillRect(62, 183, 476, 503);
     if (photo.complete && photo.naturalWidth) {
-      const ratio = photo.naturalWidth / photo.naturalHeight;
       const width = 476, height = 503;
       const sourceWidth = Math.min(photo.naturalWidth, photo.naturalHeight * width / height);
       const sourceX = (photo.naturalWidth - sourceWidth) * .67;
       ctx.drawImage(photo, sourceX, 0, sourceWidth, photo.naturalHeight, 62, 183, width, height);
     }
     ctx.fillStyle = "#251f1a";
-    ctx.font = "bold 48px Georgia, serif";
+    ctx.font = "48px Anton, Impact, sans-serif";
     ctx.fillText("THE JOKER", 300, 748);
     ctx.fillStyle = "#8f2730";
     ctx.fillRect(56, 767, 488, 57);
@@ -361,6 +365,82 @@ function graffitiTexture(kind: "laugh" | "harley") {
   return texture;
 }
 
+function farWallWordsTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 900; canvas.height = 900;
+  const ctx = canvas.getContext("2d")!;
+  let seed = 7411;
+  const random = () => ((seed = seed * 16807 % 2147483647) / 2147483647);
+  ctx.translate(450, 425); ctx.rotate(.055);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  const lines = ["THE JOKE", "IS ON", "YOU"];
+  for (let row = 0; row < lines.length; row++) {
+    const line = lines[row];
+    ctx.font = "155px Anton, Impact, sans-serif";
+    const widths = [...line].map(char => ctx.measureText(char).width * .88);
+    let pen = -widths.reduce((sum, width) => sum + width, 0) / 2;
+    for (let index = 0; index < line.length; index++) {
+      const char = line[index], width = widths[index];
+      if (char !== " ") {
+        const x = pen + width / 2, y = (row - 1) * 183 + (random() - .5) * 13;
+        ctx.save(); ctx.translate(x, y); ctx.rotate((random() - .5) * .12);
+        ctx.scale(.91 + random() * .18, .92 + random() * .16);
+        ctx.fillStyle = index % 3 ? "#8f1725" : "#a11d2a";
+        ctx.fillText(char, 0, 0);
+        ctx.restore();
+        if (random() > .48) {
+          ctx.strokeStyle = "#8f1725a8";
+          ctx.lineWidth = 2 + random() * 4;
+          ctx.beginPath(); ctx.moveTo(x + (random() - .5) * width, y + 68);
+          ctx.bezierCurveTo(x - 4, y + 96, x + 7, y + 124, x + (random() - .5) * 10, y + 129 + random() * 75);
+          ctx.stroke();
+        }
+      }
+      pen += width;
+    }
+  }
+  // Chipped plaster and dry-brush gaps keep the lettering in the wall, not on a sign.
+  ctx.globalCompositeOperation = "destination-out";
+  for (let i = 0; i < 670; i++) {
+    const x = (random() - .5) * 820, y = (random() - .5) * 660;
+    ctx.globalAlpha = .13 + random() * .55;
+    ctx.fillRect(x, y, 1 + random() * 17, .5 + random() * 3);
+  }
+  ctx.globalCompositeOperation = "source-over";
+  ctx.globalAlpha = 1;
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+function crackDecalTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 512;
+  const ctx = canvas.getContext("2d")!;
+  let seed = 5583;
+  const random = () => ((seed = seed * 16807 % 2147483647) / 2147483647);
+  for (let branch = 0; branch < 14; branch++) {
+    let x = 55 + random() * 402, y = random() * 160;
+    ctx.strokeStyle = branch % 3 ? "#1019149c" : "#242719bf";
+    ctx.lineWidth = .8 + random() * 1.5;
+    ctx.beginPath(); ctx.moveTo(x, y);
+    for (let step = 0; step < 10; step++) {
+      x += (random() - .54) * 32;
+      y += 13 + random() * 26;
+      ctx.lineTo(x, y);
+      if (step % 3 === 0) {
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + (random() - .5) * 68, y + 8 + random() * 28);
+        ctx.moveTo(x, y);
+      }
+    }
+    ctx.stroke();
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
 function scheduleBoardTexture() {
   const canvas = document.createElement("canvas");
   canvas.width = 720; canvas.height = 900;
@@ -369,7 +449,7 @@ function scheduleBoardTexture() {
   ctx.strokeStyle = "#b99c69"; ctx.lineWidth = 7; ctx.strokeRect(28, 28, 664, 844);
   ctx.strokeStyle = "#97a980"; ctx.lineWidth = 2; ctx.strokeRect(43, 43, 634, 814);
   ctx.textAlign = "center";
-  ctx.fillStyle = "#d7cba9"; ctx.font = "45px Rye, Georgia, serif";
+  ctx.fillStyle = "#d7cba9"; ctx.font = "45px Anton, Impact, sans-serif";
   ctx.fillText("THE PROGRAMME", 360, 118);
   ctx.fillStyle = "#bbd57d"; ctx.font = "24px Special Elite, Georgia, serif";
   ctx.fillText("ENVI 9  /  ARKHAM EVENT WING", 360, 160);
@@ -377,7 +457,7 @@ function scheduleBoardTexture() {
   galleryEvents.forEach((event, index) => {
     const y = 232 + index * 81;
     ctx.fillStyle = index === 0 ? "#d9a065" : index % 2 ? "#c8dca0" : "#ece4cb";
-    ctx.font = "27px Rye, Georgia, serif";
+    ctx.font = "27px Anton, Impact, sans-serif";
     ctx.fillText(String(index + 1).padStart(2, "0"), 72, y);
     ctx.font = "27px Special Elite, Georgia, serif";
     ctx.fillText(event.title.toUpperCase(), 140, y);
@@ -394,19 +474,29 @@ function scheduleBoardTexture() {
 }
 
 function makeAsylum(scene: THREE.Scene, mobile: boolean) {
-  const stoneMap = stoneTexture();
+  const stoneMap = new THREE.TextureLoader().load("/asylum-aged-stone.png");
+  stoneMap.colorSpace = THREE.SRGBColorSpace;
+  stoneMap.wrapS = stoneMap.wrapT = THREE.RepeatWrapping;
+  stoneMap.repeat.set(2, 1.5);
+  stoneMap.anisotropy = mobile ? 2 : 4;
+  const hallStoneMap = new THREE.TextureLoader().load("/asylum-aged-stone.png");
+  hallStoneMap.colorSpace = THREE.SRGBColorSpace;
+  hallStoneMap.wrapS = hallStoneMap.wrapT = THREE.RepeatWrapping;
+  hallStoneMap.repeat.set(7, 1);
+  hallStoneMap.anisotropy = mobile ? 2 : 4;
   const roofMap = roofTexture();
   const groundMap = stoneTexture();
   groundMap.repeat.set(24, 24);
-  const stone = new THREE.MeshStandardMaterial({ map: stoneMap, color: 0xb0c0b3, bumpMap: stoneMap, bumpScale: .09, roughness: .94, metalness: .02 });
+  const stone = new THREE.MeshStandardMaterial({ map: stoneMap, color: 0xb6beb5, bumpMap: stoneMap, bumpScale: .14, roughness: .99, metalness: .02 });
   const wallMap = interiorTexture();
   const tileMap = interiorTexture(true);
   const corridorStone = new THREE.MeshStandardMaterial({ map: wallMap, color: 0xaaa496, bumpMap: wallMap, bumpScale: .12, roughness: .97 });
+  const hallStone = new THREE.MeshBasicMaterial({ map: hallStoneMap, color: 0xc5c9bc, toneMapped: false, side: THREE.DoubleSide });
   const corridorTrim = new THREE.MeshStandardMaterial({ color: 0x605a49, roughness: .86 });
   const panelling = new THREE.MeshStandardMaterial({ map: wallMap, color: 0x29382f, roughness: .65 });
   const brass = new THREE.MeshStandardMaterial({ color: 0x9d7847, roughness: .5, metalness: .65 });
   const tiles = new THREE.MeshStandardMaterial({ map: tileMap, roughness: .63, metalness: .05 });
-  const facade = new THREE.MeshStandardMaterial({ map: stoneMap, color: 0x9dafa0, bumpMap: stoneMap, bumpScale: .09, roughness: .97 });
+  const facade = new THREE.MeshStandardMaterial({ map: stoneMap, color: 0xafb9b3, bumpMap: stoneMap, bumpScale: .16, roughness: .99 });
   const facadeTrim = new THREE.MeshStandardMaterial({ color: 0x586e60, roughness: .88 });
   const trim = new THREE.MeshStandardMaterial({ color: 0x34433d, roughness: .84, metalness: .08 });
   const iron = new THREE.MeshStandardMaterial({ color: 0x111b1a, roughness: .46, metalness: .58 });
@@ -417,10 +507,8 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
   const slate = new THREE.MeshStandardMaterial({ map: roofMap, color: 0x84998d, roughness: .78, metalness: .09 });
   const clockFace = new THREE.MeshStandardMaterial({ color: 0x121b18, roughness: .55, metalness: .2 });
   const clockRim = new THREE.MeshStandardMaterial({ color: 0xb08c59, emissive: 0x6b451d, emissiveIntensity: .35, metalness: .65, roughness: .4 });
-  const lampMaterial = new THREE.MeshStandardMaterial({ color: 0xffd7a1, emissive: 0xffad5c, emissiveIntensity: 2 });
-  const jokerGreen = new THREE.MeshBasicMaterial({ color: 0xbde34a, toneMapped: false });
-  const harleyRed = new THREE.MeshBasicMaterial({ color: 0xe43752, toneMapped: false });
-  const materials: THREE.Material[] = [corridorTrim, panelling, brass, tiles, stone, corridorStone, facade, facadeTrim, trim, iron, glass, floorMaterial, exteriorGround, roof, slate, clockFace, clockRim, lampMaterial, jokerGreen, harleyRed];
+  const lampMaterial = new THREE.MeshStandardMaterial({ color: 0xb87b3b, emissive: 0xff8c2e, emissiveIntensity: .8, roughness: .5 });
+  const materials: THREE.Material[] = [corridorTrim, panelling, brass, tiles, stone, corridorStone, hallStone, facade, facadeTrim, trim, iron, glass, floorMaterial, exteriorGround, roof, slate, clockFace, clockRim, lampMaterial];
   const geometries: THREE.BufferGeometry[] = [];
   const posterTextures: THREE.Texture[] = [];
   const muralMaps = {
@@ -428,7 +516,7 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
     harley: new THREE.TextureLoader().load("/harley-wall-mural.png"),
     drip: new THREE.TextureLoader().load("/joker-drip-graffiti.png"),
     batman: batmanPaintTexture(),
-    farJoker: new THREE.TextureLoader().load("/joker-far-wall-original.png"),
+    farWords: farWallWordsTexture(),
   };
   Object.values(muralMaps).forEach(texture => { texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = mobile ? 2 : 4; });
   const floorMaskMaps = [
@@ -437,19 +525,18 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
   ];
   floorMaskMaps.forEach(texture => { texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = mobile ? 2 : 4; });
   const wantedMap = wantedTexture();
+  const harleyGateMap = new THREE.TextureLoader().load("/harley-gate-portrait.webp");
+  harleyGateMap.colorSpace = THREE.SRGBColorSpace;
+  harleyGateMap.anisotropy = mobile ? 2 : 4;
   const paintMaps = { laugh: graffitiTexture("laugh"), harley: graffitiTexture("harley") };
   const wantedMaterial = new THREE.MeshBasicMaterial({ map: wantedMap, toneMapped: false, side: THREE.DoubleSide });
+  const harleyGateMaterial = new THREE.MeshBasicMaterial({ map: harleyGateMap, toneMapped: false, side: THREE.DoubleSide });
   const paintMaterials = {
     laugh: new THREE.MeshBasicMaterial({ map: paintMaps.laugh, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }),
     harley: new THREE.MeshBasicMaterial({ map: paintMaps.harley, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }),
   };
-  materials.push(wantedMaterial, paintMaterials.laugh, paintMaterials.harley);
+  materials.push(wantedMaterial, harleyGateMaterial, paintMaterials.laugh, paintMaterials.harley);
   const gateLetters = gateLetteringTexture();
-  const enviMap = new THREE.TextureLoader().load("/logo/Logo.png");
-  enviMap.colorSpace = THREE.SRGBColorSpace;
-  enviMap.anisotropy = mobile ? 2 : 4;
-  const enviMaterial = new THREE.MeshBasicMaterial({ map: enviMap, transparent: true, alphaTest: .04, toneMapped: false, side: THREE.DoubleSide });
-  materials.push(enviMaterial);
   const posterMeshes: THREE.Mesh[] = [];
   const box = (x: number, y: number, z: number, w: number, h: number, d: number, material: THREE.Material, parent: THREE.Object3D = scene) => {
     const geometry = new THREE.BoxGeometry(w, h, d);
@@ -468,6 +555,19 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
     mesh.position.set(x, y, z);
     parent.add(mesh);
     return mesh;
+  };
+  const oldLantern = (x: number, y: number, z: number, wallSide = 0) => {
+    if (wallSide) box(x + wallSide * .36, y + .45, z, .75, .1, .16, iron);
+    box(x, y, z, .55, .78, .5, lampMaterial);
+    for (const dx of [-.31, .31]) for (const dz of [-.29, .29]) box(x + dx, y, z + dz, .045, .86, .045, iron);
+    box(x, y + .46, z, .79, .13, .72, iron);
+    box(x, y - .46, z, .72, .13, .65, iron);
+    const capGeometry = new THREE.ConeGeometry(.57, .34, 4);
+    geometries.push(capGeometry);
+    const cap = new THREE.Mesh(capGeometry, iron);
+    cap.position.set(x, y + .7, z); cap.rotation.y = Math.PI / 4;
+    scene.add(cap);
+    cylinder(x, y + .91, z, .035, .16, brass);
   };
   const muralMaterials = Object.fromEntries(Object.entries(muralMaps).map(([name, map]) => [name,
     new THREE.MeshBasicMaterial({ map, color: 0xbfc6b5, transparent: true, alphaTest: .04, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })
@@ -512,51 +612,39 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
     mesh.position.set(x, y, z);
     scene.add(mesh);
   };
-  const vineMaterial = new THREE.MeshStandardMaterial({ color: 0x314b2d, roughness: 1, side: THREE.DoubleSide });
-  const leafMaterial = new THREE.MeshStandardMaterial({ color: 0x29452f, roughness: 1, side: THREE.DoubleSide });
-  const missingStone = new THREE.MeshBasicMaterial({ color: 0x111c17, side: THREE.DoubleSide });
-  materials.push(vineMaterial, leafMaterial, missingStone);
+  const ivyMap = new THREE.TextureLoader().load("/asylum-ivy-original.png");
+  ivyMap.colorSpace = THREE.SRGBColorSpace;
+  ivyMap.anisotropy = mobile ? 2 : 4;
+  const crackMap = crackDecalTexture();
+  const windowCrackMap = crackDecalTexture();
+  const ivyMaterial = new THREE.MeshBasicMaterial({ map: ivyMap, transparent: true, alphaTest: .06, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+  const crackMaterial = new THREE.MeshBasicMaterial({ map: crackMap, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+  const windowCrackMaterial = new THREE.MeshBasicMaterial({ map: windowCrackMap, transparent: true, opacity: .85, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+  materials.push(ivyMaterial, crackMaterial, windowCrackMaterial);
   const vinePatch = (x: number, y: number, z: number, scale: number) => {
-    for (let strand = 0; strand < 3; strand++) {
-      const origin = x + (strand - 1) * .42 * scale;
-      const points = [new THREE.Vector3(origin, y, z), new THREE.Vector3(origin + Math.sin(strand * 2) * .34 * scale, y - .85 * scale, z + .025),
-        new THREE.Vector3(origin + Math.cos(strand * 3) * .5 * scale, y - 1.85 * scale, z + .05),
-        new THREE.Vector3(origin + (strand - 1) * .3 * scale, y - 2.7 * scale, z + .07)];
-      const curve = new THREE.CatmullRomCurve3(points);
-      const stem = new THREE.TubeGeometry(curve, 14, .035 * scale, 5, false);
-      geometries.push(stem); scene.add(new THREE.Mesh(stem, vineMaterial));
-      for (let i = 1; i <= 6; i++) {
-        const point = curve.getPoint(i / 7);
-        const shape = new THREE.Shape();
-        shape.moveTo(0, -.18 * scale);
-        shape.quadraticCurveTo(-.18 * scale, -.02 * scale, -.12 * scale, .12 * scale);
-        shape.quadraticCurveTo(-.04 * scale, .2 * scale, 0, .25 * scale);
-        shape.quadraticCurveTo(.18 * scale, .03 * scale, .12 * scale, -.1 * scale);
-        shape.quadraticCurveTo(.04 * scale, -.16 * scale, 0, -.18 * scale);
-        const leafGeometry = new THREE.ShapeGeometry(shape);
-        geometries.push(leafGeometry);
-        const leaf = new THREE.Mesh(leafGeometry, leafMaterial);
-        leaf.position.copy(point); leaf.position.z += .035;
-        leaf.rotation.z = (i % 2 ? -.55 : .55) + strand * .1;
-        scene.add(leaf);
-      }
-    }
+    const geometry = new THREE.PlaneGeometry(3.35 * scale, 5.1 * scale);
+    geometries.push(geometry);
+    const ivy = new THREE.Mesh(geometry, ivyMaterial);
+    ivy.position.set(x, y - 2.25 * scale, z + .12);
+    ivy.rotation.z = x < 0 ? -.08 : .1;
+    scene.add(ivy);
+  };
+  const sideVinePatch = (side: number, y: number, z: number, scale: number) => {
+    const geometry = new THREE.PlaneGeometry(3.35 * scale, 5.1 * scale);
+    geometries.push(geometry);
+    const ivy = new THREE.Mesh(geometry, ivyMaterial);
+    ivy.position.set(side * 8.38, y - 2.25 * scale, z);
+    ivy.rotation.y = -side * Math.PI / 2;
+    ivy.rotation.z = side * .09;
+    scene.add(ivy);
   };
   const wallDamage = (x: number, y: number, z: number, scale: number) => {
-    const shape = new THREE.Shape();
-    shape.moveTo(-.8, -.3); shape.lineTo(-.55, .48); shape.lineTo(-.13, .35);
-    shape.lineTo(.23, .7); shape.lineTo(.6, .38); shape.lineTo(.75, -.1);
-    shape.lineTo(.3, -.35); shape.lineTo(-.04, -.65); shape.closePath();
-    const geometry = new THREE.ShapeGeometry(shape);
+    const geometry = new THREE.PlaneGeometry(2.8 * scale, 3.3 * scale);
     geometries.push(geometry);
-    const damage = new THREE.Mesh(geometry, missingStone);
-    damage.position.set(x, y, z); damage.scale.setScalar(scale);
-    damage.rotation.z = x < 0 ? .18 : -.16;
-    scene.add(damage);
-    for (let i = 0; i < 3; i++) {
-      const chip = box(x + (i - 1) * .34 * scale, y - .22 * scale, z + .1, .23 * scale, .12 * scale, .08, corridorTrim);
-      chip.rotation.z = i % 2 ? -.2 : .2;
-    }
+    const cracks = new THREE.Mesh(geometry, crackMaterial);
+    cracks.position.set(x, y, z + .04);
+    cracks.rotation.z = x < 0 ? .15 : -.12;
+    scene.add(cracks);
   };
   const spire = (x: number, y: number, z: number, radius: number, height: number) => {
     const geometry = new THREE.ConeGeometry(radius, height, 8);
@@ -591,6 +679,7 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
   };
   const window = (x: number, y: number, z: number) => {
     box(x, y, z, 1.22, 2.22, .14, glass);
+    if ((Math.round(Math.abs(x) * 10) + Math.round(y * 10)) % 5 === 0) wallDecal(windowCrackMaterial, x, y, z + .12, 1.18, 2.1);
     box(x - .67, y, z + .16, .18, 2.46, .3, facadeTrim);
     box(x + .67, y, z + .16, .18, 2.46, .3, facadeTrim);
     box(x, y - 1.18, z + .17, 1.56, .2, .36, facadeTrim);
@@ -659,9 +748,6 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
   for (const x of [-3.4, 3.4]) box(x, 3.3, -20.44, .62, 6.6, .7, stone);
   box(0, 7.5, -20.4, 7.4, .55, .7, facadeTrim);
   arch(0, 7.5, -20, 7, 2.8, stone);
-  // A second ENVI plaque marks the main building beyond the gate.
-  box(5.45, 4.85, -20.42, 2.35, 2.35, .16, iron);
-  wallDecal(enviMaterial, 5.45, 4.85, -20.31, 2.12, 2.12);
 
   // A real wrought-iron gate occupies the foreground and opens during the scroll.
   const leaves: THREE.Group[] = [];
@@ -679,7 +765,7 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
     box(side * 7.15, 4.15, 11, 1.3, 8.3, 1.4, facade);
     box(side * 7.15, 8.55, 11, 1.7, .6, 1.7, trim);
     box(side * 7.15, 9.25, 11, 1.1, .95, 1.1, facade);
-    box(side * 7.15, 5.95, 11.92, .42, .62, .35, lampMaterial);
+    oldLantern(side * 7.15, 5.95, 12.02);
     if (!mobile) {
       const light = new THREE.PointLight(0xffb55c, 8, 15, 2);
       light.position.set(side * 7.15, 6.1, 12.4);
@@ -704,11 +790,10 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
   // Exterior notices are mounted to masonry, not floating in the hero UI.
   box(-12.15, 3.4, 11.79, 3.5, 5.35, .11, iron);
   wallDecal(wantedMaterial, -12.15, 3.4, 11.87, 3.32, 5.17);
+  box(12.15, 3.4, 11.79, 3.5, 5.35, .11, iron);
+  wallDecal(harleyGateMaterial, 12.15, 3.4, 11.87, 3.32, 5.17);
   wallDecal(paintMaterials.laugh, -18.4, 3.45, 11.77, 6.2, 2.7);
   wallDecal(paintMaterials.harley, 16.5, 3.45, 11.77, 8.7, 3.45);
-  // ENVI identity appears as a mounted notice on the outer wing.
-  box(19.35, 6.95, 11.83, 3.2, 2.2, .16, iron);
-  wallDecal(enviMaterial, 19.35, 6.95, 11.93, 2.94, 1.94);
   const curve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(-7, 7.5, 11.8), new THREE.Vector3(-4, 9.6, 11.8),
     new THREE.Vector3(0, 10.6, 11.8), new THREE.Vector3(4, 9.6, 11.8),
@@ -719,16 +804,16 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
   scene.add(new THREE.Mesh(archGeometry, iron));
   // A second lower rail gives the lettering the framed underside of the reference gate.
   const lowerCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-7, 7.25, 11.84), new THREE.Vector3(-4, 8.25, 11.84),
-    new THREE.Vector3(0, 8.65, 11.84), new THREE.Vector3(4, 8.25, 11.84),
-    new THREE.Vector3(7, 7.25, 11.84),
+    new THREE.Vector3(-7, 6.15, 11.84), new THREE.Vector3(-4, 8.25, 11.84),
+    new THREE.Vector3(0, 9.25, 11.84), new THREE.Vector3(4, 8.25, 11.84),
+    new THREE.Vector3(7, 6.15, 11.84),
   ]);
   const lowerGeometry = new THREE.TubeGeometry(lowerCurve, 40, .12, 6, false);
   geometries.push(lowerGeometry); scene.add(new THREE.Mesh(lowerGeometry, iron));
-  for (const x of [-6.4, -5.4, -4.3, 4.3, 5.4, 6.4]) {
+  for (const x of [-6.45, -5.65, -4.85, -4.05, -3.25, -2.45, -1.65, -.85, .85, 1.65, 2.45, 3.25, 4.05, 4.85, 5.65, 6.45]) {
     const high = 10.6 - 3.1 * Math.pow(Math.abs(x) / 7, 1.65);
-    const low = 8.65 - 1.4 * Math.pow(Math.abs(x) / 7, 1.5);
-    cylinder(x, (high + low) / 2, 11.84, .045, high - low, iron);
+    const low = high - 1.35;
+    cylinder(x, (high + low) / 2, 11.84, .03, high - low, iron);
   }
   const signGeometry = new THREE.PlaneGeometry(14, 5.8);
   const signMaterial = new THREE.MeshBasicMaterial({ map: gateLetters, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
@@ -744,8 +829,19 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
   box(0, 5.5, -94, 18.2, 11, .6, corridorStone);
   box(0, 4, -93.5, 4.8, 8, .22, iron);
   arch(0, 8.2, -93.1, 5.4, 2.4, facadeTrim);
-  vinePatch(-7.9, 10.15, -93.03, 1.15);
-  vinePatch(8.15, 10.45, -93.03, .95);
+  // One continuous aged surface runs behind every file on each side of the hall.
+  for (const side of [-1, 1]) {
+    const geometry = new THREE.PlaneGeometry(56, 9.15);
+    geometries.push(geometry);
+    const panel = new THREE.Mesh(geometry, hallStone);
+    panel.position.set(side * 8.43, 4.6, -64.5);
+    panel.rotation.y = -side * Math.PI / 2;
+    scene.add(panel);
+  }
+  wallDamage(-8.4, 6.25, -93.02, .82);
+  wallDamage(8.4, 4.9, -93.02, .72);
+  sideVinePatch(-1, 11.1, -49, .82);
+  sideVinePatch(1, 11.1, -73, .76);
   for (let z = -37; z >= -85; z -= 8) {
     for (const side of [-1, 1]) {
       box(side * 8, 3.9, z, .55, 7.8, .65, corridorTrim);
@@ -758,18 +854,12 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
       box(side * 8.2, 1.43, z - 4, .28, .13, 7.3, brass);
       box(side * 8.22, .12, z - 4, .35, .24, 7.5, corridorTrim);
       for (const offset of [-2.5, 0, 2.5]) box(side * 8.2, .7, z - 4 + offset, .15, 1.2, .1, corridorTrim);
-      // The two sides of the wing carry restrained Joker green and Harley red light.
-      box(side * 7.7, 6.3, z, .65, .12, .18, iron);
-      box(side * 7.35, 6.65, z, .4, .65, .4, side < 0 ? jokerGreen : harleyRed);
-      for (const dx of [-.22, .22]) for (const dz of [-.22, .22]) box(side * 7.35 + dx, 6.65, z + dz, .045, .78, .045, iron);
-      box(side * 7.35, 7.06, z, .62, .13, .62, brass);
-      box(side * 7.35, 6.24, z, .55, .12, .55, iron);
-      const diamondGeometry = new THREE.PlaneGeometry(.5, .5);
-      geometries.push(diamondGeometry);
-      const diamond = new THREE.Mesh(diamondGeometry, side < 0 ? jokerGreen : harleyRed);
-      diamond.position.set(side * 8.01, 8.3, z - 4);
-      diamond.rotation.set(0, side < 0 ? Math.PI / 2 : -Math.PI / 2, Math.PI / 4);
-      scene.add(diamond);
+      oldLantern(side * 7.35, 6.55, z, side);
+      if (!mobile && (z === -37 || z === -53 || z === -69 || z === -85)) {
+        const wallLight = new THREE.PointLight(0xffbb76, 5, 12, 2);
+        wallLight.position.set(side * 7.1, 6.45, z);
+        scene.add(wallLight);
+      }
     }
     const curve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(-8, 7.8, z), new THREE.Vector3(-6.7, 8.15, z),
@@ -790,9 +880,9 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
   mountMural("joker", -8.34, 4.35, -41, 5.9, 4.43, Math.PI / 2);
   mountMural("harley", 8.34, 4.35, -41, 5.9, 4.43, -Math.PI / 2);
   mountMural("batman", 8.34, 7.9, -65, 3.2, 2, -Math.PI / 2);
-  // Far wall keeps the lettering and has a distinct painted Joker portrait.
+  // The far wall uses two painted provocations, leaving the entrance portraits unique.
   mountMural("drip", -5.7, 5.05, -93.07, 4.6, 5.8, 0);
-  mountMural("farJoker", 5.7, 5.05, -93.07, 5.3, 6.2, 0);
+  mountMural("farWords", 5.7, 5.05, -93.07, 4.6, 5.8, 0);
   const harleyMark = new THREE.Mesh(new THREE.PlaneGeometry(3, 1.35), paintMaterials.harley);
   geometries.push(harleyMark.geometry);
   harleyMark.position.set(8.33, 7.7, -78);
@@ -800,19 +890,27 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
   scene.add(harleyMark);
   droppedMask(0, -3.15, -53, -.45, 2.25, 2.45);
   // One original mask hangs on a fine wire below the rafters.
-  cylinder(2.7, 9.65, -69, .025, 2.1, iron);
+  cylinder(4.8, 9.65, -59, .025, 2.1, iron);
   const hangingMask = new THREE.Mesh(new THREE.PlaneGeometry(2.15, 2.45), floorMaskMaterials[1]);
   geometries.push(hangingMask.geometry);
-  hangingMask.position.set(2.7, 7.55, -69);
+  hangingMask.position.set(4.8, 7.55, -59);
   hangingMask.rotation.set(-.14, -.25, .08);
   scene.add(hangingMask);
   for (const z of [-49, -65, -81]) {
-    // Graphic suspended diamond lights replace the institutional chandeliers.
-    cylinder(0, 10.1, z, .04, 1.7, iron);
-    box(0, 9.18, z, 2.2, .22, 2.2, iron).rotation.y = Math.PI / 4;
-    box(0, 8.94, z, 1.7, .12, 1.7, z === -65 ? harleyRed : jokerGreen).rotation.y = Math.PI / 4;
-    const light = new THREE.PointLight(z === -65 ? 0xd65b69 : 0xb5cc75, mobile ? 26 : 42, 22, 1.5);
-    light.position.set(0, 8.6, z); scene.add(light);
+    // Old iron candle rings echo the original asylum's lantern light.
+    cylinder(0, 10.08, z, .035, 2.05, iron);
+    const ringGeometry = new THREE.TorusGeometry(1.13, .065, 6, 24);
+    geometries.push(ringGeometry);
+    const ring = new THREE.Mesh(ringGeometry, iron);
+    ring.position.set(0, 8.92, z); ring.rotation.x = Math.PI / 2;
+    scene.add(ring);
+    for (const angle of [0, Math.PI / 2, Math.PI, Math.PI * 1.5]) {
+      const x = Math.cos(angle) * 1.1, depth = z + Math.sin(angle) * 1.1;
+      cylinder(x, 8.98, depth, .17, .07, brass);
+      cylinder(x, 9.2, depth, .075, .35, lampMaterial);
+    }
+    const light = new THREE.PointLight(0xffb36c, mobile ? 7 : 12, 20, 1.8);
+    light.position.set(0, 8.75, z); scene.add(light);
   }
   // Brass floor inlays and a pair of old institutional benches.
   for (const x of [-2.1, 2.1]) box(x, .14, -64, .045, .025, 57, brass);
@@ -875,14 +973,14 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
     }
   }
 
-  return { leaves, posterMeshes, dispose: () => { stoneMap.dispose(); roofMap.dispose(); groundMap.dispose(); wallMap.dispose(); tileMap.dispose(); Object.values(muralMaps).forEach(texture => texture.dispose()); floorMaskMaps.forEach(texture => texture.dispose()); wantedMap.dispose(); paintMaps.laugh.dispose(); paintMaps.harley.dispose(); gateLetters.dispose(); enviMap.dispose(); posterTextures.forEach(texture => texture.dispose()); geometries.forEach(geometry => geometry.dispose()); materials.forEach(material => material.dispose()); } };
+  return { leaves, posterMeshes, scheduleBoard, dispose: () => { stoneMap.dispose(); hallStoneMap.dispose(); roofMap.dispose(); groundMap.dispose(); wallMap.dispose(); tileMap.dispose(); Object.values(muralMaps).forEach(texture => texture.dispose()); floorMaskMaps.forEach(texture => texture.dispose()); wantedMap.dispose(); harleyGateMap.dispose(); paintMaps.laugh.dispose(); paintMaps.harley.dispose(); gateLetters.dispose(); ivyMap.dispose(); crackMap.dispose(); windowCrackMap.dispose(); posterTextures.forEach(texture => texture.dispose()); geometries.forEach(geometry => geometry.dispose()); materials.forEach(material => material.dispose()); } };
 }
 
-export function AsylumScene({ hallView, hallPoster, onPosterChange, onPosterSelect, onWalk }: AsylumSceneProps) {
+export function AsylumScene({ hallView, hallPoster, onPosterChange, onPosterSelect, onScheduleView, onWalk }: AsylumSceneProps) {
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const gallery = useRef({ hallView, hallPoster, onPosterChange, onPosterSelect, onWalk });
-  gallery.current = { hallView, hallPoster, onPosterChange, onPosterSelect, onWalk };
+  const gallery = useRef({ hallView, hallPoster, onPosterChange, onPosterSelect, onScheduleView, onWalk });
+  gallery.current = { hallView, hallPoster, onPosterChange, onPosterSelect, onScheduleView, onWalk };
   useGSAP(() => {
     const element = host.current;
     const journey = element?.closest<HTMLDivElement>(".asylum-journey");
@@ -946,16 +1044,31 @@ export function AsylumScene({ hallView, hallPoster, onPosterChange, onPosterSele
     let hasCameraPose = false;
     const previousCamera = new THREE.Vector3();
     const wallRoute = (view: HallView) => galleryEvents.map((_, index) => index).filter(index => index > 0 && index % 2 === (view === "right" ? 0 : 1));
+    const schedulePose = () => {
+      const x = element.clientWidth < 700 ? 3.1 : .7;
+      return { x, z: -79.5, yaw: Math.atan2(8.36 + Math.abs(x), 1.5) };
+    };
+    // Leave a full stretch of the hall for the programme frame before the
+    // following HTML schedule starts entering the viewport.
+    const scheduleStart = .72;
+    const scheduleActive = () => gallery.current.hallView === "left" && state.hallProgress >= scheduleStart;
     const galleryPose = () => {
       const view = gallery.current.hallView;
       if (view === "ahead") return { x: 0, z: -43 - state.hallProgress * 40, yaw: 0 };
       const route = wallRoute(view);
+      if (view === "left") {
+        if (scheduleActive()) return schedulePose();
+        return posterPose(route[Math.min(route.length - 1, Math.floor(state.hallProgress / (scheduleStart / route.length)))]);
+      }
       const cursor = state.hallProgress * (route.length - 1);
       return posterPose(route[Math.min(route.length - 1, Math.round(cursor))]);
     };
     let reportedPoster = gallery.current.hallPoster;
+    let reportedSchedule = false;
     const reportPoster = () => {
-      if (gallery.current.hallView === "ahead") return;
+      const atSchedule = scheduleActive();
+      if (atSchedule !== reportedSchedule) { reportedSchedule = atSchedule; gallery.current.onScheduleView(atSchedule); }
+      if (gallery.current.hallView === "ahead" || atSchedule) return;
       const route = wallRoute(gallery.current.hallView);
       // The label follows the damped camera, not the faster raw scroll progress.
       const index = route.reduce((nearest, candidate) =>
@@ -996,7 +1109,7 @@ export function AsylumScene({ hallView, hallPoster, onPosterChange, onPosterSele
       const posterActive = progress > .98;
       surface.tabIndex = posterActive ? 0 : -1;
       element.setAttribute("aria-hidden", posterActive ? "false" : "true");
-      surface.setAttribute("aria-label", `Open ${galleryEvents[gallery.current.hallView === "ahead" ? 0 : gallery.current.hallPoster].title} event details`);
+      surface.setAttribute("aria-label", scheduleActive() ? "Open the two-day schedule" : `Open ${galleryEvents[gallery.current.hallView === "ahead" ? 0 : gallery.current.hallPoster].title} event details`);
       render();
     };
     const resize = () => {
@@ -1032,13 +1145,15 @@ export function AsylumScene({ hallView, hallPoster, onPosterChange, onPosterSele
       const bounds = surface.getBoundingClientRect();
       pointer.set(((event.clientX - bounds.left) / bounds.width) * 2 - 1, -((event.clientY - bounds.top) / bounds.height) * 2 + 1);
       raycaster.setFromCamera(pointer, camera);
-      const hit = raycaster.intersectObjects(model.posterMeshes, false)[0];
-      if (hit) gallery.current.onPosterSelect(galleryEvents[hit.object.userData.eventIndex as number]);
+      const hit = raycaster.intersectObjects([...model.posterMeshes, model.scheduleBoard], false)[0];
+      if (hit?.object === model.scheduleBoard) document.querySelector<HTMLAnchorElement>(".hall-schedule-link")?.click();
+      else if (hit) gallery.current.onPosterSelect(galleryEvents[hit.object.userData.eventIndex as number]);
     };
     const openFocusedPoster = (event: KeyboardEvent) => {
       if (state.progress > .98 && (event.key === "Enter" || event.key === " ")) {
         event.preventDefault();
-        gallery.current.onPosterSelect(galleryEvents[gallery.current.hallView === "ahead" ? 0 : gallery.current.hallPoster]);
+        if (scheduleActive()) document.querySelector<HTMLAnchorElement>(".hall-schedule-link")?.click();
+        else gallery.current.onPosterSelect(galleryEvents[gallery.current.hallView === "ahead" ? 0 : gallery.current.hallPoster]);
       }
     };
     surface.addEventListener("click", selectPoster);

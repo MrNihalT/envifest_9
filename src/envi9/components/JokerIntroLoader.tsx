@@ -30,7 +30,7 @@ export function JokerIntroLoader({ onReveal }: JokerIntroLoaderProps) {
       return;
     }
 
-    const imageReady = Promise.allSettled(["/asylum-storm-sky.png", "/logo/Logo.png"].map(src => {
+    const imageReady = Promise.allSettled(["/logo/Logo-fast.webp"].map(src => {
       const image = new Image();
       image.src = src;
       return image.decode();
@@ -38,8 +38,8 @@ export function JokerIntroLoader({ onReveal }: JokerIntroLoaderProps) {
     const fontsReady = document.fonts?.ready ?? Promise.resolve();
     let minimumTimer: ReturnType<typeof setTimeout> | undefined;
     let limitTimer: ReturnType<typeof setTimeout> | undefined;
-    const minimum = new Promise<void>(resolve => { minimumTimer = setTimeout(resolve, 1750); });
-    const limit = new Promise<void>(resolve => { limitTimer = setTimeout(resolve, 2300); });
+    const minimum = new Promise<void>(resolve => { minimumTimer = setTimeout(resolve, 520); });
+    const limit = new Promise<void>(resolve => { limitTimer = setTimeout(resolve, 1200); });
     let cancelled = false;
 
     Promise.all([minimum, Promise.race([Promise.allSettled([imageReady, fontsReady]), limit])])
@@ -75,9 +75,10 @@ export function JokerIntroLoader({ onReveal }: JokerIntroLoaderProps) {
 
   return <AnimatePresence onExitComplete={() => setBlocking(false)}>
     {visible && <motion.div className="intro-overlay" initial={false} exit={{ clipPath: "inset(0 0 100% 0)" }}
-      transition={{ duration: .68, ease: [.76, 0, .24, 1] }}>
-      <img className="intro-envi-logo" src="/logo/Logo.png" alt="ENVI 9" width="2000" height="2000" />
-      <button className="intro-logo-skip" type="button" aria-label="Skip intro" onClick={() => { skipped.current = true; finish(); }}>×</button>
+      transition={{ duration: .42, ease: [.76, 0, .24, 1] }}>
+      <button className="intro-logo-skip" type="button" aria-label="Skip intro" onClick={() => { skipped.current = true; finish(); }}>
+        <img className="intro-envi-logo" src="/logo/Logo-fast.webp" alt="ENVI 9" width="900" height="900" />
+      </button>
     </motion.div>}
   </AnimatePresence>;
 }

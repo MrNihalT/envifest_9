@@ -17,11 +17,13 @@ export function StoryExperience() {
   const root = useRef<HTMLDivElement>(null);
   const [hallView, setHallView] = useState<HallView>("left");
   const [hallPoster, setHallPoster] = useState(1);
+  const [scheduleInView, setScheduleInView] = useState(false);
   const [selectedEvent, selectEvent] = useState<Envi9Event | null>(null);
   const sound = useStorySound();
   const currentPoster = galleryEvents[hallPoster];
   const chooseWall = (view: HallView) => {
     setHallView(view);
+    setScheduleInView(false);
     // The 3D scene owns the active file while scrolling. Static fallback
     // needs an explicit first file because its scroll camera is disabled.
     if (view !== "ahead" && matchMedia("(prefers-reduced-motion: reduce)").matches) setHallPoster(view === "right" ? 2 : 1);
@@ -39,7 +41,7 @@ export function StoryExperience() {
 
   return <div className="arkham-story" ref={root}>
     <div className="asylum-journey">
-      <div className="asylum-stage"><Suspense fallback={<div className="asylum-world asylum-world-fallback" aria-hidden="true"/>}><AsylumScene hallView={hallView} hallPoster={hallPoster} onPosterChange={setHallPoster} onPosterSelect={selectEvent} onWalk={sound.walk}/></Suspense></div>
+      <div className="asylum-stage"><Suspense fallback={<div className="asylum-world asylum-world-fallback" aria-hidden="true"/>}><AsylumScene hallView={hallView} hallPoster={hallPoster} onPosterChange={setHallPoster} onPosterSelect={selectEvent} onScheduleView={setScheduleInView} onWalk={sound.walk}/></Suspense></div>
       <div className="asylum-steps">
         <section className="asylum-step asylum-step-arrival" aria-labelledby="arkham-title">
           <div className="wrap asylum-step-frame">
@@ -58,8 +60,8 @@ export function StoryExperience() {
               <button type="button" aria-pressed={hallView === "right"} onClick={() => chooseWall("right")}>Right wall</button>
             </div></div>
             <div className="hall-navigation" aria-live="polite">
-              <button type="button" className="hall-current-event" onClick={() => selectEvent(hallView === "ahead" ? galleryEvents[0] : currentPoster)}><span>FILE {String((hallView === "ahead" ? 0 : hallPoster) + 1).padStart(2,"0")} / {hallView === "ahead" ? "MAIN HALL" : `${hallView.toUpperCase()} WALL`}</span><strong>{hallView === "ahead" ? galleryEvents[0].title : currentPoster.title}</strong><span>Open event details ↗</span></button>
-              <span className="hall-scroll-hint">{hallView === "ahead" ? "Scroll forward to leave the event wing." : "Scroll to the next wall poster ↓"}</span>
+              {scheduleInView && hallView === "left" ? <a className="hall-current-event" href="#schedule"><span>FINAL FRAME / LEFT WALL</span><strong>The programme</strong><span>Open the two-day schedule ↗</span></a> : <button type="button" className="hall-current-event" onClick={() => selectEvent(hallView === "ahead" ? galleryEvents[0] : currentPoster)}><span>FILE {String((hallView === "ahead" ? 0 : hallPoster) + 1).padStart(2,"0")} / {hallView === "ahead" ? "MAIN HALL" : `${hallView.toUpperCase()} WALL`}</span><strong>{hallView === "ahead" ? galleryEvents[0].title : currentPoster.title}</strong><span>Open event details ↗</span></button>}
+              <span className="hall-scroll-hint">{scheduleInView && hallView === "left" ? "Continue down for the full schedule ↓" : hallView === "ahead" ? "Scroll forward to leave the event wing." : "Scroll to the next wall poster ↓"}</span>
               <a className="hall-schedule-link" href="#schedule">View the schedule ↗</a>
             </div>
           </div>
