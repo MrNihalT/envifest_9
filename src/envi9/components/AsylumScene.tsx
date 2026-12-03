@@ -81,24 +81,29 @@ function roofTexture() {
 function gateLetteringTexture() {
   const canvas = document.createElement("canvas");
   canvas.width = 2048;
-  canvas.height = 512;
+  canvas.height = 848;
   const ctx = canvas.getContext("2d")!;
   const title = "ARKHAM ASYLUM";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = "700 166px Georgia, serif";
+  ctx.font = "700 188px Georgia, serif";
+  const advances = [...title].map(letter => letter === " " ? ctx.measureText("M").width * .85 : ctx.measureText(letter).width);
+  const total = advances.reduce((sum, advance) => sum + advance, 0);
+  let cursor = 0;
   for (let index = 0; index < title.length; index++) {
-    const x = 220 + index * (1608 / (title.length - 1));
-    const normalized = (x - 1024) / 804;
-    const y = 216 + 186 * normalized * normalized;
     const letter = title[index];
+    const x = -5.7 + 11.4 * (cursor + advances[index] / 2) / total;
+    cursor += advances[index];
+    if (letter === " ") continue;
+    const railY = 10.6 - 3.1 * Math.pow(Math.abs(x) / 7, 1.65);
+    const y = railY - .75;
     ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(normalized * .2);
-    ctx.lineWidth = 13;
-    ctx.strokeStyle = "#111b19";
+    ctx.translate((x + 7) / 14 * canvas.width, (12.1 - y) / 5.8 * canvas.height);
+    ctx.rotate(x / 7 * .48);
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = "#56675b";
     ctx.strokeText(letter, 0, 0);
-    ctx.fillStyle = "#b6c6ae";
+    ctx.fillStyle = "#0a0e0d";
     ctx.fillText(letter, 0, 0);
     ctx.restore();
   }
@@ -355,6 +360,11 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
     batman: batmanPaintTexture(),
   };
   Object.values(muralMaps).forEach(texture => { texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = mobile ? 2 : 4; });
+  const floorMaskMaps = [
+    new THREE.TextureLoader().load("/floor-mask-clown.png"),
+    new THREE.TextureLoader().load("/floor-mask-joker.png"),
+  ];
+  floorMaskMaps.forEach(texture => { texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = mobile ? 2 : 4; });
   const wantedMap = wantedTexture();
   const paintMaps = { laugh: graffitiTexture("laugh"), harley: graffitiTexture("harley") };
   const wantedMaterial = new THREE.MeshBasicMaterial({ map: wantedMap, toneMapped: false, side: THREE.DoubleSide });
@@ -387,6 +397,9 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
     new THREE.MeshBasicMaterial({ map, color: 0xbfc6b5, transparent: true, alphaTest: .04, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })
   ])) as Record<keyof typeof muralMaps, THREE.MeshBasicMaterial>;
   materials.push(...Object.values(muralMaterials));
+  const floorMaskMaterials = floorMaskMaps.map(map => new THREE.MeshBasicMaterial({ map, color: 0xffffff, transparent: true, alphaTest: .06, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+  const floorMaskShadow = new THREE.MeshBasicMaterial({ color: 0x070a09, transparent: true, opacity: .34, depthWrite: false });
+  materials.push(...floorMaskMaterials, floorMaskShadow);
   const mountMural = (kind: keyof typeof muralMaps, x: number, y: number, z: number, width: number, height: number, rotation: number) => {
     const geometry = new THREE.PlaneGeometry(width, height);
     geometries.push(geometry);
@@ -395,6 +408,26 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
     painting.rotation.y = rotation;
     painting.renderOrder = 2;
     scene.add(painting);
+  };
+  const droppedMask = (index: number, x: number, z: number, angle: number, width: number, height: number) => {
+    const group = new THREE.Group();
+    group.position.set(x, 0, z);
+    group.rotation.y = angle;
+    scene.add(group);
+    const shadowGeometry = new THREE.CircleGeometry(1, 24);
+    geometries.push(shadowGeometry);
+    const shadow = new THREE.Mesh(shadowGeometry, floorMaskShadow);
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.scale.set(width * .48, height * .48, 1);
+    shadow.position.y = .133;
+    group.add(shadow);
+    const geometry = new THREE.PlaneGeometry(width, height);
+    geometries.push(geometry);
+    const mask = new THREE.Mesh(geometry, floorMaskMaterials[index]);
+    mask.rotation.x = -Math.PI / 2;
+    mask.position.y = .16;
+    mask.renderOrder = 3;
+    group.add(mask);
   };
   const wallDecal = (map: THREE.Material, x: number, y: number, z: number, w: number, h: number) => {
     const geometry = new THREE.PlaneGeometry(w, h);
@@ -548,12 +581,12 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
   const archGeometry = new THREE.TubeGeometry(curve, 40, .16, 6, false);
   geometries.push(archGeometry);
   scene.add(new THREE.Mesh(archGeometry, iron));
-  const signGeometry = new THREE.PlaneGeometry(mobile ? 5.2 : 12, mobile ? 1.75 : 4);
+  const signGeometry = new THREE.PlaneGeometry(14, 5.8);
   const signMaterial = new THREE.MeshBasicMaterial({ map: gateLetters, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
   geometries.push(signGeometry);
   materials.push(signMaterial);
   const sign = new THREE.Mesh(signGeometry, signMaterial);
-  sign.position.set(mobile ? -.7 : 0, 9.8, 12.02);
+  sign.position.set(0, 9.2, 12.02);
   scene.add(sign);
 
   // The walk-through hall uses open, pointed stone arches so the far hall stays visible.
@@ -603,6 +636,8 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
   mountMural("batman", 8.34, 7.9, -65, 3.2, 2, -Math.PI / 2);
   mountMural("joker", -5.7, 5.05, -93.07, 5.4, 4.05, 0);
   mountMural("harley", 5.7, 5.05, -93.07, 5.4, 4.05, 0);
+  droppedMask(0, -3.15, -53, -.45, 2.25, 2.45);
+  droppedMask(1, 3.3, -69, .7, 2.1, 2.3);
   for (const z of [-49, -65, -81]) {
     cylinder(0, 9.8, z, .045, 2.4, iron);
     const ringGeometry = new THREE.TorusGeometry(1.4, .06, 6, 24);
@@ -657,7 +692,7 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
     }
   }
 
-  return { leaves, posterMeshes, dispose: () => { stoneMap.dispose(); roofMap.dispose(); groundMap.dispose(); wallMap.dispose(); tileMap.dispose(); Object.values(muralMaps).forEach(texture => texture.dispose()); wantedMap.dispose(); paintMaps.laugh.dispose(); paintMaps.harley.dispose(); gateLetters.dispose(); posterTextures.forEach(texture => texture.dispose()); geometries.forEach(geometry => geometry.dispose()); materials.forEach(material => material.dispose()); } };
+  return { leaves, posterMeshes, dispose: () => { stoneMap.dispose(); roofMap.dispose(); groundMap.dispose(); wallMap.dispose(); tileMap.dispose(); Object.values(muralMaps).forEach(texture => texture.dispose()); floorMaskMaps.forEach(texture => texture.dispose()); wantedMap.dispose(); paintMaps.laugh.dispose(); paintMaps.harley.dispose(); gateLetters.dispose(); posterTextures.forEach(texture => texture.dispose()); geometries.forEach(geometry => geometry.dispose()); materials.forEach(material => material.dispose()); } };
 }
 
 export function AsylumScene({ hallView, hallPoster, onPosterChange, onPosterSelect, onGateOpen, onWalk }: AsylumSceneProps) {
@@ -802,7 +837,7 @@ export function AsylumScene({ hallView, hallPoster, onPosterChange, onPosterSele
         viewMotion.yaw = yaw;
         viewMotion.x = x;
         viewMotion.z = z;
-        setCamera(state.progress, performance.now() - lastScrollAt < 500);
+        setCamera(state.progress, performance.now() - lastScrollAt < 300);
       }
       reportPoster();
     };
@@ -824,9 +859,10 @@ export function AsylumScene({ hallView, hallPoster, onPosterChange, onPosterSele
     surface.addEventListener("click", selectPoster);
     surface.addEventListener("keydown", openFocusedPoster);
     const timeline = gsap.timeline({
-      scrollTrigger: { trigger: journey, start: "top top", endTrigger: hall, end: "top top", scrub: 1, invalidateOnRefresh: true },
+      scrollTrigger: { trigger: journey, start: "top top", endTrigger: hall, end: "top top", scrub: 1, invalidateOnRefresh: true,
+        onUpdate: () => { lastScrollAt = performance.now(); } },
       onUpdate: () => {
-        setCamera(state.progress, true);
+        setCamera(state.progress, performance.now() - lastScrollAt < 300);
         if (state.progress < .13) gatePlayed = false;
         if (!gatePlayed && state.progress >= .22) {
           gatePlayed = true;

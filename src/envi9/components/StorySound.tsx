@@ -19,7 +19,7 @@ function bootOnsets(buffer: AudioBuffer) {
       if (level > peaks[peaks.length - 1].level) peaks[peaks.length - 1] = { time, level };
     } else peaks.push({ time, level });
   }
-  const selected = peaks.filter(peak => peak.level > .055).map(peak => Math.max(0, peak.time - .045));
+  const selected = peaks.filter(peak => peak.level > .055).map(peak => Math.max(0, peak.time - .015));
   return selected.length > 3 ? selected : [.25, 1.05, 1.8, 2.6];
 }
 
@@ -35,6 +35,7 @@ export function useStorySound() {
   const loadController = useRef<AbortController | null>(null);
   const distance = useRef(0);
   const lastStrike = useRef(0);
+  const lastTravel = useRef(0);
 
   const loadAudio = useCallback(() => {
     if (typeof window.AudioContext !== "function") return;
@@ -89,11 +90,13 @@ export function useStorySound() {
 
   const walk = useCallback((travel: number) => {
     if (!enabled || travel <= 0 || document.hidden) return;
-    distance.current += Math.min(travel, 3);
     const now = performance.now();
-    if (distance.current < 2.25 || now - lastStrike.current < 185) return;
-    distance.current %= 2.25;
-    const speed = Math.min(2, (now - lastStrike.current) / 300);
+    // Drop old distance after a pause and never queue steps from a fast scroll.
+    if (now - lastTravel.current > 400) distance.current = 0;
+    lastTravel.current = now;
+    distance.current = Math.min(3.2, distance.current + Math.min(travel, 3.2));
+    if (distance.current < 3.2 || now - lastStrike.current < 390) return;
+    distance.current = 0;
     lastStrike.current = now;
     const playBoot = () => {
       const audio = context.current;
@@ -105,14 +108,14 @@ export function useStorySound() {
       const body = audio.createBiquadFilter();
       const gain = audio.createGain();
       source.buffer = sample;
-      source.playbackRate.value = step.current % 2 ? .96 : 1.04;
+      source.playbackRate.value = step.current % 2 ? .98 : 1.02;
       body.type = "lowpass";
       body.frequency.value = 4800;
       gain.gain.setValueAtTime(.0001, audio.currentTime);
-      gain.gain.linearRampToValueAtTime(Math.min(1, .72 + speed * .08), audio.currentTime + .01);
-      gain.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + .42);
+      gain.gain.linearRampToValueAtTime(.83, audio.currentTime + .008);
+      gain.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + .235);
       source.connect(body).connect(gain).connect(audio.destination);
-      source.start(0, offset, Math.min(.44, sample.duration - offset));
+      source.start(0, offset, Math.min(.25, sample.duration - offset));
     };
     playBoot();
   }, [enabled]);
