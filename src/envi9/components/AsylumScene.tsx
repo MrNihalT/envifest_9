@@ -713,12 +713,12 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
   const archGeometry = new THREE.TubeGeometry(curve, 40, .16, 6, false);
   geometries.push(archGeometry);
   scene.add(new THREE.Mesh(archGeometry, iron));
-  const signGeometry = new THREE.PlaneGeometry(mobile ? 8.5 : 12, mobile ? 2.85 : 4);
+  const signGeometry = new THREE.PlaneGeometry(mobile ? 5.2 : 12, mobile ? 1.75 : 4);
   const signMaterial = new THREE.MeshBasicMaterial({ map: gateLetters, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
   geometries.push(signGeometry);
   materials.push(signMaterial);
   const sign = new THREE.Mesh(signGeometry, signMaterial);
-  sign.position.set(0, 9.8, 12.02);
+  sign.position.set(mobile ? -.7 : 0, 9.8, 12.02);
   scene.add(sign);
 
   // The walk-through hall uses open, pointed stone arches so the far hall stays visible.
