@@ -4,7 +4,7 @@ export interface Envi9Event {
   kind: string;
   category: "Build" | "Battle" | "Create" | "Explore";
   description: string;
-  day: 1 | 2;
+  day: 1 | 2 | null;
   time: string;
   venue: string;
   fee: string;

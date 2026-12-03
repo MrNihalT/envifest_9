@@ -98,7 +98,7 @@ function PaymentDialog({ event, onClose }: { event: Envi9Event; onClose: () => v
               <p id={descriptionId} className="mb-5 text-sm leading-relaxed text-white/80">
                 {event.preview ? `Preview format: ${event.description} The schedule and rules below are illustrative.` : `Review the fee and event rules before paying. Payment happens in your UPI app; this site cannot verify a transaction.`}
               </p>
-              <div className="event-dialog-facts"><p><span>Day</span> {event.day} · {event.time}</p><p><span>Venue</span> {event.venue}</p><p><span>Fee</span> {event.fee}</p></div>
+              <div className="event-dialog-facts"><p><span>Day</span> {event.day ?? "TBA"} · {event.time}</p><p><span>Venue</span> {event.venue}</p><p><span>Fee</span> {event.fee}</p></div>
 
               {canPay && event.payment ? (
                 <div className="mb-6 grid gap-5 sm:grid-cols-[180px_1fr] sm:items-center">

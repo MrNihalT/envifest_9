@@ -20,14 +20,14 @@ React · TypeScript · Vite · Tailwind CSS · GSAP · Motion · Lenis
 
 ENVI 9 is a static festival frontend shaped around a 3D asylum journey. Visitors approach the gate, walk into an event wing with Joker and Harley wall paintings, and explore event posters before reaching the programme and two-day schedule.
 
-**Current status: design preview.** All 11 event records contain illustrative names, rules, and times. Official dates, venues, fees, contacts, and payment information still need organizer confirmation.
+**Current status: design preview.** The seven event names are supplied by the organizer. Formats, dates, times, rules, venues, fees, contacts, and payment information still need confirmation.
 
 There is no backend, database, login, registration submission, or payment verification. Any enabled UPI panel provides static instructions only; organizers handle registration and reconciliation separately.
 
 ## What’s inside
 
 - **Cinematic homepage:** a short, skippable asylum gate intro and a 3D walk through the gate into the event wing.
-- **Festival programme:** 11 preview events, category filters, event detail dialogs, and Day 1 / Day 2 schedule tabs sharing one data source.
+- **Festival programme:** seven named preview events, category filters, event detail dialogs, and Day 1 / Day 2 schedule tabs sharing one data source. Hackathon is the main poster straight ahead in the hall.
 - **Interactive details:** scroll through the posters on the left or right wall, open the event in view, and hear boots matched to camera travel when site sound is enabled. The festival has no navbar or playground games.
 - **Motion accessibility:** reduced-motion alternatives, visible keyboard focus, and native modal focus management with page scroll locking.
 

@@ -10,7 +10,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 type Stop = { at: number; position: [number, number, number]; look: [number, number, number] };
 type HallView = "left" | "ahead" | "right";
-type AsylumSceneProps = { hallView: HallView; hallPoster: number; onPosterChange: (index: number) => void; onPosterSelect: (event: Envi9Event) => void; onGateOpen: () => void; onWalk: (distance: number) => void };
+type AsylumSceneProps = { hallView: HallView; hallPoster: number; onPosterChange: (index: number) => void; onPosterSelect: (event: Envi9Event) => void; onWalk: (distance: number) => void };
 const galleryEvents = events as Envi9Event[];
 
 const stops: Stop[] = [
@@ -159,7 +159,7 @@ function posterTexture(event: Envi9Event, index: number) {
   ctx.textAlign = "left";
   ctx.font = "700 25px Barlow, sans-serif";
   ctx.fillStyle = accent;
-  ctx.fillText(`DAY ${event.day}  /  PREVIEW`, 78, 752);
+  ctx.fillText("DATE TO BE ANNOUNCED", 78, 752);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
@@ -350,7 +350,9 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
   const clockFace = new THREE.MeshStandardMaterial({ color: 0x121b18, roughness: .55, metalness: .2 });
   const clockRim = new THREE.MeshStandardMaterial({ color: 0xb08c59, emissive: 0x6b451d, emissiveIntensity: .35, metalness: .65, roughness: .4 });
   const lampMaterial = new THREE.MeshStandardMaterial({ color: 0xffd7a1, emissive: 0xffad5c, emissiveIntensity: 2 });
-  const materials: THREE.Material[] = [corridorTrim, panelling, brass, tiles, stone, corridorStone, facade, facadeTrim, trim, iron, glass, floorMaterial, exteriorGround, roof, slate, clockFace, clockRim, lampMaterial];
+  const jokerGreen = new THREE.MeshBasicMaterial({ color: 0x9bbb42, toneMapped: false });
+  const harleyRed = new THREE.MeshBasicMaterial({ color: 0xb62e46, toneMapped: false });
+  const materials: THREE.Material[] = [corridorTrim, panelling, brass, tiles, stone, corridorStone, facade, facadeTrim, trim, iron, glass, floorMaterial, exteriorGround, roof, slate, clockFace, clockRim, lampMaterial, jokerGreen, harleyRed];
   const geometries: THREE.BufferGeometry[] = [];
   const posterTextures: THREE.Texture[] = [];
   const muralMaps = {
@@ -374,6 +376,11 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
   };
   materials.push(wantedMaterial, paintMaterials.laugh, paintMaterials.harley);
   const gateLetters = gateLetteringTexture();
+  const enviMap = new THREE.TextureLoader().load("/logoMain.jpeg");
+  enviMap.colorSpace = THREE.SRGBColorSpace;
+  enviMap.anisotropy = mobile ? 2 : 4;
+  const enviMaterial = new THREE.MeshBasicMaterial({ map: enviMap, toneMapped: false, side: THREE.DoubleSide });
+  materials.push(enviMaterial);
   const posterMeshes: THREE.Mesh[] = [];
   const box = (x: number, y: number, z: number, w: number, h: number, d: number, material: THREE.Material, parent: THREE.Object3D = scene) => {
     const geometry = new THREE.BoxGeometry(w, h, d);
@@ -531,6 +538,9 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
   for (const x of [-3.4, 3.4]) box(x, 3.3, -20.44, .62, 6.6, .7, stone);
   box(0, 7.5, -20.4, 7.4, .55, .7, facadeTrim);
   arch(0, 7.5, -20, 7, 2.8, stone);
+  // A second ENVI plaque marks the main building beyond the gate.
+  box(5.45, 4.85, -20.42, 2.35, 2.35, .16, iron);
+  wallDecal(enviMaterial, 5.45, 4.85, -20.31, 2.12, 2.12);
 
   // A real wrought-iron gate occupies the foreground and opens during the scroll.
   const leaves: THREE.Group[] = [];
@@ -573,6 +583,9 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
   wallDecal(wantedMaterial, -12.15, 3.4, 11.87, 3.32, 5.17);
   wallDecal(paintMaterials.laugh, -18.4, 3.45, 11.77, 6.2, 2.7);
   wallDecal(paintMaterials.harley, 16.5, 3.45, 11.77, 8.7, 3.45);
+  // ENVI identity appears as a mounted notice on the outer wing.
+  box(19.35, 6.95, 11.83, 3.2, 2.2, .16, iron);
+  wallDecal(enviMaterial, 19.35, 6.95, 11.93, 2.94, 1.94);
   const curve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(-7, 7.5, 11.8), new THREE.Vector3(-4, 9.6, 11.8),
     new THREE.Vector3(0, 10.6, 11.8), new THREE.Vector3(4, 9.6, 11.8),
@@ -607,12 +620,18 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
       box(side * 8.2, 1.43, z - 4, .28, .13, 7.3, brass);
       box(side * 8.22, .12, z - 4, .35, .24, 7.5, corridorTrim);
       for (const offset of [-2.5, 0, 2.5]) box(side * 8.2, .7, z - 4 + offset, .15, 1.2, .1, corridorTrim);
-      // Caged amber lanterns, mounted on projecting iron brackets.
+      // The two sides of the wing carry restrained Joker green and Harley red light.
       box(side * 7.7, 6.3, z, .65, .12, .18, iron);
-      box(side * 7.35, 6.65, z, .4, .65, .4, lampMaterial);
+      box(side * 7.35, 6.65, z, .4, .65, .4, side < 0 ? jokerGreen : harleyRed);
       for (const dx of [-.22, .22]) for (const dz of [-.22, .22]) box(side * 7.35 + dx, 6.65, z + dz, .045, .78, .045, iron);
       box(side * 7.35, 7.06, z, .62, .13, .62, brass);
       box(side * 7.35, 6.24, z, .55, .12, .55, iron);
+      const diamondGeometry = new THREE.PlaneGeometry(.5, .5);
+      geometries.push(diamondGeometry);
+      const diamond = new THREE.Mesh(diamondGeometry, side < 0 ? jokerGreen : harleyRed);
+      diamond.position.set(side * 8.01, 8.3, z - 4);
+      diamond.rotation.set(0, side < 0 ? Math.PI / 2 : -Math.PI / 2, Math.PI / 4);
+      scene.add(diamond);
     }
     const curve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(-8, 7.8, z), new THREE.Vector3(-6.7, 8.15, z),
@@ -632,24 +651,20 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
   // Transparent paint lives on the plaster between event files; the posters stay unobstructed.
   mountMural("joker", -8.34, 4.35, -41, 5.9, 4.43, Math.PI / 2);
   mountMural("harley", 8.34, 4.35, -41, 5.9, 4.43, -Math.PI / 2);
-  mountMural("drip", -8.34, 7.9, -65, 1.8, 2.4, Math.PI / 2);
   mountMural("batman", 8.34, 7.9, -65, 3.2, 2, -Math.PI / 2);
-  mountMural("joker", -5.7, 5.05, -93.07, 5.4, 4.05, 0);
-  mountMural("harley", 5.7, 5.05, -93.07, 5.4, 4.05, 0);
+  // Far wall has a different painted piece and the festival mark, leaving the entry portraits unique.
+  mountMural("drip", -5.7, 5.05, -93.07, 4.6, 5.8, 0);
+  box(5.7, 5.05, -93.02, 4.9, 4.9, .12, iron);
+  wallDecal(enviMaterial, 5.7, 5.05, -92.94, 4.6, 4.6);
   droppedMask(0, -3.15, -53, -.45, 2.25, 2.45);
   droppedMask(1, 3.3, -69, .7, 2.1, 2.3);
   for (const z of [-49, -65, -81]) {
-    cylinder(0, 9.8, z, .045, 2.4, iron);
-    const ringGeometry = new THREE.TorusGeometry(1.4, .06, 6, 24);
-    geometries.push(ringGeometry);
-    const ring = new THREE.Mesh(ringGeometry, iron);
-    ring.rotation.x = Math.PI / 2; ring.position.set(0, 8.6, z); scene.add(ring);
-    for (let i = 0; i < 6; i++) {
-      const angle = i * Math.PI / 3;
-      cylinder(Math.cos(angle) * 1.4, 8.8, z + Math.sin(angle) * 1.4, .1, .45, lampMaterial);
-    }
-    const light = new THREE.PointLight(0xffc17d, mobile ? 40 : 65, 24, 1.5);
-    light.position.set(0, 7.7, z); scene.add(light);
+    // Graphic suspended diamond lights replace the institutional chandeliers.
+    cylinder(0, 10.1, z, .04, 1.7, iron);
+    box(0, 9.18, z, 2.2, .22, 2.2, iron).rotation.y = Math.PI / 4;
+    box(0, 8.94, z, 1.7, .12, 1.7, z === -65 ? harleyRed : jokerGreen).rotation.y = Math.PI / 4;
+    const light = new THREE.PointLight(z === -65 ? 0xd65b69 : 0xb5cc75, mobile ? 26 : 42, 22, 1.5);
+    light.position.set(0, 8.6, z); scene.add(light);
   }
   // Brass floor inlays and a pair of old institutional benches.
   for (const x of [-2.1, 2.1]) box(x, .14, -64, .045, .025, 57, brass);
@@ -659,20 +674,18 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
     for (const z of [-40.3, -37.7]) box(side * 6.3, .45, z, .9, .9, .16, iron);
   }
   galleryEvents.forEach((event, index) => {
-    const bay = Math.floor(index / 4);
-    const withinBay = index % 4;
-    const side = withinBay % 2 === 0 ? -1 : 1;
-    const depth = Math.floor(withinBay / 2);
-    const z = -49 - bay * 16 - depth * 8;
+    const ahead = index === 0;
+    const side = index % 2 === 1 ? -1 : 1;
+    const z = ahead ? -92.87 : -49 - Math.floor((index - 1) / 2) * 8;
     const frame = new THREE.Group();
-    frame.position.set(side * 8.36, 4, z);
-    frame.rotation.y = side === -1 ? Math.PI / 2 : -Math.PI / 2;
+    frame.position.set(ahead ? 0 : side * 8.36, ahead ? 4.25 : 4, z);
+    frame.rotation.y = ahead ? 0 : side === -1 ? Math.PI / 2 : -Math.PI / 2;
     scene.add(frame);
-    box(0, 0, -.15, 3.9, 5.15, .2, iron, frame);
-    box(0, 0, -.025, 3.6, 4.85, .06, clockRim, frame);
+    box(0, 0, -.15, ahead ? 4.45 : 3.9, ahead ? 6.15 : 5.15, .2, iron, frame);
+    box(0, 0, -.025, ahead ? 4.15 : 3.6, ahead ? 5.85 : 4.85, .06, clockRim, frame);
     const texture = posterTexture(event, index);
     posterTextures.push(texture);
-    const geometry = new THREE.PlaneGeometry(3.42, 4.67);
+    const geometry = new THREE.PlaneGeometry(ahead ? 3.95 : 3.42, ahead ? 5.67 : 4.67);
     const material = new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide, toneMapped: false });
     geometries.push(geometry);
     materials.push(material);
@@ -681,8 +694,8 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
     poster.userData.eventIndex = index;
     frame.add(poster);
     posterMeshes.push(poster);
-    box(0, 2.52, .03, 4.1, .12, .22, facadeTrim, frame);
-    box(0, -2.52, .03, 4.1, .12, .22, facadeTrim, frame);
+    box(0, ahead ? 3.02 : 2.52, .03, ahead ? 4.6 : 4.1, .12, .22, facadeTrim, frame);
+    box(0, ahead ? -3.02 : -2.52, .03, ahead ? 4.6 : 4.1, .12, .22, facadeTrim, frame);
   });
   if (!mobile) {
     for (let z = -30; z >= -86; z -= 4) {
@@ -692,14 +705,14 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
     }
   }
 
-  return { leaves, posterMeshes, dispose: () => { stoneMap.dispose(); roofMap.dispose(); groundMap.dispose(); wallMap.dispose(); tileMap.dispose(); Object.values(muralMaps).forEach(texture => texture.dispose()); floorMaskMaps.forEach(texture => texture.dispose()); wantedMap.dispose(); paintMaps.laugh.dispose(); paintMaps.harley.dispose(); gateLetters.dispose(); posterTextures.forEach(texture => texture.dispose()); geometries.forEach(geometry => geometry.dispose()); materials.forEach(material => material.dispose()); } };
+  return { leaves, posterMeshes, dispose: () => { stoneMap.dispose(); roofMap.dispose(); groundMap.dispose(); wallMap.dispose(); tileMap.dispose(); Object.values(muralMaps).forEach(texture => texture.dispose()); floorMaskMaps.forEach(texture => texture.dispose()); wantedMap.dispose(); paintMaps.laugh.dispose(); paintMaps.harley.dispose(); gateLetters.dispose(); enviMap.dispose(); posterTextures.forEach(texture => texture.dispose()); geometries.forEach(geometry => geometry.dispose()); materials.forEach(material => material.dispose()); } };
 }
 
-export function AsylumScene({ hallView, hallPoster, onPosterChange, onPosterSelect, onGateOpen, onWalk }: AsylumSceneProps) {
+export function AsylumScene({ hallView, hallPoster, onPosterChange, onPosterSelect, onWalk }: AsylumSceneProps) {
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const gallery = useRef({ hallView, hallPoster, onPosterChange, onPosterSelect, onGateOpen, onWalk });
-  gallery.current = { hallView, hallPoster, onPosterChange, onPosterSelect, onGateOpen, onWalk };
+  const gallery = useRef({ hallView, hallPoster, onPosterChange, onPosterSelect, onWalk });
+  gallery.current = { hallView, hallPoster, onPosterChange, onPosterSelect, onWalk };
   useGSAP(() => {
     const element = host.current;
     const journey = element?.closest<HTMLDivElement>(".asylum-journey");
@@ -752,18 +765,17 @@ export function AsylumScene({ hallView, hallPoster, onPosterChange, onPosterSele
     const lookEnd = new THREE.Vector3();
     let disposed = false;
     const posterPose = (index: number) => {
-      const side = index % 2 === 0 ? -1 : 1;
-      const bay = Math.floor(index / 4), depth = Math.floor((index % 4) / 2);
+      const side = index % 2 === 1 ? -1 : 1;
+      const depth = Math.floor((index - 1) / 2);
       const x = -side * (element.clientWidth < 700 ? 3.1 : .7);
-      return { x, z: -47.5 - bay * 16 - depth * 8, yaw: -side * Math.atan2(8.36 + Math.abs(x), 1.5) };
+      return { x, z: -47.5 - depth * 8, yaw: -side * Math.atan2(8.36 + Math.abs(x), 1.5) };
     };
-    const viewMotion = posterPose(gallery.current.hallPoster);
+    const viewMotion = posterPose(gallery.current.hallPoster || 1);
     const state = { progress: 0, hallProgress: 0 };
-    let gatePlayed = false;
     let lastScrollAt = 0;
     let hasCameraPose = false;
     const previousCamera = new THREE.Vector3();
-    const wallRoute = (view: HallView) => galleryEvents.map((_, index) => index).filter(index => index % 2 === (view === "right" ? 1 : 0));
+    const wallRoute = (view: HallView) => galleryEvents.map((_, index) => index).filter(index => index > 0 && index % 2 === (view === "right" ? 0 : 1));
     const galleryPose = () => {
       const view = gallery.current.hallView;
       if (view === "ahead") return { x: 0, z: -43 - state.hallProgress * 40, yaw: 0 };
@@ -808,10 +820,10 @@ export function AsylumScene({ hallView, hallPoster, onPosterChange, onPosterSele
       previousCamera.copy(current);
       hasCameraPose = true;
       camera.lookAt(target);
-      const posterActive = progress > .98 && gallery.current.hallView !== "ahead";
+      const posterActive = progress > .98;
       surface.tabIndex = posterActive ? 0 : -1;
       element.setAttribute("aria-hidden", posterActive ? "false" : "true");
-      surface.setAttribute("aria-label", `Open ${galleryEvents[gallery.current.hallPoster].title} event details`);
+      surface.setAttribute("aria-label", `Open ${galleryEvents[gallery.current.hallView === "ahead" ? 0 : gallery.current.hallPoster].title} event details`);
       render();
     };
     const resize = () => {
@@ -843,7 +855,7 @@ export function AsylumScene({ hallView, hallPoster, onPosterChange, onPosterSele
     };
     gsap.ticker.add(tick);
     const selectPoster = (event: MouseEvent) => {
-      if (state.progress < .98 || gallery.current.hallView === "ahead") return;
+      if (state.progress < .98) return;
       const bounds = surface.getBoundingClientRect();
       pointer.set(((event.clientX - bounds.left) / bounds.width) * 2 - 1, -((event.clientY - bounds.top) / bounds.height) * 2 + 1);
       raycaster.setFromCamera(pointer, camera);
@@ -851,9 +863,9 @@ export function AsylumScene({ hallView, hallPoster, onPosterChange, onPosterSele
       if (hit) gallery.current.onPosterSelect(galleryEvents[hit.object.userData.eventIndex as number]);
     };
     const openFocusedPoster = (event: KeyboardEvent) => {
-      if (state.progress > .98 && gallery.current.hallView !== "ahead" && (event.key === "Enter" || event.key === " ")) {
+      if (state.progress > .98 && (event.key === "Enter" || event.key === " ")) {
         event.preventDefault();
-        gallery.current.onPosterSelect(galleryEvents[gallery.current.hallPoster]);
+        gallery.current.onPosterSelect(galleryEvents[gallery.current.hallView === "ahead" ? 0 : gallery.current.hallPoster]);
       }
     };
     surface.addEventListener("click", selectPoster);
@@ -861,14 +873,7 @@ export function AsylumScene({ hallView, hallPoster, onPosterChange, onPosterSele
     const timeline = gsap.timeline({
       scrollTrigger: { trigger: journey, start: "top top", endTrigger: hall, end: "top top", scrub: 1, invalidateOnRefresh: true,
         onUpdate: () => { lastScrollAt = performance.now(); } },
-      onUpdate: () => {
-        setCamera(state.progress, performance.now() - lastScrollAt < 300);
-        if (state.progress < .13) gatePlayed = false;
-        if (!gatePlayed && state.progress >= .22) {
-          gatePlayed = true;
-          gallery.current.onGateOpen();
-        }
-      },
+      onUpdate: () => { setCamera(state.progress, performance.now() - lastScrollAt < 300); },
     });
     timeline.to(state, { progress: 1, duration: 1, ease: "none" }, 0)
       .to(model.leaves[0].rotation, { y: -1.05, duration: .24, ease: "power2.inOut" }, .21)

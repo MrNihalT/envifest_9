@@ -27,7 +27,7 @@ function bootOnsets(buffer: AudioBuffer) {
 export function useStorySound() {
   const [enabled, setEnabled] = useState(true);
   const context = useRef<AudioContext | null>(null);
-  const buffers = useRef<{ boots?: AudioBuffer; gate?: AudioBuffer }>({});
+  const buffers = useRef<{ boots?: AudioBuffer }>({});
   const strikes = useRef<number[]>([]);
   const step = useRef(0);
   const loading = useRef(false);
@@ -46,16 +46,14 @@ export function useStorySound() {
     const version = loadVersion.current;
     const controller = new AbortController();
     loadController.current = controller;
-    for (const [key, url] of [["boots", "/concrete-boots.mp3"], ["gate", "/metal-gate.mp3"]] as const) {
-      void fetch(url, { signal: controller.signal }).then(response => {
-        if (!response.ok) throw new Error(`Audio unavailable: ${url}`);
+    void fetch("/concrete-boots.mp3", { signal: controller.signal }).then(response => {
+        if (!response.ok) throw new Error("Boot audio unavailable");
         return response.arrayBuffer();
       }).then(bytes => audio.decodeAudioData(bytes)).then(buffer => {
         if (version !== loadVersion.current) return;
-        buffers.current[key] = buffer;
-        if (key === "boots") strikes.current = bootOnsets(buffer);
+        buffers.current.boots = buffer;
+        strikes.current = bootOnsets(buffer);
       }).catch(() => {});
-    }
   }, []);
 
   const readyAudio = useCallback(() => {
@@ -66,27 +64,6 @@ export function useStorySound() {
   // Decode the recorded strikes before the first scroll. The first user gesture
   // only needs to unlock playback in browsers that suspend new AudioContexts.
   useEffect(() => { loadAudio(); }, [loadAudio]);
-
-  const playGate = useCallback(() => {
-    if (!enabled) return;
-    readyAudio();
-    const audio = context.current;
-    const sample = buffers.current.gate;
-    if (!audio || audio.state !== "running" || !sample) return;
-    const source = audio.createBufferSource();
-    const low = audio.createBiquadFilter();
-    const gain = audio.createGain();
-    source.buffer = sample;
-    low.type = "lowpass";
-    low.frequency.value = 2400;
-    const duration = Math.min(2.7, sample.duration);
-    gain.gain.setValueAtTime(.0001, audio.currentTime);
-    gain.gain.linearRampToValueAtTime(.72, audio.currentTime + .08);
-    gain.gain.setValueAtTime(.72, audio.currentTime + Math.max(.09, duration - .4));
-    gain.gain.linearRampToValueAtTime(.0001, audio.currentTime + duration);
-    source.connect(low).connect(gain).connect(audio.destination);
-    source.start(0, 0, duration);
-  }, [enabled, readyAudio]);
 
   const walk = useCallback((travel: number) => {
     if (!enabled || travel <= 0 || document.hidden) return;
@@ -149,5 +126,5 @@ export function useStorySound() {
     if (!enabled) { readyAudio(); setEnabled(true); }
     else setEnabled(false);
   };
-  return { enabled, toggle, playGate, walk };
+  return { enabled, toggle, walk };
 }
