@@ -39,7 +39,7 @@ export function StoryExperience() {
 
   return <div className="arkham-story" ref={root}>
     <div className="asylum-journey">
-      <div className="asylum-stage"><Suspense fallback={<div className="asylum-world asylum-world-fallback" aria-hidden="true"/>}><AsylumScene hallView={hallView} hallPoster={hallPoster} onPosterChange={setHallPoster} onPosterSelect={selectEvent} onGateOpen={sound.playGate}/></Suspense></div>
+      <div className="asylum-stage"><Suspense fallback={<div className="asylum-world asylum-world-fallback" aria-hidden="true"/>}><AsylumScene hallView={hallView} hallPoster={hallPoster} onPosterChange={setHallPoster} onPosterSelect={selectEvent} onGateOpen={sound.playGate} onWalk={sound.walk}/></Suspense></div>
       <div className="asylum-steps">
         <section className="asylum-step asylum-step-arrival" aria-labelledby="arkham-title">
           <div className="wrap asylum-step-frame">

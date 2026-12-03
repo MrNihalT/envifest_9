@@ -18,7 +18,7 @@ React · TypeScript · Vite · Tailwind CSS · GSAP · Motion · Lenis
 
 ## About
 
-ENVI 9 is a static festival frontend with an interactive comic story shaped around Joker and Harley Quinn: inked black-and-white panels, torn-paper edges, red theatre scenes, and oversized editorial lettering. It brings together the festival programme, a two-day schedule, and event details.
+ENVI 9 is a static festival frontend shaped around a 3D asylum journey. Visitors approach the gate, walk into an event wing with Joker and Harley wall paintings, and explore event posters before reaching the programme and two-day schedule.
 
 **Current status: design preview.** All 11 event records contain illustrative names, rules, and times. Official dates, venues, fees, contacts, and payment information still need organizer confirmation.
 
@@ -28,7 +28,7 @@ There is no backend, database, login, registration submission, or payment verifi
 
 - **Cinematic homepage:** a short, skippable asylum gate intro and a 3D walk through the gate into the event wing.
 - **Festival programme:** 11 preview events, category filters, event detail dialogs, and Day 1 / Day 2 schedule tabs sharing one data source.
-- **Interactive details:** scroll through the posters on the left or right wall, open the event in view, and optionally hear footsteps only while scrolling. The festival has no navbar or playground games.
+- **Interactive details:** scroll through the posters on the left or right wall, open the event in view, and hear boots matched to camera travel when site sound is enabled. The festival has no navbar or playground games.
 - **Motion accessibility:** reduced-motion alternatives, visible keyboard focus, and native modal focus management with page scroll locking.
 
 ## Get started
@@ -140,7 +140,7 @@ Movie and comic artwork sources are recorded in [`docs/envi9-image-sources.md`](
 
 Give each animated element one owner. Use transform, opacity, or clip-path rather than tweening layout properties. Scope GSAP work with `useGSAP()` and clean up timers, listeners, and ticker callbacks. Reduced-motion visitors should see readable content without the intro or heavy parallax.
 
-The audio control enables synthesized footsteps only while the page scrolls. The earlier soundtrack asset remains in the repository but is not played by the current homepage.
+The audio control starts on and plays recorded boot strikes as the 3D camera moves through the gate and event wing. Browser playback starts after the first user gesture where required. The earlier soundtrack asset remains in the repository but is not played by the current homepage.
 
 Legacy `framer-motion` and `@studio-freight/lenis` dependencies remain for older code. New ENVI 9 components use `motion/react` and `lenis/react`. See [`AGENTS.md`](AGENTS.md) for the complete implementation guide.
 

@@ -1,12 +1,12 @@
 /* ENVI 9 / Arkham visual system. Existing animation owners remain unchanged. */
-@font-face { font-family:"Rye"; src:url('../assets/fonts/Rye-Regular.ttf') format('truetype'); font-style:normal; font-weight:400; font-display:swap; }
+@font-face { font-family:"Rubik Wet Paint"; src:url('../assets/fonts/RubikWetPaint-Regular.ttf') format('truetype'); font-style:normal; font-weight:400; font-display:swap; }
 @font-face { font-family:"Special Elite"; src:url('../assets/fonts/SpecialElite-Regular.ttf') format('truetype'); font-style:normal; font-weight:400; font-display:swap; }
-.envi9 { --ink:#080d0e; --paper:#e7e8df; --sub:#a9b3ae; --pink:#b8cf69; --line:#45504b; --arkham-display:"Rye",Georgia,serif; --display:var(--arkham-display); background:#080d0e; color:var(--paper); font-family:"Special Elite",Georgia,serif; }
+.envi9 { --ink:#080d0e; --paper:#e7e8df; --sub:#a9b3ae; --pink:#b8cf69; --line:#45504b; --arkham-display:"Rubik Wet Paint",Georgia,serif; --display:var(--arkham-display); background:#080d0e; color:var(--paper); font-family:"Special Elite",Georgia,serif; }
 .envi9 .wrap { width:min(1360px,89%); }
 .envi9 .kicker,.envi9 .arkham-label { color:#c2d491; font:700 .76rem/1.5 "Special Elite",Arial,sans-serif; letter-spacing:.18em; }
 .envi9 .pink-rule { background:#b5ca72; }
-.envi9 .section-title { font:normal clamp(3.1rem,6.2vw,6.7rem)/.9 var(--arkham-display); letter-spacing:-.055em; text-transform:none; }
-.envi9 .section-title em { font:italic 1em/.9 var(--arkham-display); color:#b9c879; }
+.envi9 .section-title { font:normal clamp(3.1rem,6.2vw,6.7rem)/.9 var(--arkham-display); letter-spacing:-.02em; text-transform:none; }
+.envi9 .section-title em { font:normal 1em/.9 var(--arkham-display); color:#b9c879; }
 .envi9 a:focus-visible,.envi9 button:focus-visible { outline:2px solid #d4e889; outline-offset:4px; }
 .arkham-story { background:#090e0f; }
 .arkham-hero { position:relative; min-height:780px; min-height:100svh; overflow:hidden; isolation:isolate; border-bottom:1px solid #5a6b5c; }
@@ -23,9 +23,9 @@
 .arkham-hero-copy { max-width:770px; padding:2rem 0 3.5rem; }
 .arkham-overline { display:flex; align-items:center; gap:.8rem; color:#cde19b; font:700 .75rem/1.5 "Special Elite",Arial,sans-serif; letter-spacing:.2em; }
 .live-indicator { width:7px; height:7px; border-radius:50%; background:#c8de86; box-shadow:0 0 12px #c8de86; }
-.arkham-hero h1 { margin:1.6rem 0 2rem; color:#f3f0e7; font:normal clamp(5.4rem,10.9vw,11.7rem)/.76 var(--arkham-display); letter-spacing:-.085em; text-shadow:0 8px 30px #0008; }
+.arkham-hero h1 { margin:1.6rem 0 2rem; color:#f3f0e7; font:normal clamp(5.4rem,10.9vw,11.7rem)/.76 var(--arkham-display); letter-spacing:-.035em; text-shadow:0 8px 30px #0008; }
 .arkham-hero h1 em { color:#e7ead7; font-weight:normal; }
-.arkham-hero-lead { max-width:16em; color:#f3f1e8; font:italic clamp(1.7rem,2.8vw,2.8rem)/1.15 var(--arkham-display); letter-spacing:-.035em; }
+.arkham-hero-lead { max-width:16em; color:#f3f1e8; font:normal clamp(1.7rem,2.8vw,2.8rem)/1.15 var(--arkham-display); letter-spacing:-.035em; }
 .arkham-hero-body { max-width:34em; margin-top:1.1rem; color:#c6d0c8; font:400 1.1rem/1.55 "Special Elite",Arial,sans-serif; }
 .arkham-hero-actions { display:flex; align-items:center; flex-wrap:wrap; gap:1rem 2rem; margin-top:2rem; }
 .arkham-button { display:inline-flex; align-items:center; justify-content:center; min-height:54px; padding:.85rem 1.45rem; background:#c5da84; border:1px solid #c5da84; color:#101710; font:700 .92rem/1.2 "Special Elite",Arial,sans-serif; letter-spacing:.05em; text-decoration:none; transition:background .2s,color .2s,transform .2s; }
@@ -48,7 +48,7 @@
 .joker-feature-art::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,#0b1110 0%,#0b1110 8%,#0c1110c9 28%,transparent 70%),linear-gradient(0deg,#09100e,transparent 30%); }
 .joker-feature-content { display:flex; align-items:center; justify-content:space-between; min-height:inherit; }
 .joker-feature-copy { width:min(650px,56%); padding:7rem 0; }
-.joker-feature h2,.character-heading h2,.grounds-section h2 { margin:1.1rem 0 1.7rem; font:normal clamp(4.5rem,7.6vw,8rem)/.88 var(--arkham-display); letter-spacing:-.07em; }
+.joker-feature h2,.character-heading h2,.grounds-section h2 { margin:1.1rem 0 1.7rem; font:normal clamp(4.5rem,7.6vw,8rem)/.88 var(--arkham-display); letter-spacing:-.02em; }
 .joker-feature h2 em,.character-heading h2 em,.grounds-section h2 em { color:#b9c879; font-weight:normal; }
 .joker-feature-copy > p:not(.arkham-label) { max-width:25em; margin-bottom:2rem; color:#c1cdc4; font:400 1.15rem/1.55 "Special Elite",sans-serif; }
 .joker-feature-stamp { align-self:end; margin-bottom:4rem; color:#a42f28; font:800 clamp(4rem,8vw,8rem)/.72 "Special Elite",Impact,sans-serif; letter-spacing:-.09em; transform:rotate(-13deg); opacity:.8; }
@@ -72,7 +72,7 @@
 .character-harley .character-photo img { object-position:50% 23%; }
 .character-batman .character-photo img { object-position:25% 50%; }
 .character-panel-copy { display:flex; flex-direction:column; justify-content:end; padding:clamp(1.5rem,3vw,3.4rem); background:linear-gradient(135deg,#1a2721,#0b1210); }
-.character-panel-copy blockquote { margin:4rem 0 1.5rem; color:#f2f0e6; font:italic clamp(2rem,3vw,3.2rem)/1.15 var(--arkham-display); letter-spacing:-.04em; }
+.character-panel-copy blockquote { margin:4rem 0 1.5rem; color:#f2f0e6; font:normal clamp(2rem,3vw,3.2rem)/1.15 var(--arkham-display); letter-spacing:-.04em; }
 .character-panel-copy > p:last-child { max-width:24em; color:#adbcb0; font:400 1.05rem/1.55 "Special Elite",sans-serif; }
 .grounds-section { position:relative; z-index:0; isolation:isolate; min-height:780px; display:flex; align-items:center; overflow:hidden; background:#080e0d; }
 .grounds-photo { position:absolute; inset:0; z-index:-3; }
@@ -104,7 +104,7 @@
 .envi9 .poster-suit { color:#c3d891; }
 .envi9 .event-meta { color:#c7d99b; }
 .envi9 .event-meta span:last-child { color:#adbaac; }
-.envi9 .event-card h3 { font:normal clamp(2rem,2.6vw,2.9rem)/1 var(--arkham-display); letter-spacing:-.055em; text-transform:none; text-shadow:none; }
+.envi9 .event-card h3 { font:normal clamp(2rem,2.6vw,2.9rem)/1 var(--arkham-display); letter-spacing:-.02em; text-transform:none; text-shadow:none; }
 .envi9 .event-card p { color:#b6c4b9; }
 .envi9 .event-open { border-color:#536956; }
 .envi9 .event-open svg { color:#c8de92; }
@@ -119,7 +119,7 @@
 .envi9 .schedule-disclaimer { color:#aabbab; }
 .envi9 .info { background:#101a15; }
 .envi9 .info::before { background:linear-gradient(90deg,#101a15f2,#101a15c2),url('/arkham-asylum-reference.webp') center/cover; opacity:1; }
-.envi9 .footer-callout { font:normal clamp(4.7rem,10vw,10rem)/.9 var(--arkham-display); letter-spacing:-.075em; }
+.envi9 .footer-callout { font:normal clamp(4.7rem,10vw,10rem)/.9 var(--arkham-display); letter-spacing:-.025em; }
 .envi9 .footer-callout em { color:#bfd48c; }
 .envi9 .footer-callout > span { color:#d0dac5; }
 .envi9 .info-grid { border-color:#748571; }
@@ -222,9 +222,9 @@
 .asylum-step-arrival .asylum-step-frame { justify-content:space-between; }
 .asylum-hero-layout { display:block; padding:2rem 0 3rem; }
 .asylum-hero-copy { max-width:780px; }
-.asylum-hero-copy h1 { margin:1.1rem 0 1.7rem; color:#f3f0e7; font:normal clamp(5.4rem,10.9vw,11.7rem)/.76 var(--arkham-display); letter-spacing:-.085em; text-shadow:0 8px 30px #0008; }
+.asylum-hero-copy h1 { margin:1.1rem 0 1.7rem; color:#f3f0e7; font:normal clamp(5.4rem,10.9vw,11.7rem)/.76 var(--arkham-display); letter-spacing:-.035em; text-shadow:0 8px 30px #0008; }
 .asylum-hero-copy h1 em { color:#e7ead7; font-weight:normal; }
-.asylum-step h2 { margin:1.1rem 0 1.5rem; font:normal clamp(4.6rem,8vw,8.8rem)/.86 var(--arkham-display); letter-spacing:-.075em; }
+.asylum-step h2 { margin:1.1rem 0 1.5rem; font:normal clamp(4.6rem,8vw,8.8rem)/.86 var(--arkham-display); letter-spacing:-.025em; }
 .asylum-step h2 em { color:#c4d694; font-weight:normal; }
 .asylum-step-copy > p:not(.arkham-label):not(.arkham-overline) { max-width:27em; color:#d2ddd3; font:400 1.15rem/1.55 "Special Elite",sans-serif; }
 .asylum-step-gate .asylum-step-frame { align-items:flex-end; }
@@ -314,7 +314,7 @@
 .intro-asylum-copy::before { content:""; position:absolute; inset:-2rem auto -2rem -1.5rem; width:min(680px,80vw); z-index:-1; background:linear-gradient(90deg,#050a09ed,#050a099b 65%,transparent); }
 .intro-case { margin:0 0 1.2rem; color:#cce198; font:700 clamp(.78rem,1vw,1rem) "Special Elite",sans-serif; letter-spacing:.19em; }
 .intro-case span { color:#b92931; }
-.intro-asylum-title { color:#f2f0e8; font:normal clamp(4.5rem,11vw,11rem)/.8 var(--arkham-display); letter-spacing:-.085em; }
+.intro-asylum-title { color:#f2f0e8; font:normal clamp(4.5rem,11vw,11rem)/.8 var(--arkham-display); letter-spacing:-.035em; }
 .intro-asylum-title em { color:#cbd99c; font-weight:normal; }
 .intro-asylum-note { margin:2rem 0 0; color:#e5e8dc; font:400 clamp(1rem,1.8vw,1.35rem)/1.45 "Special Elite",sans-serif; }
 .intro-asylum-line { width:150px; height:3px; margin-top:1.4rem; background:#b92931; transform-origin:left; animation:intro-line-grow 1.2s .25s both; }
@@ -337,7 +337,7 @@
 .envi9 .schedule-list li > span { line-height:1.25; }
 .envi9 .footer-callout { font-size:clamp(3.4rem,7.5vw,7.5rem); line-height:1.13; letter-spacing:0; }
 .envi9 :is(p,button,a,small,li,time,label,input,textarea,select) { font-family:"Special Elite",Georgia,serif !important; }
-.arkham-wordmark { font-family:"Rye",Georgia,serif !important; font-size:2rem; line-height:1; letter-spacing:.02em; }
+.arkham-wordmark { font-family:"Rubik Wet Paint",Georgia,serif !important; font-size:2rem; line-height:1; letter-spacing:.02em; }
 .arkham-hero-lead { font-family:"Special Elite",Georgia,serif; font-style:normal; font-size:clamp(1.35rem,2vw,1.8rem); }
 .asylum-step-copy > p:not(.arkham-label):not(.arkham-overline) { line-height:1.6; }
 .hall-current-event strong { line-height:1.25; }
@@ -350,12 +350,12 @@
 .intro-case-file { display:flex; justify-content:space-between; gap:2rem; width:min(690px,90%); border-top:1px solid #a3b693; padding-top:.9rem; margin-bottom:clamp(1.5rem,5vh,3.5rem); color:#d5e1c4; font:400 .8rem/1.4 "Special Elite",Georgia,serif; letter-spacing:.13em; }
 .intro-case-file span:last-child { color:#d27c78; }
 .intro-case { margin-bottom:1.5rem; font:400 clamp(.9rem,1.2vw,1.1rem)/1.4 "Special Elite",Georgia,serif; }
-.intro-asylum-title { position:relative; z-index:1; font:400 clamp(3.5rem,8vw,8rem)/1.08 "Rye",Georgia,serif; letter-spacing:.005em; text-shadow:0 8px 0 #0007,0 0 35px #000; animation:intro-title-appear .75s .18s both; }
+.intro-asylum-title { position:relative; z-index:1; font:400 clamp(3.5rem,8vw,8rem)/1.08 "Rubik Wet Paint",Georgia,serif; letter-spacing:.005em; text-shadow:0 8px 0 #0007,0 0 35px #000; animation:intro-title-appear .75s .18s both; }
 .intro-asylum-title em { color:#d1e29d; font-style:normal; }
 .intro-asylum-note { margin-top:clamp(1.4rem,4vh,3rem); font:400 clamp(.85rem,1.3vw,1.05rem)/1.5 "Special Elite",Georgia,serif; letter-spacing:.16em; }
 .intro-asylum-line { width:min(610px,80vw); height:2px; margin-top:1.1rem; background:linear-gradient(90deg,#b11d2f,#afc07c 42%,transparent); }
 .intro-asylum-seal { position:absolute; right:5%; top:25%; width:clamp(130px,17vw,260px); aspect-ratio:1; display:grid; place-items:center; border:7px double #8f1b2a; border-radius:50%; color:#c2d78d; opacity:.76; transform:rotate(16deg); box-shadow:0 0 0 11px #09110bbd,0 0 0 12px #687c5a; }
-.intro-asylum-seal span { font:400 clamp(5rem,11vw,11rem)/1 "Rye",Georgia,serif; }
+.intro-asylum-seal span { font:400 clamp(5rem,11vw,11rem)/1 "Rubik Wet Paint",Georgia,serif; }
 .intro-asylum-seal i { position:absolute; left:14%; right:14%; top:50%; height:8px; background:#a51e2d; transform:rotate(-22deg); }
 .intro-overlay .intro-topline,.intro-overlay .intro-bottomline { font-family:"Special Elite",Georgia,serif; letter-spacing:.08em; }
 .intro-overlay .intro-bottomline button { font-family:"Special Elite",Georgia,serif; }

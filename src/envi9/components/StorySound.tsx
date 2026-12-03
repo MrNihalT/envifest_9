@@ -31,23 +31,40 @@ export function useStorySound() {
   const strikes = useRef<number[]>([]);
   const step = useRef(0);
   const loading = useRef(false);
+  const loadVersion = useRef(0);
+  const loadController = useRef<AbortController | null>(null);
+  const distance = useRef(0);
+  const lastStrike = useRef(0);
 
-  const readyAudio = useCallback(() => {
+  const loadAudio = useCallback(() => {
+    if (typeof window.AudioContext !== "function") return;
     if (!context.current || context.current.state === "closed") context.current = new AudioContext();
     const audio = context.current;
-    if (audio.state === "suspended") void audio.resume().catch(() => {});
     if (loading.current) return;
     loading.current = true;
+    const version = loadVersion.current;
+    const controller = new AbortController();
+    loadController.current = controller;
     for (const [key, url] of [["boots", "/concrete-boots.mp3"], ["gate", "/metal-gate.mp3"]] as const) {
-      void fetch(url).then(response => {
+      void fetch(url, { signal: controller.signal }).then(response => {
         if (!response.ok) throw new Error(`Audio unavailable: ${url}`);
         return response.arrayBuffer();
       }).then(bytes => audio.decodeAudioData(bytes)).then(buffer => {
+        if (version !== loadVersion.current) return;
         buffers.current[key] = buffer;
         if (key === "boots") strikes.current = bootOnsets(buffer);
       }).catch(() => {});
     }
   }, []);
+
+  const readyAudio = useCallback(() => {
+    loadAudio();
+    if (context.current?.state === "suspended") void context.current.resume().catch(() => {});
+  }, [loadAudio]);
+
+  // Decode the recorded strikes before the first scroll. The first user gesture
+  // only needs to unlock playback in browsers that suspend new AudioContexts.
+  useEffect(() => { loadAudio(); }, [loadAudio]);
 
   const playGate = useCallback(() => {
     if (!enabled) return;
@@ -70,12 +87,15 @@ export function useStorySound() {
     source.start(0, 0, duration);
   }, [enabled, readyAudio]);
 
-  useEffect(() => {
-    if (!enabled) return;
-    let lastY = window.scrollY;
-    let distance = 0;
-    let lastStrike = 0;
-    const playBoot = (speed: number) => {
+  const walk = useCallback((travel: number) => {
+    if (!enabled || travel <= 0 || document.hidden) return;
+    distance.current += Math.min(travel, 3);
+    const now = performance.now();
+    if (distance.current < 2.25 || now - lastStrike.current < 185) return;
+    distance.current %= 2.25;
+    const speed = Math.min(2, (now - lastStrike.current) / 300);
+    lastStrike.current = now;
+    const playBoot = () => {
       const audio = context.current;
       const sample = buffers.current.boots;
       if (!audio || audio.state !== "running" || !sample) return;
@@ -87,47 +107,36 @@ export function useStorySound() {
       source.buffer = sample;
       source.playbackRate.value = step.current % 2 ? .96 : 1.04;
       body.type = "lowpass";
-      body.frequency.value = 3600;
+      body.frequency.value = 4800;
       gain.gain.setValueAtTime(.0001, audio.currentTime);
-      gain.gain.linearRampToValueAtTime(Math.min(.9, .52 + speed * .11), audio.currentTime + .015);
-      gain.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + .34);
+      gain.gain.linearRampToValueAtTime(Math.min(1, .72 + speed * .08), audio.currentTime + .01);
+      gain.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + .42);
       source.connect(body).connect(gain).connect(audio.destination);
-      source.start(0, offset, Math.min(.37, sample.duration - offset));
+      source.start(0, offset, Math.min(.44, sample.duration - offset));
     };
-    const onScroll = () => {
-      const nextY = window.scrollY;
-      const movement = Math.abs(nextY - lastY);
-      lastY = nextY;
-      if (movement < 2 || document.hidden) return;
-      const journey = document.querySelector<HTMLElement>(".asylum-journey");
-      const hall = document.getElementById("hall");
-      if (!journey || !hall || nextY < journey.offsetTop + 100 || nextY > hall.offsetTop + innerHeight * .3) {
-        distance = 0;
-        return;
-      }
-      distance += movement;
-      const now = performance.now();
-      if (distance < 105 || now - lastStrike < 185) return;
-      const speed = distance / Math.max(185, now - lastStrike);
-      distance %= 105;
-      lastStrike = now;
-      playBoot(speed);
-    };
+    playBoot();
+  }, [enabled]);
+
+  useEffect(() => {
+    if (!enabled) return;
     window.addEventListener("wheel", readyAudio, { passive: true });
     window.addEventListener("touchstart", readyAudio, { passive: true });
     window.addEventListener("pointerdown", readyAudio, { passive: true });
     window.addEventListener("keydown", readyAudio);
-    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("wheel", readyAudio);
       window.removeEventListener("touchstart", readyAudio);
       window.removeEventListener("pointerdown", readyAudio);
       window.removeEventListener("keydown", readyAudio);
-      window.removeEventListener("scroll", onScroll);
     };
   }, [enabled, readyAudio]);
 
   useEffect(() => () => {
+    loadVersion.current += 1;
+    loadController.current?.abort();
+    loadController.current = null;
+    loading.current = false;
+    buffers.current = {};
     const audio = context.current;
     context.current = null;
     if (audio && audio.state !== "closed") void audio.close().catch(() => {});
@@ -137,5 +146,5 @@ export function useStorySound() {
     if (!enabled) { readyAudio(); setEnabled(true); }
     else setEnabled(false);
   };
-  return { enabled, toggle, playGate };
+  return { enabled, toggle, playGate, walk };
 }

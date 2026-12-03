@@ -10,7 +10,7 @@ import { EventQRModal } from "../components/EventQRModal";
 
 const programme: Envi9Event[] = events;
 const previewImages = ["/arkham-gate-cinematic.png", "/arkham-hall-cinematic.png", "/arkham-overlook.webp", "/joker-cinema.jpg", "/harley-cinema.jpg", "/arkham-asylum-reference.webp"];
-const categories = ["All", "Build", "Battle", "Create", "Explore"] as const;
+const categories = ["Build", "Battle", "Create", "Explore"] as const;
 type CategoryFilter = (typeof categories)[number];
 function hasPayment(event: Envi9Event) {
   const p = event.payment;
@@ -20,9 +20,9 @@ function hasPayment(event: Envi9Event) {
 export function EventsSection() {
   const section = useRef<HTMLElement>(null);
   const [selection, select] = useState<Envi9Event | null>(null);
-  const [category, setCategory] = useState<CategoryFilter>("All");
+  const [category, setCategory] = useState<CategoryFilter>("Build");
   const reduce = useReducedMotion();
-  const visible = category === "All" ? programme : programme.filter(event => event.category === category);
+  const visible = programme.filter(event => event.category === category);
   useGSAP((_, contextSafe) => {
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
@@ -40,11 +40,11 @@ export function EventsSection() {
     <div className="preview-banner" role="note"><span className="preview-spark" aria-hidden="true">✦</span><p><strong>Preview lineup.</strong> Event names, formats and times are sample content. Dates, fees, venues and registration will be confirmed by the organizers.</p></div>
     <div className="event-filters" role="group" aria-label="Filter events">{categories.map(item => <button type="button" key={item} aria-pressed={category === item} onClick={() => setCategory(item)}>
       {category === item && <motion.span className="event-filter-active" layoutId="event-filter" transition={reduce ? {duration:0} : {type:"spring",stiffness:360,damping:32}}/>}
-      <span>{item}</span><small>{item === "All" ? programme.length : programme.filter(event => event.category === item).length}</small>
+      <span>{item}</span><small>{programme.filter(event => event.category === item).length}</small>
     </button>)}</div>
     <div className="event-grid" aria-live="polite">{visible.map((e,i) =>
       <article className="event-card" key={e.id} style={{"--card-index":i} as React.CSSProperties}>
-        <div className="event-poster"><img src={e.preview ? previewImages[i % previewImages.length] : e.poster} alt="" width="1792" height="1024" loading="lazy"/><span className="poster-index">FILE {String(i+1).padStart(2,"0")}</span><span className="poster-suit" aria-hidden="true">✕</span><span className="poster-overlay" aria-hidden="true"/></div>
+        <div className="event-poster"><img src={e.preview ? previewImages[programme.indexOf(e) % previewImages.length] : e.poster} alt="" width="1792" height="1024" loading="lazy"/><span className="poster-index">FILE {String(programme.indexOf(e)+1).padStart(2,"0")}</span><span className="poster-suit" aria-hidden="true">✕</span><span className="poster-overlay" aria-hidden="true"/></div>
         <div className="event-card-body"><div className="event-meta"><span>{e.kind}</span><span>DAY {e.day} / {e.time}</span></div>
           <h3>{e.title}</h3><p>{e.description}</p>
           <button className="event-open" type="button" onClick={() => select(e)} aria-label={`Explore ${e.title}`}><span>{hasPayment(e) ? "Register / Pay" : "Explore event"}</span><ArrowUpRight aria-hidden="true" size={19}/></button>
