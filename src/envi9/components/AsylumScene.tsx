@@ -10,7 +10,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 type Stop = { at: number; position: [number, number, number]; look: [number, number, number] };
 type HallView = "left" | "ahead" | "right";
-type AsylumSceneProps = { hallView: HallView; hallPoster: number; onPosterChange: (index: number) => void; onPosterSelect: (event: Envi9Event) => void; onScheduleView: (visible: boolean) => void; onWalk: (distance: number) => void };
+type AsylumSceneProps = { hallView: HallView; hallPoster: number; onViewChange: (view: HallView) => void; onPosterChange: (index: number) => void; onPosterSelect: (event: Envi9Event) => void; onScheduleView: (visible: boolean) => void; onWalk: (distance: number) => void };
 const galleryEvents = events as Envi9Event[];
 
 const stops: Stop[] = [
@@ -473,13 +473,14 @@ function scheduleBoardTexture() {
   return texture;
 }
 
-function makeAsylum(scene: THREE.Scene, mobile: boolean) {
-  const stoneMap = new THREE.TextureLoader().load("/asylum-aged-stone.png");
+function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingManager) {
+  const textureLoader = new THREE.TextureLoader(manager);
+  const stoneMap = textureLoader.load("/asylum-aged-stone.png");
   stoneMap.colorSpace = THREE.SRGBColorSpace;
   stoneMap.wrapS = stoneMap.wrapT = THREE.RepeatWrapping;
   stoneMap.repeat.set(2, 1.5);
   stoneMap.anisotropy = mobile ? 2 : 4;
-  const hallStoneMap = new THREE.TextureLoader().load("/asylum-aged-stone.png");
+  const hallStoneMap = textureLoader.load("/asylum-aged-stone.png");
   hallStoneMap.colorSpace = THREE.SRGBColorSpace;
   hallStoneMap.wrapS = hallStoneMap.wrapT = THREE.RepeatWrapping;
   hallStoneMap.repeat.set(7, 1);
@@ -512,20 +513,20 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
   const geometries: THREE.BufferGeometry[] = [];
   const posterTextures: THREE.Texture[] = [];
   const muralMaps = {
-    joker: new THREE.TextureLoader().load("/joker-wall-mural.png"),
-    harley: new THREE.TextureLoader().load("/harley-wall-mural.png"),
-    drip: new THREE.TextureLoader().load("/joker-drip-graffiti.png"),
+    joker: textureLoader.load("/joker-wall-mural.png"),
+    harley: textureLoader.load("/harley-wall-mural.png"),
+    drip: textureLoader.load("/joker-drip-graffiti.png"),
     batman: batmanPaintTexture(),
     farWords: farWallWordsTexture(),
   };
   Object.values(muralMaps).forEach(texture => { texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = mobile ? 2 : 4; });
   const floorMaskMaps = [
-    new THREE.TextureLoader().load("/floor-mask-clown.png"),
-    new THREE.TextureLoader().load("/floor-mask-joker.png"),
+    textureLoader.load("/floor-mask-clown.png"),
+    textureLoader.load("/floor-mask-joker.png"),
   ];
   floorMaskMaps.forEach(texture => { texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = mobile ? 2 : 4; });
   const wantedMap = wantedTexture();
-  const harleyGateMap = new THREE.TextureLoader().load("/harley-gate-portrait.webp");
+  const harleyGateMap = textureLoader.load("/harley-gate-portrait.webp");
   harleyGateMap.colorSpace = THREE.SRGBColorSpace;
   harleyGateMap.anisotropy = mobile ? 2 : 4;
   const paintMaps = { laugh: graffitiTexture("laugh"), harley: graffitiTexture("harley") };
@@ -612,7 +613,7 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
     mesh.position.set(x, y, z);
     scene.add(mesh);
   };
-  const ivyMap = new THREE.TextureLoader().load("/asylum-ivy-original.png");
+  const ivyMap = textureLoader.load("/asylum-ivy-original.png");
   ivyMap.colorSpace = THREE.SRGBColorSpace;
   ivyMap.anisotropy = mobile ? 2 : 4;
   const crackMap = crackDecalTexture();
@@ -976,11 +977,11 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean) {
   return { leaves, posterMeshes, scheduleBoard, dispose: () => { stoneMap.dispose(); hallStoneMap.dispose(); roofMap.dispose(); groundMap.dispose(); wallMap.dispose(); tileMap.dispose(); Object.values(muralMaps).forEach(texture => texture.dispose()); floorMaskMaps.forEach(texture => texture.dispose()); wantedMap.dispose(); harleyGateMap.dispose(); paintMaps.laugh.dispose(); paintMaps.harley.dispose(); gateLetters.dispose(); ivyMap.dispose(); crackMap.dispose(); windowCrackMap.dispose(); posterTextures.forEach(texture => texture.dispose()); geometries.forEach(geometry => geometry.dispose()); materials.forEach(material => material.dispose()); } };
 }
 
-export function AsylumScene({ hallView, hallPoster, onPosterChange, onPosterSelect, onScheduleView, onWalk }: AsylumSceneProps) {
+export function AsylumScene({ hallView, hallPoster, onViewChange, onPosterChange, onPosterSelect, onScheduleView, onWalk }: AsylumSceneProps) {
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const gallery = useRef({ hallView, hallPoster, onPosterChange, onPosterSelect, onScheduleView, onWalk });
-  gallery.current = { hallView, hallPoster, onPosterChange, onPosterSelect, onScheduleView, onWalk };
+  const gallery = useRef({ hallView, hallPoster, onViewChange, onPosterChange, onPosterSelect, onScheduleView, onWalk });
+  gallery.current = { hallView, hallPoster, onViewChange, onPosterChange, onPosterSelect, onScheduleView, onWalk };
   useGSAP(() => {
     const element = host.current;
     const journey = element?.closest<HTMLDivElement>(".asylum-journey");
@@ -1024,7 +1025,10 @@ export function AsylumScene({ hallView, hallPoster, onPosterChange, onPosterSele
     facadeLight.position.set(25, 11, 28);
     scene.add(facadeLight);
     const camera = new THREE.PerspectiveCamera(mobile ? 49 : 39, 1, .2, 260);
-    const model = makeAsylum(scene, mobile);
+    const loadingManager = new THREE.LoadingManager();
+    let texturesLoaded = false;
+    let sceneReadySent = false;
+    const model = makeAsylum(scene, mobile, loadingManager);
     const current = new THREE.Vector3();
     const target = new THREE.Vector3();
     const start = new THREE.Vector3();
@@ -1078,7 +1082,16 @@ export function AsylumScene({ hallView, hallPoster, onPosterChange, onPosterSele
     };
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
-    const render = () => { if (!disposed && !document.hidden) renderer.render(scene, camera); };
+    const render = () => {
+      if (disposed || document.hidden) return;
+      renderer.render(scene, camera);
+      if (texturesLoaded && !sceneReadySent) {
+        sceneReadySent = true;
+        document.documentElement.dataset.envi9SceneReady = "true";
+        window.dispatchEvent(new Event("envi9-scene-ready"));
+      }
+    };
+    loadingManager.onLoad = () => { texturesLoaded = true; render(); };
     const setCamera = (progress: number, walking = false) => {
       // The sky and guided poster view share the scroll camera's progress.
       const exteriorFade = THREE.MathUtils.clamp((progress - .08) / .62, 0, 1);
@@ -1140,8 +1153,39 @@ export function AsylumScene({ hallView, hallPoster, onPosterChange, onPosterSele
       reportPoster();
     };
     gsap.ticker.add(tick);
+    let swipeStart: { x: number; y: number } | null = null;
+    let ignoreClickUntil = 0;
+    const startSwipe = (event: TouchEvent) => {
+      if (!mobile || state.progress < .98 || event.touches.length !== 1) return;
+      swipeStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+    };
+    const endSwipe = (event: TouchEvent) => {
+      if (!swipeStart || !event.changedTouches.length) return;
+      const dx = event.changedTouches[0].clientX - swipeStart.x;
+      const dy = event.changedTouches[0].clientY - swipeStart.y;
+      swipeStart = null;
+      // Native vertical touch scrolling continues to move the camera down the hall.
+      if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+      const views: HallView[] = ["left", "ahead", "right"];
+      const index = views.indexOf(gallery.current.hallView);
+      const next = views[Math.max(0, Math.min(views.length - 1, index + (dx < 0 ? 1 : -1)))];
+      ignoreClickUntil = performance.now() + 450;
+      if (next !== gallery.current.hallView) gallery.current.onViewChange(next);
+    };
+    const cancelSwipe = () => { swipeStart = null; };
+    const turnWithArrow = (event: KeyboardEvent) => {
+      if (mobile || event.repeat || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+      const bounds = hall.getBoundingClientRect();
+      const midpoint = window.innerHeight / 2;
+      if (state.progress < .98 || bounds.top > midpoint || bounds.bottom <= midpoint) return;
+      event.preventDefault();
+      gallery.current.onViewChange(event.key === "ArrowLeft" ? "left" : "right");
+    };
     const selectPoster = (event: MouseEvent) => {
-      if (state.progress < .98) return;
+      if (state.progress < .98 || performance.now() < ignoreClickUntil) return;
       const bounds = surface.getBoundingClientRect();
       pointer.set(((event.clientX - bounds.left) / bounds.width) * 2 - 1, -((event.clientY - bounds.top) / bounds.height) * 2 + 1);
       raycaster.setFromCamera(pointer, camera);
@@ -1158,6 +1202,10 @@ export function AsylumScene({ hallView, hallPoster, onPosterChange, onPosterSele
     };
     surface.addEventListener("click", selectPoster);
     surface.addEventListener("keydown", openFocusedPoster);
+    surface.addEventListener("touchstart", startSwipe, { passive: true });
+    surface.addEventListener("touchend", endSwipe, { passive: true });
+    surface.addEventListener("touchcancel", cancelSwipe, { passive: true });
+    window.addEventListener("keydown", turnWithArrow);
     const timeline = gsap.timeline({
       scrollTrigger: { trigger: journey, start: "top top", endTrigger: hall, end: "top top", scrub: 1, invalidateOnRefresh: true,
         onUpdate: () => { lastScrollAt = performance.now(); } },
@@ -1178,6 +1226,10 @@ export function AsylumScene({ hallView, hallPoster, onPosterChange, onPosterSele
       gsap.ticker.remove(tick);
       surface.removeEventListener("click", selectPoster);
       surface.removeEventListener("keydown", openFocusedPoster);
+      surface.removeEventListener("touchstart", startSwipe);
+      surface.removeEventListener("touchend", endSwipe);
+      surface.removeEventListener("touchcancel", cancelSwipe);
+      window.removeEventListener("keydown", turnWithArrow);
       document.removeEventListener("visibilitychange", render);
       model.dispose();
       renderer.dispose();

@@ -6,7 +6,7 @@ interface JokerIntroLoaderProps {
   onReveal: (ready: boolean) => void;
 }
 
-/** A short first-load curtain that waits for the hero image and fonts, with a firm time limit. */
+/** A short first-load curtain that lets the 3D scene and type load behind the logo. */
 export function JokerIntroLoader({ onReveal }: JokerIntroLoaderProps) {
   const reducedMotion = useReducedMotion() === true;
   const [visible, setVisible] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -36,19 +36,28 @@ export function JokerIntroLoader({ onReveal }: JokerIntroLoaderProps) {
       return image.decode();
     }));
     const fontsReady = document.fonts?.ready ?? Promise.resolve();
+    let sceneReadyListener: (() => void) | undefined;
+    const sceneReady = new Promise<void>(resolve => {
+      if (document.documentElement.dataset.envi9SceneReady === "true") resolve();
+      else {
+        sceneReadyListener = () => resolve();
+        window.addEventListener("envi9-scene-ready", sceneReadyListener, { once: true });
+      }
+    });
     let minimumTimer: ReturnType<typeof setTimeout> | undefined;
     let limitTimer: ReturnType<typeof setTimeout> | undefined;
-    const minimum = new Promise<void>(resolve => { minimumTimer = setTimeout(resolve, 520); });
-    const limit = new Promise<void>(resolve => { limitTimer = setTimeout(resolve, 1200); });
+    const minimum = new Promise<void>(resolve => { minimumTimer = setTimeout(resolve, 2500); });
+    const limit = new Promise<void>(resolve => { limitTimer = setTimeout(resolve, 3600); });
     let cancelled = false;
 
-    Promise.all([minimum, Promise.race([Promise.allSettled([imageReady, fontsReady]), limit])])
+    Promise.all([minimum, Promise.race([Promise.allSettled([imageReady, fontsReady, sceneReady]), limit])])
       .then(() => { if (!cancelled) finish(); });
 
     return () => {
       cancelled = true;
       clearTimeout(minimumTimer);
       clearTimeout(limitTimer);
+      if (sceneReadyListener) window.removeEventListener("envi9-scene-ready", sceneReadyListener);
     };
   }, [finish, reducedMotion]);
 

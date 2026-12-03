@@ -41,13 +41,13 @@ export function StoryExperience() {
 
   return <div className="arkham-story" ref={root}>
     <div className="asylum-journey">
-      <div className="asylum-stage"><Suspense fallback={<div className="asylum-world asylum-world-fallback" aria-hidden="true"/>}><AsylumScene hallView={hallView} hallPoster={hallPoster} onPosterChange={setHallPoster} onPosterSelect={selectEvent} onScheduleView={setScheduleInView} onWalk={sound.walk}/></Suspense></div>
+      <div className="asylum-stage"><Suspense fallback={<div className="asylum-world asylum-world-fallback" aria-hidden="true"/>}><AsylumScene hallView={hallView} hallPoster={hallPoster} onViewChange={chooseWall} onPosterChange={setHallPoster} onPosterSelect={selectEvent} onScheduleView={setScheduleInView} onWalk={sound.walk}/></Suspense></div>
       <div className="asylum-steps">
         <section className="asylum-step asylum-step-arrival" aria-labelledby="arkham-title">
           <div className="wrap asylum-step-frame">
             <div className="arkham-topline"><a className="arkham-wordmark" href="#top" aria-label="ENVI Nine, back to top">ENVI<span>9</span><small>THE WILD CARD EDITION</small></a><span>ST. JOSEPH’S COLLEGE (AUTONOMOUS)<br/>DEVAGIRI · CALICUT</span></div>
             <div className="asylum-hero-layout"><div className="asylum-step-copy asylum-hero-copy"><p className="arkham-overline"><span className="live-indicator"/> TRANSMISSION 09 / THE JOKER HAS THE KEYS</p><h1 id="arkham-title">Enter<br/><em>Arkham.</em></h1><p className="arkham-hero-lead">A different kind of madness is coming to Devagiri.</p><p className="arkham-hero-body">ENVI 9 is the techfest of the Department of Computer Science. Follow the Joker through an asylum of ideas, challenges and surprises.</p><div className="arkham-hero-actions"><a className="arkham-button" href="#hall">Explore the event wing</a><a className="arkham-text-link" href="#schedule">View two-day schedule</a></div></div></div>
-            <div className="arkham-hero-bottom"><span>ENVI NINE / THE GATES ARE OPEN</span><a href="#gate">SCROLL TO APPROACH <span aria-hidden="true">↓</span></a><button type="button" className="sound-toggle" onClick={sound.toggle} aria-pressed={sound.enabled} aria-label={sound.enabled ? "Turn site sound off" : "Turn site sound on"}>{sound.enabled ? <Volume2 size={17}/> : <VolumeX size={17}/>} SOUND {sound.enabled ? "ON" : "OFF"}</button></div>
+            <div className="arkham-hero-bottom"><span>ENVI NINE / THE GATES ARE OPEN</span><a href="#gate">SCROLL TO APPROACH <span aria-hidden="true">↓</span></a><button type="button" className="sound-toggle" onClick={sound.toggle} aria-pressed={sound.enabled} aria-label={!sound.enabled ? "Turn site sound on" : sound.active ? "Turn site sound off" : "Tap to start site sound"}>{sound.enabled ? <Volume2 size={17}/> : <VolumeX size={17}/>} {sound.active ? "SOUND ON" : sound.enabled ? "TAP FOR SOUND" : "SOUND OFF"}</button></div>
           </div>
         </section>
         <section id="gate" className="asylum-step asylum-step-gate" aria-labelledby="gate-title"><div className="wrap asylum-step-frame asylum-align-right"><div className="asylum-step-copy gate-message"><p className="arkham-label">01 / THE GATE</p><h2 id="gate-title">The locks<br/>are <em>off.</em></h2><p>Someone opened Arkham after dark. The Joker left the door ajar and a challenge on the other side.</p></div></div></section>
@@ -59,6 +59,8 @@ export function StoryExperience() {
               <button type="button" aria-pressed={hallView === "ahead"} onClick={() => chooseWall("ahead")}>Look ahead</button>
               <button type="button" aria-pressed={hallView === "right"} onClick={() => chooseWall("right")}>Right wall</button>
             </div></div>
+            <span className="hall-touch-hint">Swipe sideways to turn · swipe up or down to walk</span>
+            <span className="hall-key-hint" aria-hidden="true">← Left wall · Right wall →</span>
             <div className="hall-navigation" aria-live="polite">
               {scheduleInView && hallView === "left" ? <a className="hall-current-event" href="#schedule"><span>FINAL FRAME / LEFT WALL</span><strong>The programme</strong><span>Open the two-day schedule ↗</span></a> : <button type="button" className="hall-current-event" onClick={() => selectEvent(hallView === "ahead" ? galleryEvents[0] : currentPoster)}><span>FILE {String((hallView === "ahead" ? 0 : hallPoster) + 1).padStart(2,"0")} / {hallView === "ahead" ? "MAIN HALL" : `${hallView.toUpperCase()} WALL`}</span><strong>{hallView === "ahead" ? galleryEvents[0].title : currentPoster.title}</strong><span>Open event details ↗</span></button>}
               <span className="hall-scroll-hint">{scheduleInView && hallView === "left" ? "Continue down for the full schedule ↓" : hallView === "ahead" ? "Scroll forward to leave the event wing." : "Scroll to the next wall poster ↓"}</span>

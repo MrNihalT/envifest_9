@@ -26,6 +26,8 @@ function bootOnsets(buffer: AudioBuffer) {
 /** Recorded boot strikes follow distance traveled through the 3D approach. */
 export function useStorySound() {
   const [enabled, setEnabled] = useState(true);
+  const [unlocked, setUnlocked] = useState(false);
+  const [sampleReady, setSampleReady] = useState(false);
   const context = useRef<AudioContext | null>(null);
   const buffers = useRef<{ boots?: AudioBuffer }>({});
   const strikes = useRef<number[]>([]);
@@ -39,8 +41,12 @@ export function useStorySound() {
 
   const loadAudio = useCallback(() => {
     if (typeof window.AudioContext !== "function") return;
-    if (!context.current || context.current.state === "closed") context.current = new AudioContext();
+    if (!context.current || context.current.state === "closed") {
+      context.current = new AudioContext();
+      context.current.onstatechange = () => setUnlocked(context.current?.state === "running");
+    }
     const audio = context.current;
+    setUnlocked(audio.state === "running");
     if (loading.current) return;
     loading.current = true;
     const version = loadVersion.current;
@@ -53,12 +59,15 @@ export function useStorySound() {
         if (version !== loadVersion.current) return;
         buffers.current.boots = buffer;
         strikes.current = bootOnsets(buffer);
+        setSampleReady(true);
       }).catch(() => {});
   }, []);
 
   const readyAudio = useCallback(() => {
     loadAudio();
-    if (context.current?.state === "suspended") void context.current.resume().catch(() => {});
+    if (context.current?.state === "suspended") void context.current.resume().then(() => {
+      setUnlocked(context.current?.state === "running");
+    }).catch(() => {});
   }, [loadAudio]);
 
   // Decode the recorded strikes before the first scroll. The first user gesture
@@ -73,12 +82,13 @@ export function useStorySound() {
     lastTravel.current = now;
     distance.current = Math.min(3.2, distance.current + Math.min(travel, 3.2));
     if (distance.current < 3.2 || now - lastStrike.current < 390) return;
+    const audio = context.current;
+    const sample = buffers.current.boots;
+    // Keep one pending stride until audio has decoded and the browser permits playback.
+    if (!audio || audio.state !== "running" || !sample) return;
     distance.current = 0;
     lastStrike.current = now;
     const playBoot = () => {
-      const audio = context.current;
-      const sample = buffers.current.boots;
-      if (!audio || audio.state !== "running" || !sample) return;
       const offsets = strikes.current;
       const offset = offsets[step.current++ % offsets.length] ?? 0;
       const source = audio.createBufferSource();
@@ -99,14 +109,20 @@ export function useStorySound() {
 
   useEffect(() => {
     if (!enabled) return;
+    const startFromGesture = (event: Event) => {
+      // The sound control handles its own click; unlocking on pointerdown here
+      // could make that same click immediately turn playback off again.
+      if (event.target instanceof Element && event.target.closest(".sound-toggle")) return;
+      readyAudio();
+    };
     window.addEventListener("wheel", readyAudio, { passive: true });
-    window.addEventListener("touchstart", readyAudio, { passive: true });
-    window.addEventListener("pointerdown", readyAudio, { passive: true });
+    window.addEventListener("touchstart", startFromGesture, { passive: true });
+    window.addEventListener("pointerdown", startFromGesture, { passive: true });
     window.addEventListener("keydown", readyAudio);
     return () => {
       window.removeEventListener("wheel", readyAudio);
-      window.removeEventListener("touchstart", readyAudio);
-      window.removeEventListener("pointerdown", readyAudio);
+      window.removeEventListener("touchstart", startFromGesture);
+      window.removeEventListener("pointerdown", startFromGesture);
       window.removeEventListener("keydown", readyAudio);
     };
   }, [enabled, readyAudio]);
@@ -122,9 +138,11 @@ export function useStorySound() {
     if (audio && audio.state !== "closed") void audio.close().catch(() => {});
   }, []);
 
+  const active = enabled && unlocked && sampleReady;
   const toggle = () => {
     if (!enabled) { readyAudio(); setEnabled(true); }
+    else if (!active) readyAudio();
     else setEnabled(false);
   };
-  return { enabled, toggle, walk };
+  return { enabled, active, toggle, walk };
 }
