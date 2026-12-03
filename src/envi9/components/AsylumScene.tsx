@@ -365,54 +365,6 @@ function graffitiTexture(kind: "laugh" | "harley") {
   return texture;
 }
 
-function farWallWordsTexture() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 900; canvas.height = 900;
-  const ctx = canvas.getContext("2d")!;
-  let seed = 7411;
-  const random = () => ((seed = seed * 16807 % 2147483647) / 2147483647);
-  ctx.translate(450, 425); ctx.rotate(.055);
-  ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  const lines = ["THE JOKE", "IS ON", "YOU"];
-  for (let row = 0; row < lines.length; row++) {
-    const line = lines[row];
-    ctx.font = "155px Anton, Impact, sans-serif";
-    const widths = [...line].map(char => ctx.measureText(char).width * .88);
-    let pen = -widths.reduce((sum, width) => sum + width, 0) / 2;
-    for (let index = 0; index < line.length; index++) {
-      const char = line[index], width = widths[index];
-      if (char !== " ") {
-        const x = pen + width / 2, y = (row - 1) * 183 + (random() - .5) * 13;
-        ctx.save(); ctx.translate(x, y); ctx.rotate((random() - .5) * .12);
-        ctx.scale(.91 + random() * .18, .92 + random() * .16);
-        ctx.fillStyle = index % 3 ? "#8f1725" : "#a11d2a";
-        ctx.fillText(char, 0, 0);
-        ctx.restore();
-        if (random() > .48) {
-          ctx.strokeStyle = "#8f1725a8";
-          ctx.lineWidth = 2 + random() * 4;
-          ctx.beginPath(); ctx.moveTo(x + (random() - .5) * width, y + 68);
-          ctx.bezierCurveTo(x - 4, y + 96, x + 7, y + 124, x + (random() - .5) * 10, y + 129 + random() * 75);
-          ctx.stroke();
-        }
-      }
-      pen += width;
-    }
-  }
-  // Chipped plaster and dry-brush gaps keep the lettering in the wall, not on a sign.
-  ctx.globalCompositeOperation = "destination-out";
-  for (let i = 0; i < 670; i++) {
-    const x = (random() - .5) * 820, y = (random() - .5) * 660;
-    ctx.globalAlpha = .13 + random() * .55;
-    ctx.fillRect(x, y, 1 + random() * 17, .5 + random() * 3);
-  }
-  ctx.globalCompositeOperation = "source-over";
-  ctx.globalAlpha = 1;
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
-}
-
 function crackDecalTexture() {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 512;
@@ -473,6 +425,88 @@ function scheduleBoardTexture() {
   return texture;
 }
 
+function redCrossTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 768; canvas.height = 1024;
+  const ctx = canvas.getContext("2d")!;
+  let seed = 9357;
+  const random = () => ((seed = seed * 16807 % 2147483647) / 2147483647);
+  ctx.lineCap = "round";
+  for (const direction of [-1, 1]) {
+    for (let pass = 0; pass < 5; pass++) {
+      ctx.strokeStyle = pass % 2 ? "#880b14bd" : "#55070bdc";
+      ctx.lineWidth = 9 + random() * 18;
+      ctx.beginPath();
+      for (let step = 0; step <= 22; step++) {
+        const t = step / 22;
+        const x = direction === 1 ? 106 + t * 558 : 662 - t * 558;
+        const y = 125 + t * 750;
+        const jitter = (random() - .5) * (pass ? 21 : 11);
+        if (step === 0) ctx.moveTo(x + jitter, y); else ctx.lineTo(x + jitter, y + jitter);
+      }
+      ctx.stroke();
+    }
+  }
+  for (let i = 0; i < 190; i++) {
+    const x = 55 + random() * 660, y = 85 + random() * 850;
+    const nearStroke = Math.abs(x - (106 + (y - 125) / 750 * 558)) < 120 || Math.abs(x - (662 - (y - 125) / 750 * 558)) < 120;
+    if (!nearStroke && random() > .12) continue;
+    ctx.fillStyle = random() > .55 ? "#7c0b14bc" : "#4b060acb";
+    ctx.beginPath(); ctx.ellipse(x, y, 1 + random() * 7, 1 + random() * 5, random() * 3, 0, Math.PI * 2); ctx.fill();
+    if (random() > .88) {
+      ctx.fillRect(x, y, 2 + random() * 3, 20 + random() * 90);
+    }
+  }
+  return new THREE.CanvasTexture(canvas);
+}
+
+function muralWearTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512; canvas.height = 768;
+  const ctx = canvas.getContext("2d")!;
+  let seed = 3409;
+  const random = () => ((seed = seed * 16807 % 2147483647) / 2147483647);
+  ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.moveTo(48, 65);
+  for (let x = 48; x <= 475; x += 24) ctx.lineTo(x, 28 + random() * 58);
+  for (let y = 80; y <= 705; y += 26) ctx.lineTo(472 + random() * 26, y);
+  for (let x = 480; x >= 35; x -= 24) ctx.lineTo(x, 692 + random() * 48);
+  for (let y = 705; y >= 75; y -= 26) ctx.lineTo(18 + random() * 32, y);
+  ctx.closePath(); ctx.fill();
+  ctx.globalCompositeOperation = "destination-out";
+  for (let i = 0; i < 580; i++) {
+    const x = random() * 512, y = random() * 768;
+    ctx.globalAlpha = .12 + random() * .4;
+    ctx.fillRect(x, y, .5 + random() * 12, .5 + random() * 3);
+  }
+  ctx.globalAlpha = 1;
+  return new THREE.CanvasTexture(canvas);
+}
+
+function floorStainTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 512;
+  const ctx = canvas.getContext("2d")!;
+  let seed = 4621;
+  const random = () => ((seed = seed * 16807 % 2147483647) / 2147483647);
+  for (let i = 0; i < 18; i++) {
+    const x = 90 + random() * 330, y = 100 + random() * 310;
+    const radius = 11 + random() * 36;
+    const stain = ctx.createRadialGradient(x, y, radius * .2, x, y, radius);
+    stain.addColorStop(0, "#790911e3");
+    stain.addColorStop(.6, "#56060dc3");
+    stain.addColorStop(1, "#2f020700");
+    ctx.fillStyle = stain;
+    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  }
+  for (let i = 0; i < 38; i++) {
+    const x = 55 + random() * 402, y = 55 + random() * 402;
+    ctx.fillStyle = i % 3 ? "#760a13c4" : "#51050bd1";
+    ctx.beginPath(); ctx.ellipse(x, y, 1 + random() * 6, 1 + random() * 4, random() * 3, 0, Math.PI * 2); ctx.fill();
+  }
+  return new THREE.CanvasTexture(canvas);
+}
+
 function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingManager) {
   const textureLoader = new THREE.TextureLoader(manager);
   const stoneMap = textureLoader.load("/asylum-aged-stone.png");
@@ -509,7 +543,8 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
   const clockFace = new THREE.MeshStandardMaterial({ color: 0x121b18, roughness: .55, metalness: .2 });
   const clockRim = new THREE.MeshStandardMaterial({ color: 0xb08c59, emissive: 0x6b451d, emissiveIntensity: .35, metalness: .65, roughness: .4 });
   const lampMaterial = new THREE.MeshStandardMaterial({ color: 0xb87b3b, emissive: 0xff8c2e, emissiveIntensity: .8, roughness: .5 });
-  const materials: THREE.Material[] = [corridorTrim, panelling, brass, tiles, stone, corridorStone, hallStone, facade, facadeTrim, trim, iron, glass, floorMaterial, exteriorGround, roof, slate, clockFace, clockRim, lampMaterial];
+  const deadLamp = new THREE.MeshStandardMaterial({ color: 0x36362f, roughness: .85, transparent: true, opacity: .84 });
+  const materials: THREE.Material[] = [corridorTrim, panelling, brass, tiles, stone, corridorStone, hallStone, facade, facadeTrim, trim, iron, glass, floorMaterial, exteriorGround, roof, slate, clockFace, clockRim, lampMaterial, deadLamp];
   const geometries: THREE.BufferGeometry[] = [];
   const posterTextures: THREE.Texture[] = [];
   const muralMaps = {
@@ -517,7 +552,6 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
     harley: textureLoader.load("/harley-wall-mural.png"),
     drip: textureLoader.load("/joker-drip-graffiti.png"),
     batman: batmanPaintTexture(),
-    farWords: farWallWordsTexture(),
   };
   Object.values(muralMaps).forEach(texture => { texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = mobile ? 2 : 4; });
   const floorMaskMaps = [
@@ -529,6 +563,12 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
   const harleyGateMap = textureLoader.load("/harley-gate-portrait.webp");
   harleyGateMap.colorSpace = THREE.SRGBColorSpace;
   harleyGateMap.anisotropy = mobile ? 2 : 4;
+  const archiveMap = textureLoader.load("/asylum-archive-duo.jpg");
+  const batmanPhoto = textureLoader.load("/batman-wall-reference.jpg");
+  [archiveMap, batmanPhoto].forEach(texture => { texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = mobile ? 2 : 4; });
+  const wearMap = muralWearTexture();
+  const crossMap = redCrossTexture();
+  const stainMap = floorStainTexture();
   const paintMaps = { laugh: graffitiTexture("laugh"), harley: graffitiTexture("harley") };
   const wantedMaterial = new THREE.MeshBasicMaterial({ map: wantedMap, toneMapped: false, side: THREE.DoubleSide });
   const harleyGateMaterial = new THREE.MeshBasicMaterial({ map: harleyGateMap, toneMapped: false, side: THREE.DoubleSide });
@@ -557,12 +597,17 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
     parent.add(mesh);
     return mesh;
   };
-  const oldLantern = (x: number, y: number, z: number, wallSide = 0) => {
+  const oldLantern = (x: number, y: number, z: number, wallSide = 0, broken = false) => {
     if (wallSide) box(x + wallSide * .36, y + .45, z, .75, .1, .16, iron);
-    box(x, y, z, .55, .78, .5, lampMaterial);
+    box(x, y, z, .55, .78, .5, broken ? deadLamp : lampMaterial);
     for (const dx of [-.31, .31]) for (const dz of [-.29, .29]) box(x + dx, y, z + dz, .045, .86, .045, iron);
     box(x, y + .46, z, .79, .13, .72, iron);
-    box(x, y - .46, z, .72, .13, .65, iron);
+    const base = box(x, y - .46, z, .72, .13, .65, iron);
+    if (broken) {
+      base.rotation.z = wallSide * .28;
+      const glassShard = box(x + wallSide * .17, y - .2, z + .33, .28, .45, .025, deadLamp);
+      glassShard.rotation.z = wallSide * .32;
+    }
     const capGeometry = new THREE.ConeGeometry(.57, .34, 4);
     geometries.push(capGeometry);
     const cap = new THREE.Mesh(capGeometry, iron);
@@ -612,6 +657,22 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
     const mesh = new THREE.Mesh(geometry, map);
     mesh.position.set(x, y, z);
     scene.add(mesh);
+  };
+  const archiveFrame = (x: number, y: number, z: number, width: number, height: number, map: THREE.Texture, side = 0) => {
+    const frame = new THREE.Group();
+    frame.position.set(x, y, z);
+    frame.rotation.y = side === -1 ? Math.PI / 2 : side === 1 ? -Math.PI / 2 : 0;
+    scene.add(frame);
+    box(0, 0, -.09, width + .2, height + .2, .15, iron, frame);
+    box(0, 0, .005, width + .07, height + .07, .05, brass, frame);
+    box(0, 0, .037, width, height, .025, corridorTrim, frame);
+    const geometry = new THREE.PlaneGeometry(width - .11, height - .11);
+    const material = new THREE.MeshBasicMaterial({ map, color: 0xcfc1a5, side: THREE.DoubleSide, toneMapped: false });
+    geometries.push(geometry); materials.push(material);
+    const portrait = new THREE.Mesh(geometry, material);
+    portrait.position.z = .058;
+    frame.add(portrait);
+    return frame;
   };
   const ivyMap = textureLoader.load("/asylum-ivy-original.png");
   ivyMap.colorSpace = THREE.SRGBColorSpace;
@@ -678,9 +739,16 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
     geometries.push(geometry);
     scene.add(new THREE.Mesh(geometry, material));
   };
-  const window = (x: number, y: number, z: number) => {
+  const window = (x: number, y: number, z: number, cracked = false) => {
     box(x, y, z, 1.22, 2.22, .14, glass);
-    if ((Math.round(Math.abs(x) * 10) + Math.round(y * 10)) % 5 === 0) wallDecal(windowCrackMaterial, x, y, z + .12, 1.18, 2.1);
+    if (cracked) {
+      wallDecal(windowCrackMaterial, x, y, z + .12, 1.18, 2.1);
+      const stoneGeometry = new THREE.IcosahedronGeometry(.17, 1);
+      geometries.push(stoneGeometry);
+      const lodgedStone = new THREE.Mesh(stoneGeometry, corridorTrim);
+      lodgedStone.position.set(x + .1, y + .12, z + .31);
+      scene.add(lodgedStone);
+    }
     box(x - .67, y, z + .16, .18, 2.46, .3, facadeTrim);
     box(x + .67, y, z + .16, .18, 2.46, .3, facadeTrim);
     box(x, y - 1.18, z + .17, 1.56, .2, .36, facadeTrim);
@@ -716,9 +784,7 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
     }
   }
   for (const x of [-23.5, -20.1, -16.8, -13.5, -10.3, -7.5, 7.5, 10.3, 13.5, 16.8, 20.1, 23.5]) {
-    for (const y of [3.3, 7.5]) {
-      window(x, y, Math.abs(x) > 12 ? -24.78 : -20.79);
-    }
+    window(x, 7.5, Math.abs(x) > 12 ? -24.78 : -20.79, x === 10.3);
   }
   for (const y of [2.2, 6.7, 10.8]) {
     box(-17, y, -24.38, 13.4, .2, .45, facadeTrim);
@@ -855,8 +921,9 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
       box(side * 8.2, 1.43, z - 4, .28, .13, 7.3, brass);
       box(side * 8.22, .12, z - 4, .35, .24, 7.5, corridorTrim);
       for (const offset of [-2.5, 0, 2.5]) box(side * 8.2, .7, z - 4 + offset, .15, 1.2, .1, corridorTrim);
-      oldLantern(side * 7.35, 6.55, z, side);
-      if (!mobile && (z === -37 || z === -53 || z === -69 || z === -85)) {
+      const brokenLantern = (side === 1 && z === -53) || (side === -1 && z === -69) || (side === 1 && z === -77);
+      oldLantern(side * 7.35, 6.55, z, side, brokenLantern);
+      if (!mobile && !brokenLantern && (z === -37 || z === -53 || z === -69 || z === -85)) {
         const wallLight = new THREE.PointLight(0xffbb76, 5, 12, 2);
         wallLight.position.set(side * 7.1, 6.45, z);
         scene.add(wallLight);
@@ -883,13 +950,38 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
   mountMural("batman", 8.34, 7.9, -65, 3.2, 2, -Math.PI / 2);
   // The far wall uses two painted provocations, leaving the entrance portraits unique.
   mountMural("drip", -5.7, 5.05, -93.07, 4.6, 5.8, 0);
-  mountMural("farWords", 5.7, 5.05, -93.07, 4.6, 5.8, 0);
-  const harleyMark = new THREE.Mesh(new THREE.PlaneGeometry(3, 1.35), paintMaterials.harley);
-  geometries.push(harleyMark.geometry);
-  harleyMark.position.set(8.33, 7.7, -78);
-  harleyMark.rotation.y = -Math.PI / 2;
-  scene.add(harleyMark);
+  archiveFrame(8.31, 4.55, -81, 3.5, 4.5, archiveMap, 1);
+  const batmanGeometry = new THREE.PlaneGeometry(4.55, 6.9);
+  const batmanMaterial = new THREE.ShaderMaterial({
+    uniforms: { uPortrait: { value: batmanPhoto }, uWear: { value: wearMap } },
+    vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: "uniform sampler2D uPortrait; uniform sampler2D uWear; varying vec2 vUv; void main(){ vec3 source = texture2D(uPortrait, vUv).rgb; float light = dot(source, vec3(.27,.58,.15)); float tone = floor(clamp(pow(light, .66) * 6.0, 0.0, 5.0)) / 5.0; float grain = fract(sin(dot(floor(vUv * vec2(440.0,660.0)), vec2(12.9898,78.233))) * 43758.5453); vec3 pigment = mix(vec3(.13,.15,.14), vec3(.80,.81,.76), tone) * (.91 + grain * .13); float wear = texture2D(uWear, vUv).a; gl_FragColor = vec4(pigment, wear * .93); }",
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  });
+  geometries.push(batmanGeometry); materials.push(batmanMaterial);
+  const batmanPainting = new THREE.Mesh(batmanGeometry, batmanMaterial);
+  batmanPainting.position.set(5.65, 5.2, -93.035);
+  batmanPainting.renderOrder = 3;
+  scene.add(batmanPainting);
+  const crossGeometry = new THREE.PlaneGeometry(5.2, 7.4);
+  const crossMaterial = new THREE.MeshBasicMaterial({ map: crossMap, color: 0xc7aaa0, transparent: true, depthWrite: false, toneMapped: false });
+  geometries.push(crossGeometry); materials.push(crossMaterial);
+  const cross = new THREE.Mesh(crossGeometry, crossMaterial);
+  cross.position.set(5.65, 5.2, -93.01);
+  cross.renderOrder = 4;
+  scene.add(cross);
   droppedMask(0, -3.15, -53, -.45, 2.25, 2.45);
+  const stainMaterial = new THREE.MeshBasicMaterial({ map: stainMap, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+  materials.push(stainMaterial);
+  for (const [x, z, width, angle] of [[-5.2, -45, 3.7, .45], [1.7, -48, 4.2, -.25], [3.4, -59, 3.3, -.8], [-5.25, -75, 3.7, .2], [1.5, -85, 4.1, -.35]] as const) {
+    const geometry = new THREE.PlaneGeometry(width, width * .75);
+    geometries.push(geometry);
+    const stain = new THREE.Mesh(geometry, stainMaterial);
+    stain.rotation.set(-Math.PI / 2, 0, angle);
+    stain.position.set(x, .147, z);
+    stain.renderOrder = 2;
+    scene.add(stain);
+  }
   // One original mask hangs on a fine wire below the rafters.
   cylinder(4.8, 9.65, -59, .025, 2.1, iron);
   const hangingMask = new THREE.Mesh(new THREE.PlaneGeometry(2.15, 2.45), floorMaskMaterials[1]);
@@ -974,7 +1066,7 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
     }
   }
 
-  return { leaves, posterMeshes, scheduleBoard, dispose: () => { stoneMap.dispose(); hallStoneMap.dispose(); roofMap.dispose(); groundMap.dispose(); wallMap.dispose(); tileMap.dispose(); Object.values(muralMaps).forEach(texture => texture.dispose()); floorMaskMaps.forEach(texture => texture.dispose()); wantedMap.dispose(); harleyGateMap.dispose(); paintMaps.laugh.dispose(); paintMaps.harley.dispose(); gateLetters.dispose(); ivyMap.dispose(); crackMap.dispose(); windowCrackMap.dispose(); posterTextures.forEach(texture => texture.dispose()); geometries.forEach(geometry => geometry.dispose()); materials.forEach(material => material.dispose()); } };
+  return { leaves, posterMeshes, scheduleBoard, dispose: () => { stoneMap.dispose(); hallStoneMap.dispose(); roofMap.dispose(); groundMap.dispose(); wallMap.dispose(); tileMap.dispose(); Object.values(muralMaps).forEach(texture => texture.dispose()); floorMaskMaps.forEach(texture => texture.dispose()); wantedMap.dispose(); harleyGateMap.dispose(); archiveMap.dispose(); batmanPhoto.dispose(); wearMap.dispose(); crossMap.dispose(); stainMap.dispose(); paintMaps.laugh.dispose(); paintMaps.harley.dispose(); gateLetters.dispose(); ivyMap.dispose(); crackMap.dispose(); windowCrackMap.dispose(); posterTextures.forEach(texture => texture.dispose()); geometries.forEach(geometry => geometry.dispose()); materials.forEach(material => material.dispose()); } };
 }
 
 export function AsylumScene({ hallView, hallPoster, onViewChange, onPosterChange, onPosterSelect, onScheduleView, onWalk }: AsylumSceneProps) {

@@ -54,7 +54,7 @@ export function StoryExperience() {
         <section id="threshold" className="asylum-step asylum-step-threshold" aria-label="Through the doors"/>
         <section id="hall" className="asylum-step asylum-step-hall" data-view={hallView} aria-label="Explore the event wing">
           <div className="wrap hall-gallery-frame">
-            <div className="hall-topbar"><span>03 / THE EVENT WING</span><div className="hall-view-controls" role="group" aria-label="Choose a view of the event wing">
+            <div className="hall-topbar"><div className="hall-topbar-meta"><span>03 / THE EVENT WING</span><button type="button" className="sound-toggle hall-sound-toggle" onClick={sound.toggle} aria-pressed={sound.enabled} aria-label={!sound.enabled ? "Turn site sound on" : sound.active ? "Turn site sound off" : "Tap to start site sound"}>{sound.enabled ? <Volume2 size={17}/> : <VolumeX size={17}/>} {sound.active ? "SOUND ON" : sound.enabled ? "TAP FOR SOUND" : "SOUND OFF"}</button></div><div className="hall-view-controls" role="group" aria-label="Choose a view of the event wing">
               <button type="button" aria-pressed={hallView === "left"} onClick={() => chooseWall("left")}>Left wall</button>
               <button type="button" aria-pressed={hallView === "ahead"} onClick={() => chooseWall("ahead")}>Look ahead</button>
               <button type="button" aria-pressed={hallView === "right"} onClick={() => chooseWall("right")}>Right wall</button>

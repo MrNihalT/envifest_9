@@ -242,6 +242,9 @@
 .asylum-step-hall { min-height:420svh; pointer-events:none; }
 .hall-gallery-frame { position:sticky; top:0; height:100svh; min-height:100svh; display:flex; flex-direction:column; justify-content:space-between; align-items:stretch; padding-block:1.5rem; }
 .hall-topbar { display:flex; align-items:start; justify-content:space-between; gap:1rem; color:#d0dca6; font:700 .8rem/1.2 "Special Elite",sans-serif; letter-spacing:.2em; text-shadow:0 2px 10px #000; }
+.hall-topbar-meta { display:flex; flex-direction:column; align-items:flex-start; gap:.7rem; }
+.hall-sound-toggle { padding:.45rem .55rem; border:1px solid #a9bb8a; background:#07120fee; letter-spacing:.04em; text-shadow:none; }
+.hall-sound-toggle:hover { background:#314338; }
 .hall-view-controls { display:flex; align-items:center; border:1px solid #afc397; background:#07120fee; letter-spacing:0; text-shadow:none; }
 .hall-view-controls button { min-height:48px; padding:.7rem 1rem; color:#eee9dc; font:600 .9rem/1.2 "Special Elite",sans-serif; }
 .hall-view-controls button[aria-pressed="true"] { background:#c5d694; color:#101911; }
@@ -294,6 +297,8 @@
   .gate-message { width:100%; padding:1.5rem; margin-top:20vh; }
   .hall-gallery-frame { padding-block:1rem; }
   .hall-topbar { flex-direction:column; gap:.55rem; }
+  .hall-topbar-meta { width:100%; flex-direction:row; align-items:center; justify-content:space-between; }
+  .hall-sound-toggle { font-size:.72rem; white-space:nowrap; }
   .hall-view-controls { width:100%; }
   .hall-view-controls button { flex:1; padding:.65rem .25rem; font-size:.8rem; }
   .hall-navigation { max-width:100%; }
