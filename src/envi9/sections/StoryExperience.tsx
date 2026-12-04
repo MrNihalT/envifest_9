@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -18,6 +18,7 @@ export function StoryExperience() {
   const [hallView, setHallView] = useState<HallView>("ahead");
   const [hallPoster, setHallPoster] = useState(1);
   const [selectedEvent, selectEvent] = useState<Envi9Event | null>(null);
+  const [showHallGuide, setShowHallGuide] = useState(true);
   const sound = useStorySound();
   const currentPoster = galleryEvents[hallPoster];
   const chooseWall = (view: HallView) => {
@@ -26,6 +27,19 @@ export function StoryExperience() {
     // needs an explicit first file because its scroll camera is disabled.
     if (view !== "ahead" && matchMedia("(prefers-reduced-motion: reduce)").matches) setHallPoster(view === "right" ? 2 : 1);
   };
+
+  useEffect(() => {
+    const hall = root.current?.querySelector<HTMLElement>("#hall");
+    if (!hall) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const observer = new IntersectionObserver(entries => {
+      if (!entries[0]?.isIntersecting) return;
+      observer.disconnect();
+      timer = setTimeout(() => setShowHallGuide(false), 3000);
+    }, { rootMargin: "0px 0px -35% 0px" });
+    observer.observe(hall);
+    return () => { observer.disconnect(); if (timer) clearTimeout(timer); };
+  }, []);
 
   useGSAP(() => {
     const media = gsap.matchMedia();
@@ -57,13 +71,12 @@ export function StoryExperience() {
               <button type="button" aria-label="View Hackathon ahead" aria-pressed={hallView === "ahead"} onClick={() => chooseWall("ahead")}>Look ahead</button>
               <button type="button" aria-label="View right wall events" aria-pressed={hallView === "right"} onClick={() => chooseWall("right")}>Right wall</button>
             </div>
-            <div className="hall-touch-hint" role="note"><strong>How to explore</strong><span>Tap a wall or swipe left and right to turn.</span><span>Swipe up to walk between posters. Tap a poster for details.</span></div></div>
+            <div className="hall-touch-hint" role="note" hidden={!showHallGuide}><strong>How to explore</strong><span>Tap a wall or swipe left and right to turn.</span><span>Swipe up to walk between posters. Tap a poster for details.</span></div></div>
             <span className="hall-key-hint" aria-hidden="true">← Left wall · Right wall →</span>
             <div className="hall-navigation" aria-live="polite">
-              <button type="button" className="hall-current-event" onClick={() => selectEvent(hallView === "ahead" ? galleryEvents[0] : currentPoster)}><span>FILE {String((hallView === "ahead" ? 0 : hallPoster) + 1).padStart(2,"0")} / {hallView === "ahead" ? "MAIN HALL" : `${hallView.toUpperCase()} WALL`}</span><strong>{hallView === "ahead" ? galleryEvents[0].title : currentPoster.title}</strong><span>Open event details ↗</span></button>
+              <button type="button" className="hall-current-event" onClick={() => selectEvent(hallView === "ahead" ? galleryEvents[0] : currentPoster)}><span>FILE {String((hallView === "ahead" ? 0 : hallPoster) + 1).padStart(2,"0")} / {hallView === "ahead" ? "MAIN HALL" : `${hallView.toUpperCase()} WALL`}</span><strong>{hallView === "ahead" ? galleryEvents[0].title : currentPoster.title}</strong><span>View details ↗</span></button>
               <span className="hall-scroll-hint">{hallView === "ahead" ? "Continue to the schedule and event list ↓" : hallPoster >= 5 ? "Scroll forward to Hackathon ↓" : "Scroll to the next wall poster ↓"}</span>
-              <a className="hall-directory-link" href="#event-files">Browse all seven events ↗</a>
-              <a className="hall-schedule-link" href="#schedule">View the schedule ↗</a>
+              <div className="hall-quick-links"><a className="hall-directory-link" href="#event-files">All events ↗</a><a className="hall-schedule-link" href="#schedule">Schedule ↗</a></div>
             </div>
           </div>
         </section>
