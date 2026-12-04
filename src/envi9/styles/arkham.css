@@ -1,9 +1,9 @@
 /* ENVI 9 / Arkham visual system. Existing animation owners remain unchanged. */
-@font-face { font-family:"Special Elite"; src:url('../assets/fonts/SpecialElite-Regular.ttf') format('truetype'); font-style:normal; font-weight:400; font-display:swap; }
 @font-face { font-family:"Anton"; src:url('../assets/fonts/Anton-Regular.ttf') format('truetype'); font-style:normal; font-weight:400; font-display:swap; }
-.envi9 { --ink:#080d0e; --paper:#f4f0df; --sub:#b7c1b4; --pink:#c6da73; --line:#526044; --arkham-display:"Anton",Impact,sans-serif; --display:var(--arkham-display); background:#080d0e; color:var(--paper); font-family:"Special Elite",Georgia,serif; }
+@font-face { font-family:"Fraunces"; src:url('../assets/fonts/Fraunces-Latin.ttf') format('truetype'); font-style:normal; font-weight:100 900; font-display:swap; }
+.envi9 { --ink:#080d0e; --paper:#f4f0df; --sub:#b7c1b4; --pink:#c6da73; --line:#526044; --arkham-display:"Fraunces",Georgia,serif; --display:var(--arkham-display); background:#080d0e; color:var(--paper); font-family:"Barlow",Arial,sans-serif; }
 .envi9 .wrap { width:min(1360px,89%); }
-.envi9 .kicker,.envi9 .arkham-label { color:#c2d491; font:700 .76rem/1.5 "Special Elite",Arial,sans-serif; letter-spacing:.18em; }
+.envi9 .kicker,.envi9 .arkham-label { color:#c2d491; font:700 .76rem/1.5 "Barlow",Arial,sans-serif; letter-spacing:.18em; }
 .envi9 .pink-rule { background:#b5ca72; }
 .envi9 .section-title { font:normal clamp(3.1rem,6.2vw,6.7rem)/.9 var(--arkham-display); letter-spacing:-.02em; text-transform:none; }
 .envi9 .section-title em { font:normal 1em/.9 var(--arkham-display); color:#b9c879; }
@@ -15,29 +15,29 @@
 .arkham-hero::after,.joker-feature::after,.grounds-section::after { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:.17; background:url('../assets/ink-grain.png') repeat; }
 .arkham-hero-inner { min-height:inherit; display:flex; flex-direction:column; justify-content:space-between; }
 .arkham-topline { padding-top:clamp(1.4rem,3vw,2.7rem); display:flex; justify-content:space-between; align-items:start; gap:1.5rem; }
-.arkham-topline > span { color:#d5dad1; text-align:right; font:600 .76rem/1.6 "Special Elite",Arial,sans-serif; letter-spacing:.15em; }
-.arkham-wordmark { display:flex; align-items:baseline; gap:.12em; color:#f6f4e9; font:800 2.5rem/.8 "Special Elite",Impact,sans-serif; letter-spacing:-.04em; }
+.arkham-topline > span { color:#d5dad1; text-align:right; font:600 .76rem/1.6 "Barlow",Arial,sans-serif; letter-spacing:.15em; }
+.arkham-wordmark { display:flex; align-items:baseline; gap:.12em; color:#f6f4e9; font:800 2.5rem/.8 "Barlow",Impact,sans-serif; letter-spacing:-.04em; }
 .arkham-wordmark > span { color:#c8e17c; font-style:italic; }
-.arkham-wordmark small { display:block; max-width:6rem; margin-left:.55rem; font:700 .61rem/1.2 "Special Elite",sans-serif; letter-spacing:.12em; color:#bdc6b9; }
+.arkham-wordmark small { display:block; max-width:6rem; margin-left:.55rem; font:700 .61rem/1.2 "Barlow",sans-serif; letter-spacing:.12em; color:#bdc6b9; }
 .arkham-hero-content { display:grid; grid-template-columns:minmax(0,1fr) minmax(260px,30%); align-items:end; gap:3vw; padding:4rem 0 3rem; }
 .arkham-hero-copy { max-width:770px; padding:2rem 0 3.5rem; }
-.arkham-overline { display:flex; align-items:center; gap:.8rem; color:#cde19b; font:700 .75rem/1.5 "Special Elite",Arial,sans-serif; letter-spacing:.2em; }
+.arkham-overline { display:flex; align-items:center; gap:.8rem; color:#cde19b; font:700 .75rem/1.5 "Barlow",Arial,sans-serif; letter-spacing:.2em; }
 .live-indicator { width:7px; height:7px; border-radius:50%; background:#c8de86; box-shadow:0 0 12px #c8de86; }
 .arkham-hero h1 { margin:1.6rem 0 2rem; color:#f3f0e7; font:normal clamp(5.4rem,10.9vw,11.7rem)/.76 var(--arkham-display); letter-spacing:-.035em; text-shadow:0 8px 30px #0008; }
 .arkham-hero h1 em { color:#e7ead7; font-weight:normal; }
 .arkham-hero-lead { max-width:16em; color:#f3f1e8; font:normal clamp(1.7rem,2.8vw,2.8rem)/1.15 var(--arkham-display); letter-spacing:-.035em; }
-.arkham-hero-body { max-width:34em; margin-top:1.1rem; color:#c6d0c8; font:400 1.1rem/1.55 "Special Elite",Arial,sans-serif; }
+.arkham-hero-body { max-width:34em; margin-top:1.1rem; color:#c6d0c8; font:400 1.1rem/1.55 "Barlow",Arial,sans-serif; }
 .arkham-hero-actions { display:flex; align-items:center; flex-wrap:wrap; gap:1rem 2rem; margin-top:2rem; }
-.arkham-button { display:inline-flex; align-items:center; justify-content:center; min-height:54px; padding:.85rem 1.45rem; background:#c5da84; border:1px solid #c5da84; color:#101710; font:700 .92rem/1.2 "Special Elite",Arial,sans-serif; letter-spacing:.05em; text-decoration:none; transition:background .2s,color .2s,transform .2s; }
+.arkham-button { display:inline-flex; align-items:center; justify-content:center; min-height:54px; padding:.85rem 1.45rem; background:#c5da84; border:1px solid #c5da84; color:#101710; font:700 .92rem/1.2 "Barlow",Arial,sans-serif; letter-spacing:.05em; text-decoration:none; transition:background .2s,color .2s,transform .2s; }
 .arkham-button:hover { background:#edf6c7; transform:translateY(-2px); }
 .arkham-button-outline { background:transparent; color:#e8efd5; }
 .arkham-button-outline:hover { background:#c5da84; color:#101710; }
-.arkham-text-link { color:#e4ebdb; border-bottom:1px solid #c5da84; padding:.65rem 0; font:700 .9rem/1.25 "Special Elite",Arial,sans-serif; letter-spacing:.04em; }
+.arkham-text-link { color:#e4ebdb; border-bottom:1px solid #c5da84; padding:.65rem 0; font:700 .9rem/1.25 "Barlow",Arial,sans-serif; letter-spacing:.04em; }
 .hero-portrait { width:100%; max-width:360px; justify-self:end; margin:0 0 2rem; padding:8px; background:#0e1715c9; border:1px solid #a9b790a3; box-shadow:0 20px 70px #000b; transform:rotate(3deg); }
 .hero-portrait img { display:block; width:100%; height:clamp(280px,37vw,490px); object-fit:cover; object-position:76% 48%; filter:grayscale(.25) sepia(.1) brightness(.77); }
-.hero-portrait figcaption { display:flex; justify-content:space-between; align-items:center; gap:.5rem; padding:.7rem .35rem .2rem; color:#aab9a1; font:700 .58rem/1.2 "Special Elite",sans-serif; letter-spacing:.12em; }
+.hero-portrait figcaption { display:flex; justify-content:space-between; align-items:center; gap:.5rem; padding:.7rem .35rem .2rem; color:#aab9a1; font:700 .58rem/1.2 "Barlow",sans-serif; letter-spacing:.12em; }
 .hero-portrait figcaption strong { color:#e1e4d4; font-size:.72rem; }
-.arkham-hero-bottom { display:flex; justify-content:space-between; align-items:center; gap:1.5rem; min-height:73px; border-top:1px solid #9bb09370; color:#d5ddd0; font:700 .69rem/1.4 "Special Elite",Arial,sans-serif; letter-spacing:.13em; }
+.arkham-hero-bottom { display:flex; justify-content:space-between; align-items:center; gap:1.5rem; min-height:73px; border-top:1px solid #9bb09370; color:#d5ddd0; font:700 .69rem/1.4 "Barlow",Arial,sans-serif; letter-spacing:.13em; }
 .arkham-hero-bottom a { white-space:nowrap; }
 .arkham-hero-bottom a span { color:#cde893; font-size:1.3rem; padding-left:.35rem; }
 .sound-toggle { display:flex; align-items:center; gap:.45rem; color:#dbe7d3; font:inherit; }
@@ -50,19 +50,19 @@
 .joker-feature-copy { width:min(650px,56%); padding:7rem 0; }
 .joker-feature h2,.character-heading h2,.grounds-section h2 { margin:1.1rem 0 1.7rem; font:normal clamp(4.5rem,7.6vw,8rem)/.88 var(--arkham-display); letter-spacing:-.02em; }
 .joker-feature h2 em,.character-heading h2 em,.grounds-section h2 em { color:#b9c879; font-weight:normal; }
-.joker-feature-copy > p:not(.arkham-label) { max-width:25em; margin-bottom:2rem; color:#c1cdc4; font:400 1.15rem/1.55 "Special Elite",sans-serif; }
-.joker-feature-stamp { align-self:end; margin-bottom:4rem; color:#a42f28; font:800 clamp(4rem,8vw,8rem)/.72 "Special Elite",Impact,sans-serif; letter-spacing:-.09em; transform:rotate(-13deg); opacity:.8; }
+.joker-feature-copy > p:not(.arkham-label) { max-width:25em; margin-bottom:2rem; color:#c1cdc4; font:400 1.15rem/1.55 "Barlow",sans-serif; }
+.joker-feature-stamp { align-self:end; margin-bottom:4rem; color:#a42f28; font:800 clamp(4rem,8vw,8rem)/.72 "Barlow",Impact,sans-serif; letter-spacing:-.09em; transform:rotate(-13deg); opacity:.8; }
 .character-section { padding-block:clamp(5rem,8vw,9rem); }
 .character-heading { display:flex; justify-content:space-between; align-items:end; gap:3rem; margin-bottom:3rem; }
 .character-heading h2 { margin-bottom:0; font-size:clamp(3.7rem,6.6vw,7rem); }
-.character-heading > p { max-width:24em; color:#b8c3bb; font:400 1.1rem/1.55 "Special Elite",sans-serif; }
+.character-heading > p { max-width:24em; color:#b8c3bb; font:400 1.1rem/1.55 "Barlow",sans-serif; }
 .character-layout { display:grid; grid-template-columns:minmax(250px,32%) minmax(0,1fr); min-height:580px; border-top:1px solid #718472; border-bottom:1px solid #718472; }
 .character-tabs { border-right:1px solid #718472; }
 .character-tabs button { display:flex; width:100%; min-height:33.333%; flex-direction:column; justify-content:center; align-items:start; text-align:left; padding:1.3rem clamp(1.2rem,2.5vw,3rem); border-bottom:1px solid #34423c; color:#a7b2aa; transition:background .2s,color .2s; }
 .character-tabs button:last-child { border-bottom:0; }
 .character-tabs button:hover,.character-tabs button[aria-selected=true] { background:#1c2822; color:#f3f2e8; }
 .character-tabs button[aria-selected=true] { box-shadow:inset 4px 0 #c8df88; }
-.file-index,.file-role { font:700 .74rem/1.4 "Special Elite",sans-serif; letter-spacing:.14em; text-transform:uppercase; }
+.file-index,.file-role { font:700 .74rem/1.4 "Barlow",sans-serif; letter-spacing:.14em; text-transform:uppercase; }
 .file-index { color:#b9cd89; }
 .character-tabs strong { margin:.45rem 0; font:normal clamp(2rem,3.2vw,3.6rem)/1 var(--arkham-display); letter-spacing:-.045em; }
 .character-panel { display:grid; grid-template-columns:1.04fr .96fr; min-width:0; background:#101a17; }
@@ -72,15 +72,15 @@
 .character-harley .character-photo img { object-position:50% 23%; }
 .character-panel-copy { display:flex; flex-direction:column; justify-content:end; padding:clamp(1.5rem,3vw,3.4rem); background:linear-gradient(135deg,#1a2721,#0b1210); }
 .character-panel-copy blockquote { margin:4rem 0 1.5rem; color:#f2f0e6; font:normal clamp(2rem,3vw,3.2rem)/1.15 var(--arkham-display); letter-spacing:-.04em; }
-.character-panel-copy > p:last-child { max-width:24em; color:#adbcb0; font:400 1.05rem/1.55 "Special Elite",sans-serif; }
+.character-panel-copy > p:last-child { max-width:24em; color:#adbcb0; font:400 1.05rem/1.55 "Barlow",sans-serif; }
 .grounds-section { position:relative; z-index:0; isolation:isolate; min-height:780px; display:flex; align-items:center; overflow:hidden; background:#080e0d; }
 .grounds-photo { position:absolute; inset:0; z-index:-3; }
 .grounds-photo img { width:100%; height:100%; object-fit:cover; object-position:center 43%; filter:brightness(.63) saturate(.65); }
 .grounds-photo::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,#071010f2 0%,#071010b8 38%,#07101036 75%),linear-gradient(0deg,#080e0d 0%,transparent 38%); }
 .grounds-overlay { padding-block:7rem; }
 .grounds-section h2 { max-width:10em; }
-.grounds-overlay > p:not(.arkham-label) { max-width:27em; margin-bottom:2rem; color:#d1dbcf; font:400 1.12rem/1.55 "Special Elite",sans-serif; }
-.grounds-caption { position:absolute; right:5.5%; bottom:2rem; color:#b2c1ad; font:700 .68rem/1.3 "Special Elite",sans-serif; letter-spacing:.16em; }
+.grounds-overlay > p:not(.arkham-label) { max-width:27em; margin-bottom:2rem; color:#d1dbcf; font:400 1.12rem/1.55 "Barlow",sans-serif; }
+.grounds-caption { position:absolute; right:5.5%; bottom:2rem; color:#b2c1ad; font:700 .68rem/1.3 "Barlow",sans-serif; letter-spacing:.16em; }
 
 /* The programme reads as records pinned to an institutional wall. */
 .envi9 .programme-section,.envi9 .schedule-section { padding-block:clamp(5rem,8vw,8rem); }
@@ -234,35 +234,37 @@
 .asylum-hero-copy h1 em { color:#e7ead7; font-weight:normal; }
 .asylum-step h2 { margin:1.1rem 0 1.5rem; font:normal clamp(4.6rem,8vw,8.8rem)/.86 var(--arkham-display); letter-spacing:-.025em; }
 .asylum-step h2 em { color:#c4d694; font-weight:normal; }
-.asylum-step-copy > p:not(.arkham-label):not(.arkham-overline) { max-width:27em; color:#d2ddd3; font:400 1.15rem/1.55 "Special Elite",sans-serif; }
+.asylum-step-copy > p:not(.arkham-label):not(.arkham-overline) { max-width:27em; color:#d2ddd3; font:400 1.15rem/1.55 "Barlow",sans-serif; }
 .asylum-step-hall { min-height:800svh; pointer-events:none; }
 .hall-gallery-frame { position:sticky; top:0; height:100svh; min-height:100svh; display:flex; flex-direction:column; justify-content:space-between; align-items:stretch; padding-block:1.5rem; }
-.hall-topbar { display:flex; align-items:start; justify-content:space-between; gap:1rem; color:#d0dca6; font:700 .8rem/1.2 "Special Elite",sans-serif; letter-spacing:.2em; text-shadow:0 2px 10px #000; }
+.hall-topbar { display:flex; align-items:start; justify-content:space-between; gap:1rem; color:#d0dca6; font:700 .8rem/1.2 "Barlow",sans-serif; letter-spacing:.2em; text-shadow:0 2px 10px #000; }
 .hall-topbar-meta { display:flex; flex-direction:column; align-items:flex-start; gap:.7rem; }
 .hall-sound-toggle { padding:.45rem .55rem; border:1px solid #a9bb8a; background:#07120fee; letter-spacing:.04em; text-shadow:none; }
 .hall-sound-toggle:hover { background:#314338; }
 .hall-view-controls { display:flex; align-items:center; border:1px solid #afc397; background:#07120fee; letter-spacing:0; text-shadow:none; }
-.hall-view-controls button { min-height:48px; padding:.7rem 1rem; color:#eee9dc; font:600 .9rem/1.2 "Special Elite",sans-serif; }
+.hall-view-controls button { min-height:48px; padding:.7rem 1rem; color:#eee9dc; font:600 .9rem/1.2 "Barlow",sans-serif; }
 .hall-view-controls button[aria-pressed="true"] { background:#c5d694; color:#101911; }
 .hall-view-controls button:hover:not([aria-pressed="true"]) { background:#314338; }
 .hall-touch-hint { display:none; pointer-events:none; }
-.hall-key-hint { position:absolute; top:5.1rem; right:0; color:#dbe4c1; background:#07110fa8; padding:.3rem .45rem; pointer-events:none; font:600 .72rem/1.3 "Special Elite",serif; }
+.hall-key-hint { position:absolute; top:5.1rem; right:0; color:#dbe4c1; background:#07110fa8; padding:.3rem .45rem; pointer-events:none; font:600 .72rem/1.3 "Barlow",serif; }
 .hall-navigation { align-self:flex-start; display:flex; flex-direction:column; align-items:start; gap:.45rem; max-width:min(340px,100%); padding:0; }
 .asylum-step-hall[data-view="left"] .hall-navigation { align-self:flex-end; }
 .hall-current-event { width:100%; display:flex; flex-direction:column; align-items:start; gap:.35rem; padding:.85rem 1rem; border:1px solid #aabf91; background:#07110fe8; color:#eee9dc; text-align:left; text-decoration:none; }
-.hall-current-event span:first-child { color:#c8d89f; font:700 .72rem/1.2 "Special Elite",sans-serif; letter-spacing:.17em; }
+.hall-current-event span:first-child { color:#c8d89f; font:700 .72rem/1.2 "Barlow",sans-serif; letter-spacing:.17em; }
 .hall-current-event strong { font:normal clamp(1.2rem,2.2vw,1.7rem)/1.05 var(--arkham-display); }
-.hall-current-event span:last-child { color:#f0e8d2; font:600 .85rem/1.3 "Special Elite",sans-serif; }
-.hall-scroll-hint { padding:.3rem .5rem; background:#07110fb8; color:#e7ead8; font:600 .78rem/1.3 "Special Elite",sans-serif; letter-spacing:.04em; }
-.hall-schedule-link { pointer-events:auto; display:inline-block; margin-top:.2rem; padding:.25rem .5rem; color:#d8e49c; border-bottom:1px solid #d8e49c; background:#07110fb8; font:600 .8rem/1.3 "Special Elite",serif; }
+.hall-current-event span:last-child { color:#f0e8d2; font:600 .85rem/1.3 "Barlow",sans-serif; }
+.hall-scroll-hint { padding:.3rem .5rem; background:#07110fb8; color:#e7ead8; font:600 .78rem/1.3 "Barlow",sans-serif; letter-spacing:.04em; }
+.hall-schedule-link { pointer-events:auto; display:inline-block; margin-top:.2rem; padding:.25rem .5rem; color:#d8e49c; border-bottom:1px solid #d8e49c; background:#07110fb8; font:600 .8rem/1.3 "Barlow",serif; }
+.hall-directory-link { pointer-events:auto; display:inline-flex; align-items:center; min-height:44px; padding:.55rem .8rem; border:1px solid #c5d694; background:#c5d694; color:#101911; font:700 .85rem/1.3 "Barlow",serif; text-decoration:none; }
+.hall-directory-link:hover { background:#e2efb9; }
 .hall-gallery-frame :is(button,a):focus-visible,.asylum-canvas:focus-visible { outline:2px solid #f0dcaa; outline-offset:4px; }
 @media (max-width:700px) {
   .asylum-world-interactive .asylum-canvas { touch-action:pan-y; }
-  .hall-touch-hint { position:absolute; top:6.4rem; left:0; right:0; display:block; color:#e6ead8; background:#07110fb8; padding:.35rem .45rem; text-align:center; font:600 .69rem/1.35 "Special Elite",serif; letter-spacing:.02em; }
+  .hall-touch-hint { position:absolute; top:6.4rem; left:0; right:0; display:block; color:#e6ead8; background:#07110fb8; padding:.35rem .45rem; text-align:center; font:600 .69rem/1.35 "Barlow",serif; letter-spacing:.02em; }
   .hall-key-hint { display:none; }
 }
 .hall-poster-fallback { display:none; width:min(320px,80%); min-height:340px; padding:2rem; border:8px double #b49a65; background:#171f1a; color:#eee8d8; text-align:center; }
-.hall-poster-fallback span,.hall-poster-fallback small { display:block; font:600 .9rem/1.5 "Special Elite",sans-serif; color:#c5b589; }
+.hall-poster-fallback span,.hall-poster-fallback small { display:block; font:600 .9rem/1.5 "Barlow",sans-serif; color:#c5b589; }
 .hall-poster-fallback strong { display:block; margin:3rem 0; font:normal 2.4rem/1 var(--arkham-display); }
 .asylum-journey:has(.asylum-world-no-webgl) .hall-poster-fallback,.asylum-journey:has(.asylum-world-fallback) .hall-poster-fallback { display:block; }
 .asylum-world-interactive .asylum-world-vignette { background:linear-gradient(0deg,#030807d9 0%,transparent 30%,transparent 80%,#030807a0); }
@@ -297,7 +299,37 @@
   .hall-navigation { max-width:100%; }
   .hall-current-event { padding:.7rem .85rem; }
   .hall-current-event strong { font-size:1.2rem; }
+  .hall-directory-link { width:100%; justify-content:center; }
   .asylum-step h2 { font-size:clamp(3.7rem,13vw,5.6rem); }
+}
+
+.footer-event-files { padding-bottom:clamp(3rem,6vw,5rem); }
+.footer-event-heading { display:flex; align-items:end; justify-content:space-between; gap:1rem 3rem; margin-bottom:1.5rem; }
+.footer-event-heading h2 { margin:.6rem 0 0; color:#f0ecdb; font:normal clamp(2.5rem,5vw,5rem)/1.05 var(--arkham-display); text-transform:uppercase; }
+.footer-event-heading > p { max-width:31ch; color:#cbd7c8; font:400 .95rem/1.55 "Barlow",Georgia,serif; }
+.footer-event-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; }
+.footer-event-card { display:grid; grid-template-columns:3.4rem minmax(0,1fr) auto; align-items:center; gap:1rem; width:100%; min-height:132px; padding:1rem 1.2rem; border:1px solid #819475; background:linear-gradient(135deg,#19271f,#0c1512); color:#f3efdf; text-align:left; cursor:pointer; transition:background .2s,border-color .2s; }
+.footer-event-card:hover { border-color:#d5e5a5; background:#24392a; }
+.footer-event-card:focus-visible { outline:3px solid #f0dcaa; outline-offset:3px; }
+.footer-event-number { align-self:start; color:#d3e39e; font:normal 2rem/1 var(--arkham-display); }
+.footer-event-content { display:flex; flex-direction:column; gap:.35rem; min-width:0; }
+.footer-event-content small { color:#c6d99e; font:700 .66rem/1.3 "Barlow",Georgia,serif; letter-spacing:.12em; }
+.footer-event-content strong { font:normal clamp(1.6rem,2.7vw,2.6rem)/1.04 var(--arkham-display); text-transform:uppercase; }
+.footer-event-content > span { color:#d5ded2; font:400 .78rem/1.35 "Barlow",Georgia,serif; }
+.footer-event-arrow { align-self:start; color:#d8e8ac; font:normal 1.7rem/1 Georgia,serif; }
+.footer-event-card-featured { grid-column:1/-1; min-height:172px; border:4px double #bda46d; background:linear-gradient(110deg,#253223,#111b17 66%); }
+.footer-event-card-featured .footer-event-number { color:#e0c687; font-size:3.2rem; }
+.footer-event-card-featured .footer-event-content strong { font-size:clamp(2.6rem,5vw,4.6rem); }
+@media (max-width:700px) {
+  .footer-event-heading { display:block; }
+  .footer-event-heading > p { margin-top:.8rem; }
+  .footer-event-grid { grid-template-columns:1fr; }
+  .footer-event-card { min-height:105px; grid-template-columns:2.5rem minmax(0,1fr) auto; gap:.6rem; padding:.8rem; }
+  .footer-event-card-featured { min-height:135px; }
+  .footer-event-content strong { font-size:clamp(1.45rem,7vw,2.15rem); }
+  .footer-event-card-featured .footer-event-content strong { font-size:clamp(2.1rem,9vw,3rem); }
+  .footer-event-number { font-size:1.55rem; }
+  .footer-event-card-featured .footer-event-number { font-size:2.4rem; }
 }
 @media (prefers-reduced-motion:reduce) {
   .asylum-stage { position:relative; height:54svh; margin-bottom:0; }
@@ -327,11 +359,11 @@
 .intro-overlay .intro-topline,.intro-overlay .intro-bottomline { z-index:2; color:#e8e8dc; text-shadow:0 2px 10px #000; }
 .intro-asylum-copy { position:relative; flex:1; width:min(1216px,88%); margin:auto; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; text-align:left; text-shadow:0 4px 22px #000; }
 .intro-asylum-copy::before { content:""; position:absolute; inset:-2rem auto -2rem -1.5rem; width:min(680px,80vw); z-index:-1; background:linear-gradient(90deg,#050a09ed,#050a099b 65%,transparent); }
-.intro-case { margin:0 0 1.2rem; color:#cce198; font:700 clamp(.78rem,1vw,1rem) "Special Elite",sans-serif; letter-spacing:.19em; }
+.intro-case { margin:0 0 1.2rem; color:#cce198; font:700 clamp(.78rem,1vw,1rem) "Barlow",sans-serif; letter-spacing:.19em; }
 .intro-case span { color:#b92931; }
 .intro-asylum-title { color:#f2f0e8; font:normal clamp(4.5rem,11vw,11rem)/.8 var(--arkham-display); letter-spacing:-.035em; }
 .intro-asylum-title em { color:#cbd99c; font-weight:normal; }
-.intro-asylum-note { margin:2rem 0 0; color:#e5e8dc; font:400 clamp(1rem,1.8vw,1.35rem)/1.45 "Special Elite",sans-serif; }
+.intro-asylum-note { margin:2rem 0 0; color:#e5e8dc; font:400 clamp(1rem,1.8vw,1.35rem)/1.45 "Barlow",sans-serif; }
 .intro-asylum-line { width:150px; height:3px; margin-top:1.4rem; background:#b92931; transform-origin:left; animation:intro-line-grow 1.2s .25s both; }
 .intro-overlay .intro-bottomline button { border:1px solid #c4d694; padding:.75rem 1rem; background:#07110fdd; color:#fff; }
 .intro-overlay .intro-bottomline button:hover { color:#d5e49d; }
@@ -351,9 +383,9 @@
 .envi9 .event-card h3 { font-size:clamp(1.65rem,2.15vw,2.45rem); line-height:1.2; letter-spacing:0; }
 .envi9 .schedule-list li > span { line-height:1.25; }
 .envi9 .footer-callout { font-size:clamp(3.4rem,7.5vw,7.5rem); line-height:1.13; letter-spacing:0; }
-.envi9 :is(p,button,a,small,li,time,label,input,textarea,select) { font-family:"Special Elite",Georgia,serif !important; }
+.envi9 :is(p,button,a,small,li,time,label,input,textarea,select) { font-family:"Barlow",Georgia,serif !important; }
 .arkham-wordmark { font-family:"Anton",Impact,sans-serif !important; font-size:2rem; line-height:1; letter-spacing:.02em; }
-.arkham-hero-lead { font-family:"Special Elite",Georgia,serif; font-style:normal; font-size:clamp(1.35rem,2vw,1.8rem); }
+.arkham-hero-lead { font-family:"Barlow",Georgia,serif; font-style:normal; font-size:clamp(1.35rem,2vw,1.8rem); }
 .asylum-step-copy > p:not(.arkham-label):not(.arkham-overline) { line-height:1.6; }
 .hall-current-event strong { line-height:1.25; }
 
@@ -362,18 +394,18 @@
 .intro-asylum-image { background-image:linear-gradient(105deg,#030607e8 0%,#08100be0 36%,#1222177d 100%),url('/arkham-gate-cinematic.png'); filter:contrast(1.3) saturate(.56); }
 .intro-asylum-copy { overflow:hidden; z-index:1; min-height:0; padding-block:2rem; }
 .intro-asylum-copy::before { inset:4% auto 4% -2rem; width:min(820px,90vw); border-left:7px solid #9c1c2b; background:linear-gradient(90deg,#050908f5,#08100ce5 72%,transparent); transform:skewX(-4deg); }
-.intro-case-file { display:flex; justify-content:space-between; gap:2rem; width:min(690px,90%); border-top:1px solid #a3b693; padding-top:.9rem; margin-bottom:clamp(1.5rem,5vh,3.5rem); color:#d5e1c4; font:400 .8rem/1.4 "Special Elite",Georgia,serif; letter-spacing:.13em; }
+.intro-case-file { display:flex; justify-content:space-between; gap:2rem; width:min(690px,90%); border-top:1px solid #a3b693; padding-top:.9rem; margin-bottom:clamp(1.5rem,5vh,3.5rem); color:#d5e1c4; font:400 .8rem/1.4 "Barlow",Georgia,serif; letter-spacing:.13em; }
 .intro-case-file span:last-child { color:#d27c78; }
-.intro-case { margin-bottom:1.5rem; font:400 clamp(.9rem,1.2vw,1.1rem)/1.4 "Special Elite",Georgia,serif; }
+.intro-case { margin-bottom:1.5rem; font:400 clamp(.9rem,1.2vw,1.1rem)/1.4 "Barlow",Georgia,serif; }
 .intro-asylum-title { position:relative; z-index:1; font:400 clamp(3.5rem,8vw,8rem)/1.08 "Rubik Wet Paint",Georgia,serif; letter-spacing:.005em; text-shadow:0 8px 0 #0007,0 0 35px #000; animation:intro-title-appear .75s .18s both; }
 .intro-asylum-title em { color:#d1e29d; font-style:normal; }
-.intro-asylum-note { margin-top:clamp(1.4rem,4vh,3rem); font:400 clamp(.85rem,1.3vw,1.05rem)/1.5 "Special Elite",Georgia,serif; letter-spacing:.16em; }
+.intro-asylum-note { margin-top:clamp(1.4rem,4vh,3rem); font:400 clamp(.85rem,1.3vw,1.05rem)/1.5 "Barlow",Georgia,serif; letter-spacing:.16em; }
 .intro-asylum-line { width:min(610px,80vw); height:2px; margin-top:1.1rem; background:linear-gradient(90deg,#b11d2f,#afc07c 42%,transparent); }
 .intro-asylum-seal { position:absolute; right:5%; top:25%; width:clamp(130px,17vw,260px); aspect-ratio:1; display:grid; place-items:center; border:7px double #8f1b2a; border-radius:50%; color:#c2d78d; opacity:.76; transform:rotate(16deg); box-shadow:0 0 0 11px #09110bbd,0 0 0 12px #687c5a; }
 .intro-asylum-seal span { font:400 clamp(5rem,11vw,11rem)/1 "Rubik Wet Paint",Georgia,serif; }
 .intro-asylum-seal i { position:absolute; left:14%; right:14%; top:50%; height:8px; background:#a51e2d; transform:rotate(-22deg); }
-.intro-overlay .intro-topline,.intro-overlay .intro-bottomline { font-family:"Special Elite",Georgia,serif; letter-spacing:.08em; }
-.intro-overlay .intro-bottomline button { font-family:"Special Elite",Georgia,serif; }
+.intro-overlay .intro-topline,.intro-overlay .intro-bottomline { font-family:"Barlow",Georgia,serif; letter-spacing:.08em; }
+.intro-overlay .intro-bottomline button { font-family:"Barlow",Georgia,serif; }
 @media (max-width:900px) { .intro-asylum-seal { right:-5%; top:14%; opacity:.35; } }
 @media (max-width:680px) {
   .asylum-hero-copy h1 { font-size:clamp(3.25rem,13vw,5.4rem); line-height:1.1; }

@@ -5,9 +5,11 @@ import { JokerIntroLoader } from "./envi9/components/JokerIntroLoader";
 import { StoryExperience } from "./envi9/sections/StoryExperience";
 import { ScheduleTimeline } from "./envi9/sections/Programme";
 import { FestivalInfo } from "./envi9/sections/FestivalInfo";
+import { SiteHeader } from "./envi9/components/SiteHeader";
 import "./envi9/styles/theme.css";
 import "./envi9/styles/cinematic.css";
 import "./envi9/styles/arkham.css";
+import "./envi9/styles/navigation.css";
 
 export default function App() {
   return <MotionConfig reducedMotion="user"><FestivalPage/></MotionConfig>;
@@ -30,6 +32,7 @@ function FestivalPage() {
     <SmoothScrollWrapper>
         <div className="envi9" id="top">
           <a className="skip" href="#main">Skip to content</a>
+          <SiteHeader />
           <main id="main" tabIndex={-1}>
             <StoryExperience />
             <ScheduleTimeline />

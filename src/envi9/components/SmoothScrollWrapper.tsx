@@ -41,9 +41,10 @@ function LenisTickerBridge({ children, reducedMotion }: SmoothScrollWrapperProps
       if (location.hash !== hash) history.pushState(null, "", hash);
       if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
       target.focus({ preventScroll: true });
-      const header = document.querySelector("header");
+      const header = document.querySelector<HTMLElement>(".site-header-inner");
       const destination = target.parentElement?.classList.contains("pin-spacer") ? target.parentElement : target;
-      lenis.scrollTo(destination, { immediate: reducedMotion, offset: -(header?.offsetHeight ?? 0) });
+      const directMobileSection = matchMedia("(max-width: 700px)").matches && ["hall", "event-files", "schedule", "location"].includes(id);
+      lenis.scrollTo(destination, { immediate: reducedMotion || directMobileSection, offset: -(header?.offsetHeight ?? 0) });
     };
 
     document.addEventListener("click", handleAnchorClick);
