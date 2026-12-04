@@ -489,6 +489,11 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
     textureLoader.load("/floor-mask-joker.png"),
   ];
   floorMaskMaps.forEach(texture => { texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = mobile ? 2 : 4; });
+  const doorMaskMaps = [1, 2, 3].map(index => textureLoader.load(`/door-clown-mask-${index}.webp`));
+  doorMaskMaps.forEach(texture => { texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = mobile ? 2 : 4; });
+  const doorMaskMaterials = doorMaskMaps.map(map => new THREE.MeshStandardMaterial({ map, transparent: true, alphaTest: .08, side: THREE.DoubleSide, roughness: .8, metalness: .03, emissive: 0x29231e, emissiveIntensity: .12 }));
+  const doorMaskBacking = new THREE.MeshStandardMaterial({ color: 0x292b27, roughness: .96 });
+  materials.push(...doorMaskMaterials, doorMaskBacking);
   const wantedMap = wantedTexture();
   const harleyGateMap = textureLoader.load("/harley-gate-portrait.webp");
   harleyGateMap.colorSpace = THREE.SRGBColorSpace;
@@ -693,6 +698,21 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
       box(x + Math.sin(z + x) * .2, .045, z, 2.4, .09, 2.55, floorMaterial);
     }
   }
+  // A fallen case card and an old lamp give the approach a point of interest near the floor.
+  oldLantern(5.1, .72, 24, 0);
+  const approachGlow = new THREE.PointLight(0xffb76b, mobile ? 3 : 4, 9, 2);
+  approachGlow.position.set(5.1, 1.15, 24);
+  scene.add(approachGlow);
+  const casePaper = new THREE.MeshBasicMaterial({ color: 0xc4b894, side: THREE.DoubleSide });
+  const caseInk = new THREE.MeshBasicMaterial({ color: 0x802336, side: THREE.DoubleSide });
+  materials.push(casePaper, caseInk);
+  const fallenCard = box(3.9, .14, 25.2, .85, .025, 1.2, casePaper);
+  fallenCard.rotation.y = -.27;
+  const cardDiamond = new THREE.Mesh(new THREE.PlaneGeometry(.36, .36), caseInk);
+  geometries.push(cardDiamond.geometry);
+  cardDiamond.rotation.set(-Math.PI / 2, 0, Math.PI / 4 - .27);
+  cardDiamond.position.set(3.9, .16, 25.2);
+  scene.add(cardDiamond);
   box(-7.8, 6, -25, 8.2, 12, 8, facade);
   box(7.8, 6, -25, 8.2, 12, 8, facade);
   box(0, 11.5, -25, 7.5, 5, 8, facade);
@@ -743,6 +763,31 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
   for (const x of [-3.4, 3.4]) box(x, 3.3, -20.44, .62, 6.6, .7, stone);
   box(0, 7.5, -20.4, 7.4, .55, .7, facadeTrim);
   arch(0, 7.5, -20, 7, 2.8, stone);
+  // Three convex porcelain masks sit on the masonry above the open doorway.
+  for (const [index, x] of [-2.15, 0, 2.15].entries()) {
+    const y = index === 1 ? 11.95 : 11.75;
+    const backingGeometry = new THREE.SphereGeometry(1, 16, 12);
+    geometries.push(backingGeometry);
+    const backing = new THREE.Mesh(backingGeometry, doorMaskBacking);
+    backing.scale.set(.89, 1.23, .15);
+    backing.position.set(x, y, -20.84);
+    scene.add(backing);
+
+    const maskGeometry = new THREE.PlaneGeometry(2.05, 2.8, 16, 16);
+    const vertices = maskGeometry.attributes.position as THREE.BufferAttribute;
+    for (let vertex = 0; vertex < vertices.count; vertex++) {
+      const horizontal = vertices.getX(vertex) / 1.025;
+      const vertical = vertices.getY(vertex) / 1.4;
+      vertices.setZ(vertex, .23 * Math.max(0, 1 - horizontal * horizontal) * (1 - .35 * vertical * vertical));
+    }
+    maskGeometry.computeVertexNormals();
+    geometries.push(maskGeometry);
+    const mask = new THREE.Mesh(maskGeometry, doorMaskMaterials[index]);
+    mask.position.set(x, y, -20.68);
+    mask.rotation.y = (index - 1) * .09;
+    mask.castShadow = true;
+    scene.add(mask);
+  }
 
   // A real wrought-iron gate occupies the foreground and opens during the scroll.
   const leaves: THREE.Group[] = [];
@@ -823,7 +868,6 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
   box(0, 11.2, -64, 18.2, .45, 60, corridorStone);
   box(0, 5.5, -94, 18.2, 11, .6, corridorStone);
   box(0, 4.45, -93.5, 8.8, 8.9, .22, iron);
-  arch(0, 8.65, -93.1, 7.4, 2.4, facadeTrim);
   // One continuous aged surface runs behind every file on each side of the hall.
   for (const side of [-1, 1]) {
     const geometry = new THREE.PlaneGeometry(56, 9.15);
@@ -898,19 +942,26 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
   scene.add(hangingMask);
   for (const z of [-49, -65, -81]) {
     // Old iron candle rings echo the original asylum's lantern light.
-    cylinder(0, 10.08, z, .035, 2.05, iron);
-    const ringGeometry = new THREE.TorusGeometry(1.13, .065, 6, 24);
+    const damaged = z === -65;
+    const suspension = cylinder(0, 10.08, z, .035, 2.05, iron);
+    if (damaged) suspension.rotation.z = .16;
+    const ringGeometry = new THREE.TorusGeometry(1.13, .065, 6, 24, damaged ? Math.PI * 1.65 : Math.PI * 2);
     geometries.push(ringGeometry);
     const ring = new THREE.Mesh(ringGeometry, iron);
-    ring.position.set(0, 8.92, z); ring.rotation.x = Math.PI / 2;
+    ring.position.set(damaged ? .18 : 0, damaged ? 8.72 : 8.92, z);
+    ring.rotation.set(Math.PI / 2 + (damaged ? .24 : 0), 0, damaged ? -.2 : 0);
     scene.add(ring);
     for (const angle of [0, Math.PI / 2, Math.PI, Math.PI * 1.5]) {
+      if (damaged && angle === Math.PI / 2) continue;
       const x = Math.cos(angle) * 1.1, depth = z + Math.sin(angle) * 1.1;
-      cylinder(x, 8.98, depth, .17, .07, brass);
-      cylinder(x, 9.2, depth, .075, .35, lampMaterial);
+      cylinder(x, damaged ? 8.78 : 8.98, depth, .17, .07, damaged ? corridorTrim : brass);
+      const candle = cylinder(x, damaged ? 8.94 : 9.2, depth, .075, damaged ? .18 : .35, damaged ? deadLamp : lampMaterial);
+      if (damaged) candle.rotation.z = angle === 0 ? .28 : -.18;
     }
-    const light = new THREE.PointLight(0xffb36c, mobile ? 7 : 12, 20, 1.8);
-    light.position.set(0, 8.75, z); scene.add(light);
+    if (!damaged) {
+      const light = new THREE.PointLight(0xffb36c, mobile ? 7 : 12, 20, 1.8);
+      light.position.set(0, 8.75, z); scene.add(light);
+    }
   }
   // Brass floor inlays and a pair of old institutional benches.
   for (const x of [-2.1, 2.1]) box(x, .14, -64, .045, .025, 57, brass);
@@ -988,7 +1039,7 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
     }
   }
 
-  return { leaves, posterMeshes, scheduleBoard, dispose: () => { stoneMap.dispose(); hallStoneMap.dispose(); roofMap.dispose(); groundMap.dispose(); wallMap.dispose(); tileMap.dispose(); Object.values(muralMaps).forEach(texture => texture.dispose()); floorMaskMaps.forEach(texture => texture.dispose()); wantedMap.dispose(); harleyGateMap.dispose(); archiveMap.dispose(); stainMap.dispose(); paintMaps.laugh.dispose(); paintMaps.harley.dispose(); gateLetters.dispose(); ivyMap.dispose(); crackMap.dispose(); windowCrackMap.dispose(); posterTextures.forEach(texture => texture.dispose()); geometries.forEach(geometry => geometry.dispose()); materials.forEach(material => material.dispose()); } };
+  return { leaves, posterMeshes, scheduleBoard, dispose: () => { stoneMap.dispose(); hallStoneMap.dispose(); roofMap.dispose(); groundMap.dispose(); wallMap.dispose(); tileMap.dispose(); Object.values(muralMaps).forEach(texture => texture.dispose()); floorMaskMaps.forEach(texture => texture.dispose()); doorMaskMaps.forEach(texture => texture.dispose()); wantedMap.dispose(); harleyGateMap.dispose(); archiveMap.dispose(); stainMap.dispose(); paintMaps.laugh.dispose(); paintMaps.harley.dispose(); gateLetters.dispose(); ivyMap.dispose(); crackMap.dispose(); windowCrackMap.dispose(); posterTextures.forEach(texture => texture.dispose()); geometries.forEach(geometry => geometry.dispose()); materials.forEach(material => material.dispose()); } };
 }
 
 export function AsylumScene({ hallView, hallPoster, onViewChange, onPosterChange, onPosterSelect, onWalk }: AsylumSceneProps) {
