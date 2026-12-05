@@ -1,171 +1,77 @@
-<div align="center">
+# ENVI 9
 
-# ENVI NINE
+The annual techfest of the Department of Computer Science at **St. Joseph’s College (Autonomous), Devagiri, Calicut**. The Joker and Harley Quinn edition takes visitors through a scroll-driven 3D Arkham Asylum to explore the festival programme.
 
-**Code. Create. Cause a little chaos.**
+[Run locally](#run-locally) · [Preview on a phone](#preview-on-a-phone) · [Update events](#update-events) · [Deploy](#deploy)
 
-The Joker & Harley Quinn edition of the annual techfest at<br>
-**St. Joseph’s College (Autonomous), Devagiri, Calicut**<br>
-Department of Computer Science
+**Design preview.** The organizers supplied the seven event names. Dates, formats, rules, venues, fees, and registration details are pending confirmation.
 
-React · TypeScript · Vite · Tailwind CSS · GSAP · Motion · Lenis
+## Explore the site
 
-[Get started](#get-started) · [Project structure](#project-structure) · [Update events](#update-events) · [Deployment](#deployment)
+| Section | What to try |
+| --- | --- |
+| `/` | Select the ENVI logo to skip the intro, then scroll through the asylum gates. Use the sound control to toggle footsteps. |
+| `/#hall` | Choose **Left wall**, **Ahead**, or **Right wall**. Scroll to move between posters, then select the current event title to open its details. |
+| `/#event-files` | Use **Quick register** or **All events** to go straight to all seven event files. |
+| `/#schedule` | Switch between **Day 1** and **Day 2**. Confirmed entries will appear here as they’re added. |
 
-</div>
+The hall controls support keyboard input. Reduced-motion and non-WebGL visitors can use the static experience and open event details directly.
 
----
+## Run locally
 
-## About
-
-ENVI 9 is a static festival frontend shaped around a 3D asylum journey. Visitors approach the gate, walk into an event wing with Joker and Harley wall paintings, and explore event posters before reaching the programme and two-day schedule.
-
-**Current status: design preview.** The seven event names are supplied by the organizer. Formats, dates, times, rules, venues, fees, contacts, and payment information still need confirmation.
-
-There is no backend, database, login, registration submission, or payment verification. Any enabled UPI panel provides static instructions only; organizers handle registration and reconciliation separately.
-
-## What’s inside
-
-- **Cinematic homepage:** a short, skippable asylum gate intro and a 3D walk through the gate into the event wing.
-- **Festival programme:** seven named preview events appear as wall posters in the 3D hall and in a framed programme. Hackathon is the main poster straight ahead. The separate Day 1 / Day 2 schedule stays below the journey.
-- **Interactive details:** scroll through the posters on the left or right wall, open the event in view, and hear boots matched to camera travel when site sound is enabled. The festival has no navbar or playground games.
-- **Motion accessibility:** reduced-motion alternatives, visible keyboard focus, and native modal focus management with page scroll locking.
-
-## Get started
-
-You’ll need Node.js and npm compatible with the locked dependencies. Use the committed `package-lock.json` for reproducible installs.
+Use Node.js 22 and npm. From the repository root:
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite, normally **http://localhost:8080**. Vite can select another port if 8080 is occupied.
+Open [http://localhost:8080](http://localhost:8080), or use the URL Vite prints if it picks another port. If PowerShell blocks `npm`, use `npm.cmd` in the same commands.
 
-No API keys or environment variables are required for the current frontend.
+### Preview on a phone
 
-### Useful commands
-
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Start the development server with hot reload. |
-| `npm run build` | Build the festival into `dist/`. |
-| `npm run build:dev` | Build using Vite’s development mode. |
-| `npm run preview` | Serve the built site locally; run the build first. |
-| `npm run lint` | Run ESLint across the repository, including legacy code. |
-| `npx tsc --noEmit -p tsconfig.app.json` | Check application TypeScript separately from the Vite build. |
-
-For changes limited to the current site, lint the relevant files or run `npx eslint src/envi9 src/App.tsx`.
-
-## Project structure
-
-```text
-public/envi9/                 Active public assets, served from the URL root
-src/
-  App.tsx                     Festival page composition
-  envi9/
-    components/               Intro, scrolling, dialogs, Lego duel
-    data/
-      events.js               Shared event and schedule records
-      types.ts                Envi9Event data contract
-    sections/                 Hero, programme, schedule, festival information
-    styles/
-      theme.css               Base theme and layout
-      cinematic.css           Movie imagery and cinematic treatments
-      lego-duel.css           Small decorative duel
-      story.css               Interactive story chapters
-      story-reference.css     Ink-and-paper look from supplied video
-  pages/                      Historical ENVI 8 pages
-  components/                 Historical/shared components; audit before reuse
-  data/events.ts              Historical ENVI 8 programme
-  ...
-docs/envi9-image-sources.md   Artwork sources and publication-rights notes
-AGENTS.md                    Rebuild phases and implementation rules
-index.html                   Festival HTML entry
-vite.config.ts               Asset directory, alias, server, build entries
-vercel.json                  Deployment rewrites
+```bash
+npm run dev -- --host 0.0.0.0
 ```
 
-The active experience lives in `src/envi9`. ENVI 8 Doomsday sources remain for reference; their dates, fees, contacts, registration links, and simulated registration-success behavior must not be reused as ENVI 9 facts. Some earlier ENVI 9 experiments also remain in source without being mounted.
+Connect the phone and computer to the same Wi-Fi. Open the **Network** URL printed by Vite on the phone. Add `/#hall` to check the 3D controls or `/#event-files` to check event details directly.
 
 ## Update events
 
-Edit [`src/envi9/data/events.js`](src/envi9/data/events.js). The hall posters, framed programme, detail dialogs, and schedule tabs use this array. The shape is documented in [`src/envi9/data/types.ts`](src/envi9/data/types.ts).
+Edit [`src/envi9/data/events.js`](src/envi9/data/events.js). The hall posters, event directory, detail dialogs, and schedule share these records. See [`types.ts`](src/envi9/data/types.ts) for the complete record shape.
 
-| Field | Expected content |
+The preview contains **Hackathon**, **Star of ENVI**, **Escape Room**, **Vibe Coding**, **Ad / Poster Making**, **Debate**, and **UI/UX**. Keep event IDs stable. The first record is the main poster ahead, and the remaining records alternate between the left and right walls.
+
+- **Programme** — Set `day` to `1` or `2` once assigned. Use `null` while the day is pending. Add the confirmed display time, venue, description, and rules to the same record.
+- **Artwork** — Set `poster` to the approved artwork’s browser path. Vite serves `public/envi9` from the URL root, so `public/envi9/eventTemplate.jpg` is available at `/eventTemplate.jpg`.
+- **Registration and payment** — Keep `preview: true` during review. Set `preview: false` once the organizer approves the record. To enable the UPI panel, supply the confirmed `fee` and a `payment` object with `qrSrc`, `upiId`, and `payeeName`. Participants pay in their UPI app. Organizers handle registration and reconciliation.
+
+## Project map
+
+| Path | Responsibility |
 | --- | --- |
-| `id` | Unique, stable event identifier. |
-| `title`, `kind` | Display name and event format, such as Ideathon or Debugging. |
-| `category` | `Build`, `Battle`, `Create`, or `Explore`. |
-| `description`, `rules` | Event summary and an array of rules. |
-| `day`, `time` | Day `1` or `2`, and the display time. Keep records in programme order. |
-| `venue`, `fee` | Approved display values; use pending labels during review. |
-| `poster` | Browser asset path, such as `/eventTemplate.jpg`. |
-| `preview` | Keep `true` for illustrative content; this blocks payment instructions. |
-| `payment` | Optional object with `qrSrc`, `upiId`, and `payeeName`. |
+| [`src/App.tsx`](src/App.tsx) | Composes the festival homepage and handles old bookmarks. |
+| [`src/envi9/sections/StoryExperience.tsx`](src/envi9/sections/StoryExperience.tsx) | Renders the hero and hall controls. |
+| [`src/envi9/components/AsylumScene.tsx`](src/envi9/components/AsylumScene.tsx) | Builds the Three.js scene, gates, posters, and scroll camera. |
+| [`src/envi9/sections/Programme.tsx`](src/envi9/sections/Programme.tsx) and [`FestivalInfo.tsx`](src/envi9/sections/FestivalInfo.tsx) | Render the schedule and event directory. |
+| [`src/envi9/components/EventQRModal.tsx`](src/envi9/components/EventQRModal.tsx) | Displays event details and approved static UPI instructions. |
+| [`src/envi9/styles/`](src/envi9/styles/) and [`public/envi9/`](public/envi9/) | Contain the active styles and public assets. |
+| [`docs/envi9-image-sources.md`](docs/envi9-image-sources.md) and [`AGENTS.md`](AGENTS.md) | Record artwork provenance, publication rights, and project conventions. |
 
-The preview programme covers ideathon, hackathon, tech quiz, tech debate, vibe coding, debugging, escape room, treasure hunt, UI/UX design, reelmaking, and roborace.
+React, TypeScript, Vite, and Tailwind CSS provide the frontend. Three.js renders the set, GSAP ScrollTrigger drives its camera, Lenis smooths scrolling, and Motion handles dialog and schedule transitions. The older ENVI 8 Doomsday sources are retained for reference. Use `src/envi9` for current festival work.
 
-### Payment content
-
-Keep `preview: true` until an event is approved. To display payment instructions, an approved record must also have a nonempty fee, QR path, UPI ID, and payee name. These presence checks do **not** validate the amount or recipient: organizers must verify those details and scan each real QR on a phone.
-
-The dialog can copy a UPI ID, but copying it or viewing a QR never confirms payment or registration. Clipboard access needs HTTPS or a supported localhost context; a copy failure leaves the ID visible for manual selection.
-
-### Images and asset paths
-
-Vite uses `public/envi9` as its public directory. For example:
-
-```text
-File: public/envi9/eventTemplate.jpg
-URL:  /eventTemplate.jpg
-```
-
-Do not use `/public/envi9/...` or `/envi9/...` as browser paths for these files. Most assets in the older `public/` root are outside the active public directory.
-
-The shared test poster is deliberately cropped to hide its printed sample fee, date, contacts, and QR. Replace it with approved event artwork before publication and review the crop in cards and dialogs. Preserve the supplied ENVI identity assets unless a replacement is intentional.
-
-Movie and comic artwork sources are recorded in [`docs/envi9-image-sources.md`](docs/envi9-image-sources.md). Download availability does not grant publication rights; confirm permission or replace the artwork before public release.
-
-## Animation architecture
-
-| Tool | Responsibility |
-| --- | --- |
-| Lenis (`lenis/react`) | Smooth scrolling on the festival page. |
-| GSAP + ScrollTrigger + `@gsap/react` | Hero entrances, parallax, and scroll-driven reveals. |
-| Motion (`motion/react`) | React-state transitions, modal presence, flips, and schedule indicators. |
-| CSS | Simple hover/focus treatments and static styling. |
-
-`SmoothScrollWrapper` drives Lenis from the GSAP ticker with `autoRaf: false`, keeping smoothing and ScrollTrigger in sync.
-
-Give each animated element one owner. Use transform, opacity, or clip-path rather than tweening layout properties. Scope GSAP work with `useGSAP()` and clean up timers, listeners, and ticker callbacks. Reduced-motion visitors should see readable content without the intro or heavy parallax.
-
-The audio control starts on and plays recorded boot strikes as the 3D camera moves through the gate and event wing. Browser playback starts after the first user gesture where required. The earlier soundtrack asset remains in the repository but is not played by the current homepage.
-
-Legacy `framer-motion` and `@studio-freight/lenis` dependencies remain for older code. New ENVI 9 components use `motion/react` and `lenis/react`. See [`AGENTS.md`](AGENTS.md) for the complete implementation guide.
-
-## Deployment
+## Deploy
 
 ```bash
 npm run build
 npm run preview
 ```
 
-Publish the generated **`dist/`** directory to a static host. Vite produces the festival entry and its assets.
+Publish `dist/` to a static host. On Vercel, set the build command to `npm run build` and the output directory to `dist`. The supplied rewrite handles direct visits. Serve the site from the domain root so absolute asset paths resolve.
 
-For Vercel, use `npm run build` as the build command and `dist` as the output directory. The fallback rewrite serves the festival page for direct visits.
+Before publishing:
 
-The current links and asset URLs assume deployment at the domain root. Subdirectory hosting requires coordinated changes to Vite’s base, asset URLs, navigation links, and pathname handling.
-
-### Before publishing
-
-- Replace every illustrative event, timetable entry, venue, fee, and contact with organizer-approved content.
-- Verify payment recipients and QR scans; keep payment instructions disabled for unfinished records.
-- Review character-art permissions, page metadata, and supplied public files for the final deployment.
-- Run build, TypeScript checks, and lint for changed files.
-- Check desktop and mobile layouts, image loading, keyboard operation, and reduced motion.
-- Test intro skip, story interactions and audio toggle, day tabs, dialog Escape/focus return, and inner dialog scrolling.
-
-## Contributing
-
-Read [`AGENTS.md`](AGENTS.md) before changing the design or animation system. Keep current work inside `src/envi9`, preserve the distinction between confirmed content and previews, and document new asset sources. Include the purpose of a change and the checks performed when handing it off.
+- Confirm the programme and verify each enabled UPI QR with a phone.
+- Confirm publication rights for the character artwork. See the [artwork source notes](docs/envi9-image-sources.md).
+- Run `npx tsc --noEmit -p tsconfig.app.json` and `npx eslint src/envi9 src/App.tsx`. Use `npm run lint` to include legacy sources.
+- Check mobile and desktop layouts, keyboard navigation, reduced motion, and closing event details with Escape.
