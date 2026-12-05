@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, Spade, X } from "lucide-react";
 
 const links = [
   { href: "#hall", label: "Experience" },
@@ -61,7 +61,10 @@ export function SiteHeader() {
         {links.map(link => <a key={link.href} href={link.href}>{link.label}</a>)}
       </nav>
       <div className="site-header-actions">
-        <a className="site-header-register" href="#event-files" aria-label="Quick register: browse all seven event files" onClick={() => setOpen(false)}>Quick register</a>
+        <a className="site-header-register" href="#event-files" aria-label="Quick register: browse all seven event files" onClick={() => setOpen(false)}>
+          <span className="register-ticket-mark" aria-hidden="true"><Spade size={15}/></span>
+          <span>Quick register</span><ArrowUpRight className="register-ticket-arrow" aria-hidden="true" size={15}/>
+        </a>
         <button ref={menuButton} className="site-header-menu-button" type="button" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mobile-site-menu" onClick={() => setOpen(value => !value)}>
           {open ? <X aria-hidden="true" size={22}/> : <Menu aria-hidden="true" size={22}/>}
         </button>

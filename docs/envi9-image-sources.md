@@ -31,6 +31,8 @@ The opening journey uses a procedurally modeled Three.js asylum, gate and corrid
 
 The transparent `joker-wall-mural.png`, `harley-wall-mural.png`, and `joker-drip-graffiti.png` were generated in this workspace on 2026-12-03 from the user's wall-paint visual references. They are original interpretations, not copies of the supplied photographs. The Batman text stencil is drawn at runtime on a transparent canvas texture. The small procedural mask models were removed.
 
+The left corridor mural now uses the user-supplied `src/envi9/assets/joker-playing-card.jpg` (1920 × 1080). The scene renders it as a translucent spray-paint stencil on the existing wall. The Hackathon card uses the supplied portrait directly. Publication rights for the new portrait are unconfirmed.
+
 The two transparent mask props, `floor-mask-clown.png` and `floor-mask-joker.png`, were generated in this workspace on 2026-12-03. The first uses the user's discarded mask photograph as a visual reference and lies on the corridor floor; the second is a distinct worn design hung from the ceiling. The iron-dark ARKHAM ASYLUM lettering uses individually positioned characters on a canvas texture, laid out along the gate's arch.
 
 `public/envi9/asylum-ivy-original.png` and `public/envi9/asylum-aged-stone.png` were generated in this workspace on 2026-12-03 from the user's abandoned-castle references. The ivy is an original transparent decal; the stone is a generated masonry surface. Neither is a scan of the supplied castle images.
@@ -39,7 +41,9 @@ The earlier test event poster is no longer displayed by preview event records. T
 
 ## Hall details (2026-12-03)
 
-`public/envi9/asylum-archive-duo.jpg` is an original generated aged Joker and Harley-inspired portrait. Its single frame sits in the open right-wall bay after the event posters. The Joker and Harley paintings occupy the first open pillar bays so they can be seen when entering on mobile. The six side event frames follow, with the enlarged Hackathon frame at the end of the hall. Selected wall lanterns are dark and damaged, and procedural dark-red stains mark the corridor floor. The event posters remain readable and unobstructed. A second sound control in the hall exposes the browser's playback state; browsers that suspend audio still require an initial tap or key press to unlock it.
+The last right-wall frame uses the supplied `src/envi9/assets/joker-harley-archive.jpg` (1080 × 1920), cropped toward the faces. Publication rights for the supplied portrait are unconfirmed. `public/envi9/asylum-archive-duo.jpg` is the earlier generated portrait retained as a reference. The Joker and Harley paintings occupy the first open pillar bays so they can be seen when entering on mobile. The six side event frames follow, with the enlarged Hackathon frame at the end of the hall. Selected wall lanterns are dark and damaged, and procedural dark-red stains mark the corridor floor. The event posters remain readable and unobstructed. A second sound control in the hall exposes the browser's playback state; browsers that suspend audio still require an initial tap or key press to unlock it.
+
+The opening heading uses [Cinzel by Natanael Gama](https://github.com/NDISCOVER/Cinzel). The 700-weight Latin WOFF2 and its SIL Open Font License are bundled in `src/envi9/assets/fonts`.
 
 ## Transparent movie cutouts
 

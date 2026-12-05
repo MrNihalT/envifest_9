@@ -43,7 +43,7 @@ function LenisTickerBridge({ children, reducedMotion }: SmoothScrollWrapperProps
       target.focus({ preventScroll: true });
       const header = document.querySelector<HTMLElement>(".site-header-inner");
       const destination = target.parentElement?.classList.contains("pin-spacer") ? target.parentElement : target;
-      const directMobileSection = matchMedia("(max-width: 700px)").matches && ["hall", "event-files", "schedule", "location"].includes(id);
+      const directMobileSection = matchMedia("(max-width: 760px)").matches && ["hall", "event-files", "schedule", "location"].includes(id);
       lenis.scrollTo(destination, { immediate: reducedMotion || directMobileSection, offset: -(header?.offsetHeight ?? 0) });
     };
 

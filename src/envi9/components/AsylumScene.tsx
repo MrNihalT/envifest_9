@@ -3,6 +3,8 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import * as THREE from "three";
+import archiveArtwork from "../assets/joker-harley-archive.jpg";
+import jokerArtwork from "../assets/joker-playing-card.jpg";
 import { events } from "../data/events";
 import type { Envi9Event } from "../data/types";
 
@@ -21,11 +23,42 @@ const stops: Stop[] = [
   { at: 1, position: [0, 3.2, -43], look: [0, 3.4, -67] },
 ];
 const mobileStops: Stop[] = [
-  { at: 0, position: [-8, 6.2, 64], look: [0, 8.5, -25] },
-  { at: .25, position: [-4, 4.8, 48], look: [0, 6, -24] },
+  { at: 0, position: [-4, 6.85, 62], look: [0, 17.7, -25] },
+  { at: .25, position: [-4, 4.8, 48], look: [0, 10.5, -24] },
   { at: .48, position: [0, 3.7, 36], look: [0, 4.2, -29] },
   ...stops.slice(3),
 ];
+
+function jokerMuralTexture(manager: THREE.LoadingManager) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 640;
+  canvas.height = 480;
+  const context = canvas.getContext("2d")!;
+  const texture = new THREE.CanvasTexture(canvas);
+  new THREE.ImageLoader(manager).load(jokerArtwork, image => {
+    const { naturalWidth: width, naturalHeight: height } = image;
+    context.drawImage(image, width * .215, height * .015, width * .59, height * .79, 0, 0, canvas.width, canvas.height);
+    const stencil = context.getImageData(0, 0, canvas.width, canvas.height);
+    const pixels = stencil.data;
+    let seed = 37;
+    for (let i = 0; i < pixels.length; i += 4) {
+      // Knock out the backdrop and leave enough of the stone visible through the paint.
+      const value = Math.max(pixels[i], pixels[i + 1], pixels[i + 2]);
+      const pigment = THREE.MathUtils.smoothstep(value, 18, 84);
+      seed = Math.imul(seed, 1664525) + 1013904223 | 0;
+      const grain = (seed >>> 24) / 255;
+      const lowerEdge = 1 - THREE.MathUtils.smoothstep(Math.floor(i / (canvas.width * 4)), canvas.height * .82, canvas.height);
+      pixels[i + 3] = 255 * pigment * lowerEdge * (.47 + .43 * grain);
+      for (let channel = 0; channel < 3; channel++) {
+        const color = pixels[i + channel];
+        pixels[i + channel] = .4 * color + .6 * Math.round(color / 24) * 24;
+      }
+    }
+    context.putImageData(stencil, 0, 0);
+    texture.needsUpdate = true;
+  });
+  return texture;
+}
 
 function stoneTexture() {
   const canvas = document.createElement("canvas");
@@ -109,13 +142,13 @@ function gateLetteringTexture() {
   const title = "ARKHAM ASYLUM";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = "bold 132px Georgia, serif";
+  ctx.font = "bold 164px Georgia, serif";
   const advances = [...title].map(letter => letter === " " ? ctx.measureText("M").width * .72 : ctx.measureText(letter).width);
   const total = advances.reduce((sum, advance) => sum + advance, 0);
   let cursor = 0;
   for (let index = 0; index < title.length; index++) {
     const letter = title[index];
-    const x = -5.15 + 10.3 * (cursor + advances[index] / 2) / total;
+    const x = -5.8 + 11.6 * (cursor + advances[index] / 2) / total;
     cursor += advances[index];
     if (letter === " ") continue;
     const railY = 10.6 - 3.1 * Math.pow(Math.abs(x) / 7, 1.65);
@@ -124,13 +157,10 @@ function gateLetteringTexture() {
     ctx.translate((x + 7) / 14 * canvas.width, (12.1 - y) / 5.8 * canvas.height);
     ctx.rotate(x / 7 * .33);
     // Warm brass matches the clock rim while the dark keyline keeps the letters legible.
-    ctx.lineWidth = 11;
-    ctx.strokeStyle = "#090c0a";
+    ctx.lineWidth = 9;
+    ctx.strokeStyle = "#1c150d";
     ctx.strokeText(letter, 0, 0);
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = "#d6b778";
-    ctx.strokeText(letter, 0, 0);
-    ctx.fillStyle = "#b08c59";
+    ctx.fillStyle = "#f0d192";
     ctx.fillText(letter, 0, 0);
     ctx.restore();
   }
@@ -479,7 +509,7 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
   const geometries: THREE.BufferGeometry[] = [];
   const posterTextures: THREE.Texture[] = [];
   const muralMaps = {
-    joker: textureLoader.load("/joker-wall-mural.png"),
+    joker: jokerMuralTexture(manager),
     harley: textureLoader.load("/harley-wall-mural.png"),
     drip: textureLoader.load("/joker-drip-graffiti.png"),
   };
@@ -498,9 +528,14 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
   const harleyGateMap = textureLoader.load("/harley-gate-portrait.webp");
   harleyGateMap.colorSpace = THREE.SRGBColorSpace;
   harleyGateMap.anisotropy = mobile ? 2 : 4;
-  const archiveMap = textureLoader.load("/asylum-archive-duo.jpg");
+  const archiveWidth = 3.5;
+  const archiveHeight = 4.5;
+  const archiveMap = textureLoader.load(archiveArtwork);
   archiveMap.colorSpace = THREE.SRGBColorSpace;
   archiveMap.anisotropy = mobile ? 2 : 4;
+  // Crop toward the upper part of the portrait to keep both faces in view.
+  archiveMap.repeat.y = (1080 / 1920) / ((archiveWidth - .11) / (archiveHeight - .11));
+  archiveMap.offset.y = 1 - archiveMap.repeat.y;
   const stainMap = floorStainTexture();
   const paintMaps = { laugh: graffitiTexture("laugh"), harley: graffitiTexture("harley") };
   const wantedMaterial = new THREE.MeshBasicMaterial({ map: wantedMap, toneMapped: false, side: THREE.DoubleSide });
@@ -692,17 +727,37 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
   };
 
   // The exterior is an actual group of volumes. Its central arch remains open for the camera.
-  box(0, -.28, -20, 82, .56, 104, exteriorGround);
+  const groundDepth = 104;
+  const ground = box(0, -.28, -20, 82, .56, groundDepth, exteriorGround);
+  const pathCenters = [-3.8, -.95, 2.15];
   for (let z = 25; z >= -17; z -= 3.1) {
-    for (const x of [-3.8, -.95, 2.15]) {
+    for (const x of pathCenters) {
       box(x + Math.sin(z + x) * .2, .045, z, 2.4, .09, 2.55, floorMaterial);
     }
   }
-  // A fallen case card and an old lamp give the approach a point of interest near the floor.
-  oldLantern(5.1, .72, 24, 0);
-  const approachGlow = new THREE.PointLight(0xffb76b, mobile ? 3 : 4, 9, 2);
-  approachGlow.position.set(5.1, 1.15, 24);
-  scene.add(approachGlow);
+  const foregroundGeometry = new THREE.BoxGeometry(2.4, .09, 2.55);
+  const foregroundRows = 12;
+  const foregroundPath = new THREE.InstancedMesh(foregroundGeometry, floorMaterial, foregroundRows * pathCenters.length);
+  const slab = new THREE.Matrix4();
+  for (let row = 0; row < foregroundRows; row++) {
+    const z = 25 + (row + 1) * 3.1;
+    pathCenters.forEach((x, column) => {
+      slab.makeTranslation(x + Math.sin(z + x) * .2, .045, z);
+      foregroundPath.setMatrixAt(row * pathCenters.length + column, slab);
+    });
+  }
+  foregroundPath.visible = false;
+  scene.add(foregroundPath);
+  geometries.push(foregroundGeometry);
+  const setForeground = (narrow: boolean) => {
+    // Extend toward the portrait camera and keep the rear edge and stone scale fixed.
+    const extension = narrow ? 78 : 0;
+    ground.position.z = -20 + extension / 2;
+    ground.scale.z = 1 + extension / groundDepth;
+    groundMap.repeat.y = 24 * ground.scale.z;
+    foregroundPath.visible = narrow;
+  };
+  // A fallen case card sits just beside the approach path.
   const casePaper = new THREE.MeshBasicMaterial({ color: 0xc4b894, side: THREE.DoubleSide });
   const caseInk = new THREE.MeshBasicMaterial({ color: 0x802336, side: THREE.DoubleSide });
   materials.push(casePaper, caseInk);
@@ -850,11 +905,14 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
   ]);
   const lowerGeometry = new THREE.TubeGeometry(lowerCurve, 40, .12, 6, false);
   geometries.push(lowerGeometry); scene.add(new THREE.Mesh(lowerGeometry, iron));
-  for (const x of [-6.45, -5.65, -4.85, -4.05, -3.25, -2.45, -1.65, -.85, .85, 1.65, 2.45, 3.25, 4.05, 4.85, 5.65, 6.45]) {
-    const high = 10.6 - 3.1 * Math.pow(Math.abs(x) / 7, 1.65);
-    const low = high - 1.35;
-    cylinder(x, (high + low) / 2, 11.84, .03, high - low, iron);
-  }
+  const archOutline = [...curve.getPoints(32), ...lowerCurve.getPoints(32).reverse()];
+  const signBackingGeometry = new THREE.ShapeGeometry(new THREE.Shape(archOutline.map(({ x, y }) => new THREE.Vector2(x, y))));
+  const signBackingMaterial = new THREE.MeshBasicMaterial({ color: 0x171d1c, side: THREE.DoubleSide, toneMapped: false });
+  geometries.push(signBackingGeometry);
+  materials.push(signBackingMaterial);
+  const signBacking = new THREE.Mesh(signBackingGeometry, signBackingMaterial);
+  signBacking.position.z = 11.90;
+  scene.add(signBacking);
   const signGeometry = new THREE.PlaneGeometry(14, 5.8);
   const signMaterial = new THREE.MeshBasicMaterial({ map: gateLetters, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
   geometries.push(signGeometry);
@@ -920,7 +978,7 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
   mountMural("joker", -8.34, 4.35, -49, 5.9, 4.43, Math.PI / 2);
   mountMural("harley", 8.34, 4.35, -49, 5.9, 4.43, -Math.PI / 2);
   mountMural("drip", -6.15, 5.05, -93.07, 3.3, 4.1, 0);
-  archiveFrame(8.31, 4.55, -81, 3.5, 4.5, archiveMap, 1);
+  archiveFrame(8.31, 4.55, -81, archiveWidth, archiveHeight, archiveMap, 1);
   droppedMask(0, -3.15, -53, -.45, 2.25, 2.45);
   const stainMaterial = new THREE.MeshBasicMaterial({ map: stainMap, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
   materials.push(stainMaterial);
@@ -1039,7 +1097,7 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
     }
   }
 
-  return { leaves, posterMeshes, scheduleBoard, dispose: () => { stoneMap.dispose(); hallStoneMap.dispose(); roofMap.dispose(); groundMap.dispose(); wallMap.dispose(); tileMap.dispose(); Object.values(muralMaps).forEach(texture => texture.dispose()); floorMaskMaps.forEach(texture => texture.dispose()); doorMaskMaps.forEach(texture => texture.dispose()); wantedMap.dispose(); harleyGateMap.dispose(); archiveMap.dispose(); stainMap.dispose(); paintMaps.laugh.dispose(); paintMaps.harley.dispose(); gateLetters.dispose(); ivyMap.dispose(); crackMap.dispose(); windowCrackMap.dispose(); posterTextures.forEach(texture => texture.dispose()); geometries.forEach(geometry => geometry.dispose()); materials.forEach(material => material.dispose()); } };
+  return { leaves, posterMeshes, scheduleBoard, setForeground, dispose: () => { foregroundPath.dispose(); stoneMap.dispose(); hallStoneMap.dispose(); roofMap.dispose(); groundMap.dispose(); wallMap.dispose(); tileMap.dispose(); Object.values(muralMaps).forEach(texture => texture.dispose()); floorMaskMaps.forEach(texture => texture.dispose()); doorMaskMaps.forEach(texture => texture.dispose()); wantedMap.dispose(); harleyGateMap.dispose(); archiveMap.dispose(); stainMap.dispose(); paintMaps.laugh.dispose(); paintMaps.harley.dispose(); gateLetters.dispose(); ivyMap.dispose(); crackMap.dispose(); windowCrackMap.dispose(); posterTextures.forEach(texture => texture.dispose()); geometries.forEach(geometry => geometry.dispose()); materials.forEach(material => material.dispose()); } };
 }
 
 export function AsylumScene({ hallView, hallPoster, onViewChange, onPosterChange, onPosterSelect, onWalk }: AsylumSceneProps) {
@@ -1054,7 +1112,8 @@ export function AsylumScene({ hallView, hallPoster, onViewChange, onPosterChange
     const surface = canvas.current;
     if (!journey || !hall || !element || !surface || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const mobile = matchMedia("(max-width: 700px)").matches;
+    const narrowLayout = matchMedia("(max-width: 760px)");
+    const mobile = narrowLayout.matches;
     let path = mobile ? mobileStops : stops;
     const exteriorPlate = element.querySelector<HTMLElement>(".asylum-exterior-plate");
     let renderer: THREE.WebGLRenderer;
@@ -1104,7 +1163,7 @@ export function AsylumScene({ hallView, hallPoster, onViewChange, onPosterChange
     const posterPose = (index: number) => {
       const side = index % 2 === 1 ? -1 : 1;
       const depth = Math.floor((index - 1) / 2);
-      const x = -side * (element.clientWidth < 700 ? 3.1 : .7);
+      const x = -side * (narrowLayout.matches ? 3.1 : .7);
       return { x, z: -55.5 - depth * 8, yaw: -side * Math.atan2(8.36 + Math.abs(x), 1.5) };
     };
     const viewMotion = posterPose(gallery.current.hallPoster || 1);
@@ -1113,19 +1172,15 @@ export function AsylumScene({ hallView, hallPoster, onViewChange, onPosterChange
     let hasCameraPose = false;
     const previousCamera = new THREE.Vector3();
     const wallRoute = (view: HallView) => galleryEvents.map((_, index) => index).filter(index => index > 0 && index % 2 === (view === "right" ? 0 : 1));
-    const finaleStart = .84;
+    const wallWalkEnd = .84;
     const galleryPose = () => {
       const view = gallery.current.hallView;
-      if (view === "ahead" || state.hallProgress >= finaleStart) return { x: 0, z: -43 - state.hallProgress * 40, yaw: 0 };
+      if (view === "ahead") return { x: 0, z: -43 - state.hallProgress * 40, yaw: 0 };
       const route = wallRoute(view);
-      return posterPose(route[Math.min(route.length - 1, Math.floor(state.hallProgress / (finaleStart / route.length)))]);
+      return posterPose(route[Math.min(route.length - 1, Math.floor(state.hallProgress / (wallWalkEnd / route.length)))]);
     };
     let reportedPoster = gallery.current.hallPoster;
     const reportPoster = () => {
-      if (state.hallProgress >= finaleStart && gallery.current.hallView !== "ahead") {
-        gallery.current.onViewChange("ahead");
-        return;
-      }
       if (gallery.current.hallView === "ahead") return;
       const route = wallRoute(gallery.current.hallView);
       // The label follows the damped camera, not the faster raw scroll progress.
@@ -1164,6 +1219,7 @@ export function AsylumScene({ hallView, hallPoster, onViewChange, onPosterChange
       const galleryWeight = THREE.MathUtils.smoothstep(progress, .72, .99);
       current.lerp(new THREE.Vector3(viewMotion.x, 4, viewMotion.z), galleryWeight);
       const direction = new THREE.Vector3(0, 0, -24).applyAxisAngle(new THREE.Vector3(0, 1, 0), viewMotion.yaw);
+      if (narrowLayout.matches && gallery.current.hallView === "ahead") direction.y = 1.35;
       target.lerp(current.clone().add(direction), galleryWeight);
       if (hasCameraPose && walking) {
         const travel = previousCamera.distanceTo(current);
@@ -1181,8 +1237,9 @@ export function AsylumScene({ hallView, hallPoster, onViewChange, onPosterChange
       render();
     };
     const resize = () => {
-      const narrow = element.clientWidth < 700;
+      const narrow = narrowLayout.matches;
       path = narrow ? mobileStops : stops;
+      model.setForeground(narrow);
       camera.fov = narrow ? 49 : 39;
       camera.aspect = element.clientWidth / Math.max(1, element.clientHeight);
       camera.updateProjectionMatrix();
@@ -1211,8 +1268,9 @@ export function AsylumScene({ hallView, hallPoster, onViewChange, onPosterChange
     let swipeStart: { x: number; y: number } | null = null;
     let ignoreClickUntil = 0;
     const startSwipe = (event: TouchEvent) => {
-      if (!mobile || state.progress < .98 || event.touches.length !== 1) return;
-      swipeStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+      swipeStart = state.progress >= .98 && event.touches.length === 1
+        ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
+        : null;
     };
     const endSwipe = (event: TouchEvent) => {
       if (!swipeStart || !event.changedTouches.length) return;
@@ -1229,15 +1287,16 @@ export function AsylumScene({ hallView, hallPoster, onViewChange, onPosterChange
     };
     const cancelSwipe = () => { swipeStart = null; };
     const turnWithArrow = (event: KeyboardEvent) => {
-      if (mobile || event.repeat || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
+      if (event.defaultPrevented || event.repeat || !["ArrowLeft", "ArrowUp", "ArrowRight"].includes(event.key)) return;
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      if (document.querySelector('[role="dialog"]')) return;
+      if (document.querySelector('dialog[open], [role="dialog"]')) return;
+      if (event.key === "ArrowUp" && event.target !== surface) return;
       if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
       const bounds = hall.getBoundingClientRect();
       const midpoint = window.innerHeight / 2;
       if (state.progress < .98 || bounds.top > midpoint || bounds.bottom <= midpoint) return;
       event.preventDefault();
-      gallery.current.onViewChange(event.key === "ArrowLeft" ? "left" : "right");
+      gallery.current.onViewChange(event.key === "ArrowLeft" ? "left" : event.key === "ArrowRight" ? "right" : "ahead");
     };
     const selectPoster = (event: MouseEvent) => {
       if (state.progress < .98 || performance.now() < ignoreClickUntil) return;
@@ -1270,7 +1329,12 @@ export function AsylumScene({ hallView, hallPoster, onViewChange, onPosterChange
       .to(model.leaves[1].rotation, { y: 1.05, duration: .24, ease: "power2.inOut" }, .21);
     ScrollTrigger.create({
       trigger: hall, start: "top top", end: "bottom bottom", invalidateOnRefresh: true,
-      onUpdate: self => { lastScrollAt = performance.now(); state.hallProgress = self.progress; reportPoster(); setCamera(state.progress, true); },
+      onUpdate: self => {
+        lastScrollAt = performance.now();
+        state.hallProgress = self.progress;
+        reportPoster();
+        setCamera(state.progress, true);
+      },
     });
     setCamera(0);
 
