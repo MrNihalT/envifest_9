@@ -1,4 +1,4 @@
-import { useLayoutEffect } from "react";
+import { lazy, Suspense, useLayoutEffect } from "react";
 import { MotionConfig } from "motion/react";
 import { SmoothScrollWrapper } from "./envi9/components/SmoothScrollWrapper";
 import { JokerIntroLoader } from "./envi9/components/JokerIntroLoader";
@@ -11,7 +11,14 @@ import "./envi9/styles/cinematic.css";
 import "./envi9/styles/arkham.css";
 import "./envi9/styles/navigation.css";
 
+// Standalone ARKHAM comic edition. It loads its own fonts and styles only under /comic.
+const AsylumComic = lazy(() => import("./envi9/comic/asylum/AsylumComic").then(module => ({ default: module.AsylumComic })));
+const isComic = /^\/comic(\/|$)/.test(location.pathname);
+
 export default function App() {
+  if (isComic) return <MotionConfig reducedMotion="user"><SmoothScrollWrapper>
+    <Suspense fallback={<div style={{ minHeight: "100svh", background: "#100d13" }} />}><AsylumComic /></Suspense>
+  </SmoothScrollWrapper></MotionConfig>;
   return <MotionConfig reducedMotion="user"><FestivalPage/></MotionConfig>;
 }
 

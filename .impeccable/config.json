@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/envi9/comic/asylum/asylum.css"
+        ],
+        "createdAt": "2026-12-05T06:31:30.347Z",
+        "reason": "Design brief (pasted spec, section 16) requires social icons inside thick black circular frames; ink border is the comic outline, not an accent"
+      }
+    ]
+  }
+}
