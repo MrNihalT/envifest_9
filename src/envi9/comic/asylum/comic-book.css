@@ -546,14 +546,14 @@
 .cb-book .cb-strings { position:absolute; inset:0; z-index:2; width:100%; height:100%; pointer-events:none; display:none; }
 .cb-book .cb-strings polyline { fill:none; stroke:#e3102b; stroke-width:2.5; vector-effect:non-scaling-stroke; stroke-linejoin:round; filter:drop-shadow(1px 2px 0 #0d0d0d88); }
 .cb-book .cb-pins { columns:2 9rem; column-gap:clamp(.9rem, 2.2vw, 1.8rem); }
-.cb-book .cb-pin { position:relative; break-inside:avoid; margin:0; padding:.6rem 0 clamp(1.1rem, 2.4vw, 1.8rem); rotate:var(--pin-tilt); transition:rotate .25s cubic-bezier(.3,1.6,.5,1), transform .25s cubic-bezier(.3,1.6,.5,1); }
+.cb-book .cb-pin { position:relative; break-inside:avoid; margin:0; padding:.6rem 0 clamp(1.1rem, 2.4vw, 1.8rem); rotate:var(--pin-tilt); transition:rotate .25s cubic-bezier(.3,1.6,.5,1), translate .25s cubic-bezier(.3,1.6,.5,1), scale .25s cubic-bezier(.3,1.6,.5,1); }
 .cb-book .cb-pin::before { content:""; position:absolute; z-index:3; top:.15rem; left:50%; width:1rem; height:1rem; translate:-50% 0; border-radius:50%; background:radial-gradient(circle at 35% 35%, #ffffffaa 0 2px, transparent 3px), var(--pin); border:2px solid var(--ink); box-shadow:2px 3px 0 #0d0d0d99; }
 .cb-book .cb-pin:nth-child(3n)::before { width:4rem; height:1.1rem; top:.05rem; border-radius:0; background:#f6e94ab3; border:1px solid #0d0d0d33; box-shadow:none; rotate:-6deg; }
 .cb-book .cb-pin-btn { display:block; width:100%; padding:.45rem .45rem .55rem; border:0; background:#f5f1e6; color:var(--ink); text-align:left; cursor:zoom-in; box-shadow:5px 6px 0 #0d0d0dcc; }
 .cb-book .cb-pin-btn img { width:100%; height:auto; max-height:min(22rem, 60vw); object-fit:cover; filter:sepia(.18) contrast(1.05); transition:filter .25s; }
 .cb-book .cb-pin-note { display:block; margin-top:.45rem; font:400 .9rem/1.25 var(--marker); }
 .cb-book .cb-pin-note b { font:400 1rem/1 var(--display); color:var(--red); letter-spacing:.04em; }
-.cb-book .cb-pin:hover, .cb-book .cb-pin:focus-within { z-index:4; rotate:0deg; transform:translateY(-6px) scale(1.04); }
+.cb-book .cb-pin:hover, .cb-book .cb-pin:focus-within { z-index:4; rotate:0deg; translate:0 -6px; scale:1.04; }
 .cb-book .cb-pin:hover img, .cb-book .cb-pin:focus-within img { filter:none; }
 .cb-book .cb-pin-btn:focus-visible { outline:4px solid var(--green-neon); outline-offset:3px; }
 
@@ -568,5 +568,73 @@
 }
 @media (prefers-reduced-motion:reduce) {
   .cb-book .cb-pin { transition:none; }
-  .cb-book .cb-pin:hover, .cb-book .cb-pin:focus-within { transform:none; }
+  .cb-book .cb-pin:hover, .cb-book .cb-pin:focus-within { translate:none; scale:none; }
+}
+
+/* ══════════ Comic navigation system (choreography.ts) ══════════ */
+
+/* Pinned horizontal archive (desktop, class added by JS only, so the grid layout is the no-JS fallback). */
+.cb-book .cb-page.cb-h { height:calc(100svh - var(--cb-nav, 64px)); display:flex; flex-direction:column; overflow:clip; overflow-clip-margin:18px; rotate:0deg; padding-bottom:3.4rem; }
+.cb-book .cb-h .cb-grid { flex:1; min-height:0; display:flex; align-items:stretch; gap:2.4rem; width:max-content; padding:1.2rem 5rem 1.6rem .4rem; }
+.cb-book .cb-h .cb-cell { flex:none; width:clamp(16rem, 22vw, 23rem); height:100%; }
+.cb-book .cb-h .cb-face { min-height:0 !important; }
+.cb-book .cb-h .cb-archive-title { width:clamp(20rem, 30vw, 29rem); height:auto; align-self:center; }
+.cb-book .cb-h .cb-photo-feature { width:clamp(26rem, 40vw, 38rem); }
+.cb-book .cb-h .cb-photo:nth-child(3n) { height:72%; align-self:flex-start; }
+.cb-book .cb-h .cb-photo:nth-child(3n+1):not(.cb-photo-feature) { height:80%; align-self:flex-end; }
+.cb-book .cb-h .cb-photo:nth-child(4n+2) { width:clamp(18rem, 27vw, 27rem); }
+.cb-book .cb-swipe { display:none; }
+
+/* Finale ink: an ink sheet with a growing hole. Hidden unless the desktop timeline turns it on. */
+.cb-book .cb-splash-ink {
+  position:absolute; inset:0; z-index:3; pointer-events:none; opacity:0; background:#0d0d0d;
+  -webkit-mask-image:radial-gradient(circle at 50% 50%, transparent var(--r, 0%), #000 calc(var(--r, 0%) + .6%));
+  mask-image:radial-gradient(circle at 50% 50%, transparent var(--r, 0%), #000 calc(var(--r, 0%) + .6%));
+}
+.cb-book .cb-splash:focus-within .cb-splash-ink { opacity:0 !important; }
+
+/* Page navigator */
+.cb-book .cb-progress { position:fixed; z-index:120; }
+.cb-book .cb-progress-strip, .cb-book .cb-progress-rail { display:none; }
+.cb-book .cb-progress-pill {
+  position:fixed; left:50%; bottom:.8rem; translate:-50% 0; display:flex; align-items:center; gap:.2rem; overflow:hidden;
+  padding:.15rem; background:var(--ink); color:var(--white); border:3px solid var(--white); box-shadow:4px 4px 0 var(--purple-deep);
+}
+.cb-book .cb-progress-pill button { display:grid; place-items:center; width:44px; height:44px; border:0; background:none; color:var(--green-neon); cursor:pointer; }
+.cb-book .cb-progress-pill button:active { scale:.9; }
+.cb-book .cb-progress-now { min-width:11.5rem; text-align:center; font:700 .7rem/1.2 var(--mono); letter-spacing:.08em; text-transform:uppercase; white-space:nowrap; }
+.cb-book .cb-progress-bar { position:absolute; left:0; right:0; bottom:0; height:3px; background:var(--green-neon); transform-origin:left; scale:1 1; }
+@media (min-width:1100px) {
+  .cb-book .cb-progress { right:.7rem; top:50%; translate:0 -50%; }
+  .cb-book .cb-progress-pill { display:none; }
+  .cb-book .cb-progress-strip { display:grid; gap:.45rem; position:relative; z-index:1; }
+  .cb-book .cb-progress-strip button {
+    position:relative; display:grid; place-items:center; width:2.1rem; height:2.1rem; padding:0; cursor:pointer;
+    border:3px solid var(--ink); background:var(--white); color:var(--ink); box-shadow:3px 3px 0 var(--ink);
+    font:400 1rem/1 var(--display); rotate:-4deg; transition:scale .2s cubic-bezier(.3,1.6,.5,1), background-color .2s;
+  }
+  .cb-book .cb-progress-strip li:nth-child(even) button { rotate:4deg; }
+  .cb-book .cb-progress-strip button:hover { scale:1.12; }
+  .cb-book .cb-progress-strip button[aria-current] { background:var(--red); color:var(--white); scale:1.18; }
+  .cb-book .cb-progress-tip {
+    position:absolute; right:calc(100% + .7rem); top:50%; translate:.4rem -50%; padding:.25rem .55rem; white-space:nowrap; pointer-events:none;
+    background:var(--ink); color:var(--white); border:2px solid var(--white); font:700 .62rem/1.2 var(--mono); letter-spacing:.12em; text-transform:uppercase;
+    opacity:0; transition:opacity .2s, translate .2s;
+  }
+  .cb-book .cb-progress-strip button:hover .cb-progress-tip, .cb-book .cb-progress-strip button:focus-visible .cb-progress-tip { opacity:1; translate:0 -50%; }
+  .cb-book .cb-progress-rail { display:block; position:absolute; top:0; bottom:0; left:50%; width:4px; translate:-50% 0; background:#ffffff26; }
+  .cb-book .cb-progress-fill { position:absolute; inset:0; background:var(--green-neon); transform-origin:top; }
+}
+
+/* Phones: the archive becomes a native, swipeable film reel (no forced horizontal scrolling elsewhere). */
+@media (max-width:767px) {
+  .cb-book #asy-archive .cb-grid { display:flex; gap:1rem; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity; padding:1.3rem .5rem 1.8rem; margin-inline:-.5rem; scrollbar-width:thin; scrollbar-color:var(--red) transparent; }
+  .cb-book #asy-archive .cb-cell { flex:0 0 80%; min-height:19rem; scroll-snap-align:center; }
+  .cb-book #asy-archive .cb-archive-title { flex-basis:88%; }
+  .cb-book .cb-swipe { display:block; margin-top:.6rem; font:400 1rem/1 var(--marker); color:#f6e94a; }
+  .cb-book .cb-page:last-of-type { margin-bottom:4.5rem; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .cb-book .cb-progress-rail, .cb-book .cb-progress-bar { display:none; }
+  .cb-book .cb-progress-strip button, .cb-book .cb-progress-tip { transition:none; }
 }

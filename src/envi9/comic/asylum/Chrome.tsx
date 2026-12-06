@@ -29,9 +29,11 @@ export function AsylumNav({ route }: { route: ComicRoute }) {
   useEffect(() => {
     if (route.view !== "home") return;
     const targets = sections.map(s => document.getElementById(s.id)).filter((n): n is HTMLElement => Boolean(n));
+    // Track every observed section; with comic pages in between (evidence wall, finale) no link may be current.
+    const inView = new Set<string>();
     const observer = new IntersectionObserver(entries => {
-      const visible = entries.filter(e => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (visible) setActive(visible.target.id);
+      entries.forEach(e => e.isIntersecting ? inView.add(e.target.id) : inView.delete(e.target.id));
+      setActive(targets.find(t => inView.has(t.id))?.id ?? "");
     }, { rootMargin: "-35% 0px -55% 0px", threshold: [0, .25, .5] });
     targets.forEach(t => observer.observe(t));
     return () => observer.disconnect();

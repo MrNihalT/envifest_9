@@ -50,11 +50,11 @@ export function PageEvidence() {
     <Panel span={{ c: 12, r: 6, tc: 12, mc: 6, mr: 8 }} shape="rect" tone="ink" num="I" className="cb-board-panel" faceClassName="cb-board">
       <Backdrop src={evidenceSkyline} pos="50% 30%" className="cb-board-sky" />
       <svg className="cb-strings" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <polyline points="8,10 31,34 56,14 78,40 94,12" />
-        <polyline points="12,62 36,46 60,70 86,52" />
-        <polyline points="20,90 46,78 70,94 90,76" />
-        <polyline points="31,34 36,46 46,78" />
-        <polyline points="78,40 86,52 90,76" />
+        <polyline pathLength="1" points="8,10 31,34 56,14 78,40 94,12" />
+        <polyline pathLength="1" points="12,62 36,46 60,70 86,52" />
+        <polyline pathLength="1" points="20,90 46,78 70,94 90,76" />
+        <polyline pathLength="1" points="31,34 36,46 46,78" />
+        <polyline pathLength="1" points="78,40 86,52 90,76" />
       </svg>
       <ul className="cb-pins">
         {evidencePins.map((pin, i) => <li key={pin.src} className="cb-pin" style={{ "--pin-tilt": `${tilts[i % tilts.length]}deg`, "--pin": pinColors[i % pinColors.length] } as CSSProperties}>

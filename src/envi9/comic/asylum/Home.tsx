@@ -3,7 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { useLenis } from "lenis/react";
-import { ArrowUpRight, Mail, MapPin, Navigation, Phone, Scissors, Send } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Mail, MapPin, Navigation, Phone, Scissors, Send } from "lucide-react";
 import { PageLink } from "./link";
 import { AsylumGate } from "./AsylumGate";
 import { Lightbox, type LightboxItem } from "./Lightbox";
@@ -15,32 +15,34 @@ import { Bubble, BurstLink, CellDoor, GrinMark, JesterCard, Pending } from "./ui
 import { Backdrop, Boom, Caption, ComicPage, InkArrow, Panel, Sfx, type Shape, type Span, type Tone } from "./Panels";
 import { eventArt, statArt } from "./art";
 import { PageEvidence } from "./Evidence";
+import { chapters, choreograph } from "./choreography";
 import "./comic-book.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const issue = siteConfig.edition.padStart(2, "0");
 
-/** /comic home: one continuous graphic novel of seven pages. Content and features match the previous layout. */
+/** /comic home: one continuous graphic novel of eight pages, navigated like a comic (choreography.ts). */
 export function AsylumHome() {
   const root = useRef<HTMLDivElement>(null);
+  const lenis = useLenis();
+  const lenisRef = useRef(lenis);
+  lenisRef.current = lenis;
 
   useGSAP(() => {
-    const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      // Panels pop onto the page in reading order, like ink hitting paper. Hover motion lives on .cb-frame, so no conflict.
-      ScrollTrigger.batch(".cb-cell", {
-        once: true, start: "top 92%",
-        onEnter: batch => gsap.from(batch, { y: 26, scale: .94, opacity: 0, duration: .5, ease: "back.out(1.6)", stagger: .06, clearProps: "transform,opacity" }),
-      });
-      gsap.utils.toArray<HTMLElement>(".cb-sfx-pop").forEach(sfx => {
-        gsap.from(sfx, { scale: 0, opacity: 0, duration: .45, ease: "back.out(3)", clearProps: "transform,opacity", scrollTrigger: { trigger: sfx, start: "top 88%", once: true } });
-      });
-    });
-    return () => media.revert();
+    if (!root.current) return;
+    const navH = () => document.querySelector<HTMLElement>(".asy-nav")?.offsetHeight ?? 0;
+    const scrollTo = (y: number) => { if (lenisRef.current) lenisRef.current.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y); };
+    const mm = choreograph(root.current, { navH, scrollTo });
+    // Fonts and lazy art change measured geometry: re-measure pins and triggers once they settle.
+    const refresh = () => ScrollTrigger.refresh();
+    void document.fonts?.ready.then(refresh);
+    window.addEventListener("load", refresh);
+    return () => { window.removeEventListener("load", refresh); mm.revert(); };
   }, { scope: root });
 
   return <div ref={root} className="cb-book">
+    <ComicProgress lenisRef={lenisRef} />
     <PageOneGates />
     <PageTwoTransmission />
     <PageThreeArchive />
@@ -50,6 +52,38 @@ export function AsylumHome() {
     <PageSixContact />
     <PageSevenFinal />
   </div>;
+}
+
+/** Page navigator: a numbered strip on desktop, a previous/next pill on phones. Active page is set by choreography.ts. */
+function ComicProgress({ lenisRef }: { lenisRef: { current: ReturnType<typeof useLenis> } }) {
+  const nav = useRef<HTMLElement>(null);
+  const go = (i: number) => {
+    const pages = nav.current?.closest(".cb-book")?.querySelectorAll<HTMLElement>(".cb-page");
+    const page = pages?.[Math.max(0, Math.min(i, pages.length - 1))];
+    if (!page) return;
+    const target = page.parentElement?.classList.contains("pin-spacer") ? page.parentElement : page;
+    const offset = -(document.querySelector<HTMLElement>(".asy-nav")?.offsetHeight ?? 0);
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (lenisRef.current) lenisRef.current.scrollTo(target, { offset, immediate: reduced });
+    else target.scrollIntoView();
+  };
+  const step = (delta: number) => go(Number(nav.current?.dataset.current ?? 0) + delta);
+  return <nav ref={nav} className="cb-progress" aria-label="Comic pages" data-current="0">
+    <ol className="cb-progress-strip">
+      {chapters.map((title, i) => <li key={title}>
+        <button type="button" data-page={i} onClick={() => go(i)} aria-label={`Page ${i + 1}: ${title}`}>
+          <span aria-hidden="true">{i + 1}</span><span className="cb-progress-tip" aria-hidden="true">{title}</span>
+        </button>
+      </li>)}
+    </ol>
+    <span className="cb-progress-rail" aria-hidden="true"><span className="cb-progress-fill" /></span>
+    <div className="cb-progress-pill">
+      <button type="button" onClick={() => step(-1)} aria-label="Previous page"><ChevronLeft aria-hidden="true" size={20} /></button>
+      <span className="cb-progress-now">Page 1 / {chapters.length} · {chapters[0]}</span>
+      <button type="button" onClick={() => step(1)} aria-label="Next page"><ChevronRight aria-hidden="true" size={20} /></button>
+      <span className="cb-progress-bar" aria-hidden="true" />
+    </div>
+  </nav>;
 }
 
 /* ───────── Page 1: the gates (hero, intro, countdown) ───────── */
@@ -258,6 +292,7 @@ function PageThreeArchive() {
         {!archivePhotos.length && <p className="cb-sticky" aria-hidden="true">Photos not supplied yet: these frames show the layout only.</p>}
       </>}>
       <h2 id="asy-archive-title" className="cb-panel-title cb-panel-title-xl">The archives never lie</h2>
+      <p className="cb-swipe" aria-hidden="true">Swipe the reel →</p>
       <p className="cb-narration cb-narration-light">Recovered memories. Unforgettable battles. A record of everything that happened before you arrived.</p>
       {!archivePhotos.length && <p className="asy-sr">Photographs from previous editions have not been supplied yet. These frames show the layout only.</p>}
     </Panel>
@@ -519,6 +554,7 @@ function PageSevenFinal() {
       overlay={<><Sfx className="cb-sfx-pop cb-sfx-knock">Knock knock!</Sfx><Caption tone="ink" className="cb-the-end">The end…?</Caption></>}>
       <Backdrop src="/joker-flag-scene.png" pos="78% 50%" className="cb-bg-splash" />
       <div className="cb-splash-lines" aria-hidden="true" />
+      <div className="cb-splash-ink" aria-hidden="true" />
       <div className="cb-splash-inner">
         <Caption tone="red">Issue #{issue} · Final page</Caption>
         <GrinMark className="cb-splash-grin" />
