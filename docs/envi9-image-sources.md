@@ -61,3 +61,18 @@ These are retained historical assets and are not mounted in the current opening 
 `public/envi9/wild-card-waltz.mp3` is an original 32-second generated shadow-waltz loop retained in the repository but not used by the current homepage. The uploaded 115-second reference screen recording contains one video stream and **no audio stream**.
 
 The active sound preference starts on by default. `public/envi9/concrete-boots.mp3` is the CC0 [boots on concrete recording by sturmankin](https://freesound.org/people/sturmankin/sounds/272253/); isolated impact windows play as the 3D camera travels through the approach and event wing. Steps are separated by at least 390 ms, and fast scrolling drops excess distance rather than queuing a burst of sounds. The sample is decoded ahead of the first scroll, and one pending stride is held until playback is ready. The control shows “Tap for sound” if the browser still blocks its AudioContext, then shows “Sound on” when audio can play. The gate-opening cue was removed. There is no ambient loop or narration. In the mobile hall, a sideways swipe turns between the left wall, forward view and right wall; vertical swipes retain normal page scrolling through the 3D route. On desktop, Left and Right arrow keys select the matching walls while the hall is in view; the shortcut pauses for dialogs and text editing.
+
+## Event card artwork (2026-12-06)
+
+The six smaller cards in the "Event files" section (`src/envi9/sections/FestivalInfo.tsx`) use images the user placed in `public/envi9/cardImages/` (served at `/cardImages/`). They are third-party character artwork (DC villains; `quinn.jpg` is a painted likeness of a film actor). Their origin and publication rights have not been recorded or confirmed. Confirm rights with the organizers or replace them with licensed or original art before public release.
+
+| File | Card |
+| --- | --- |
+| `harley.jpg` | Star of ENVI |
+| `riddler.jpg` | Escape Room |
+| `bane.jpg` | Vibe Coding |
+| `quinn.jpg` | Ad / Poster Making |
+| `twoface.avif` | Debate |
+| `scarecrow.jpg` | UI/UX |
+
+The images are decorative: each card button carries its own accessible name, so the images use empty alt text.
