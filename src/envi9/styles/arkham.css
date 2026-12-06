@@ -118,6 +118,12 @@
 .envi9 .schedule-disclaimer { color:#aabbab; }
 .envi9 .info { background:#101a15; }
 .envi9 .info::before { background:linear-gradient(90deg,#101a15f2,#101a15c2),url('/arkham-asylum-reference.webp') center/cover; opacity:1; }
+/* The 1280x720 asylum plate used to stretch over the whole ~2000px footer (about 2.8x zoom).
+   It now sits only behind the closing callout and location, near its natural size, and fades in from the event files above. */
+.envi9 .info::before { inset:auto 0 0 0; height:min(100%,920px); background:linear-gradient(90deg,#101a15f0,#101a15a8 70%,#101a15c4),url('/arkham-asylum-reference.webp') center 62%/cover no-repeat;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 30%); mask-image:linear-gradient(180deg,transparent 0,#000 30%); }
+@media (min-width:1600px) { .envi9 .info::before { background-size:auto,1600px auto; background-position:center,center 70%; background-color:#101a15; } }
+@media (max-width:700px) { .envi9 .info::before { height:min(100%,780px); background:linear-gradient(180deg,#101a15d9,#101a15b3 55%,#101a15e6),url('/arkham-asylum-reference.webp') 50% 70%/auto 560px no-repeat; background-color:#101a15; } }
 .envi9 .footer-callout { font:normal clamp(4.7rem,10vw,10rem)/.9 var(--arkham-display); letter-spacing:-.025em; }
 .envi9 .footer-callout em { color:#bfd48c; }
 .envi9 .footer-callout > span { color:#d0dac5; }
