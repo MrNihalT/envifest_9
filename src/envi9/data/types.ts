@@ -9,6 +9,8 @@ export interface Envi9Event {
   venue: string;
   fee: string;
   poster: string;
+  /** Organizer event poster (portrait 3:4 JPEG copy in public/envi9/posters/web; original SVG beside it in posters/). */
+  eventPoster?: string;
   preview?: boolean;
   rules: string[];
   payment?: {
