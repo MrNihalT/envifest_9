@@ -76,3 +76,11 @@ The six smaller cards in the "Event files" section (`src/envi9/sections/Festival
 | `scarecrow.jpg` | UI/UX |
 
 The images are decorative: each card button carries its own accessible name, so the images use empty alt text.
+
+## /comic edition artwork placement (2026-12-06)
+
+The `/comic` route (`src/envi9/comic/asylum`, mapping in `art.ts`) now displays these existing `public/envi9` files as panel backgrounds, cut-outs and event art: `arkham-gate-cinematic.png`, `arkham-hall-cinematic.png`, `arkham-overlook.webp`, `arkham-asylum-reference.webp`, `asylum-storm-sky.png`, `asylum-aged-stone.png`, `asylum-ivy-original.png`, `asylum-archive-duo.jpg`, `door-clown-mask-1/2/3.webp`, `floor-mask-joker.png`, `floor-mask-clown.png`, `joker-cinema.jpg`, `seriousGraffiti.png`, `joker-wall-mural.png`, `joker-transparent.png`, `joker-walking-ink.png`, `joker-flag-scene.png`, `joker-dc.jpg`, `harley-wall-mural.png`, `harlequin-grid.svg`, and all six `cardImages/*`. Publication rights for the third-party character images remain unconfirmed; check them before deploying `/comic` publicly. The hotline panel shows `seriousGraffiti.png` as a pinned photo instead of a character cut-out. Archive photo frames intentionally stay "pending" rather than showing these images as past-edition photographs.
+
+## /comic evidence wall (2026-12-06)
+
+Page 4 of `/comic` (`src/envi9/comic/asylum/Evidence.tsx`, data in `art.ts`) shows all 21 files in `public/envi9/arkhamPin`: 16 as pinned exhibits that open in the photo viewer, plus the wide laughing panel (banner), the Gotham Times front page, the pixel-art police-chase GIF (CCTV panel; replaced by a still skyline under reduced motion), the bay skyline (corkboard backdrop) and the night skyline (bottom of the page background). Exhibit notes are original captions. These are third-party character images with unconfirmed publication rights; check before deploying `/comic` publicly.

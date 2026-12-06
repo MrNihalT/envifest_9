@@ -484,3 +484,7 @@ a.asy-plaque:hover, a.asy-plaque:focus-visible { transform:rotate(-1.5deg) trans
   .asy-page *, .asy-page *::before, .asy-page *::after, .asy-lightbox * { animation:none !important; transition:none !important; }
   .asy-fog { display:none; }
 }
+
+/* Event artwork (public/envi9/cardImages and friends) in the directory cards and case files. */
+.asy-event-photo { display:block; width:100%; height:100%; object-fit:cover; filter:contrast(1.08) saturate(1.05); }
+.asy-card-art:has(.asy-event-photo) .asy-event-photo { position:absolute; inset:0; }

@@ -1,124 +1,58 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { useLenis } from "lenis/react";
-import { ArrowUpRight, Mail, MapPin, Navigation, Phone, Send } from "lucide-react";
+import { ArrowUpRight, Mail, MapPin, Navigation, Phone, Scissors, Send } from "lucide-react";
 import { PageLink } from "./link";
 import { AsylumGate } from "./AsylumGate";
-import { EventCard } from "./EventCard";
 import { Lightbox, type LightboxItem } from "./Lightbox";
-import { caseFiles, categories, categoryLine } from "./eventModel";
+import { caseFiles, categories, categoryLine, dayLabel, known, statusLabel, type CaseFile } from "./eventModel";
 import { archivePhotos, archivePlaceholders, personnel, personnelGroupPlaceholders, showPlaceholders, sponsorTierPlaceholders, sponsors } from "./data/people";
 import { contactBlocks, directionsUrl, mapEmbedUrl, siteConfig, type ContactBlock } from "./data/siteConfig";
-import { COMIC_EVENTS } from "./routes";
-import { Bubble, BurstLink, GrinMark, JesterCard, Pending, SectionHead } from "./ui";
+import { COMIC_EVENTS, eventPath } from "./routes";
+import { Bubble, BurstLink, CellDoor, GrinMark, JesterCard, Pending } from "./ui";
+import { Backdrop, Boom, Caption, ComicPage, InkArrow, Panel, Sfx, type Shape, type Span, type Tone } from "./Panels";
+import { eventArt, statArt } from "./art";
+import { PageEvidence } from "./Evidence";
+import "./comic-book.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
+const issue = siteConfig.edition.padStart(2, "0");
+
+/** /comic home: one continuous graphic novel of seven pages. Content and features match the previous layout. */
 export function AsylumHome() {
   const root = useRef<HTMLDivElement>(null);
 
   useGSAP(() => {
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
-      ScrollTrigger.batch(".asy-pop", {
-        once: true, start: "top 90%",
-        onEnter: batch => gsap.from(batch, { y: 28, scale: .94, opacity: 0, duration: .5, ease: "back.out(1.8)", stagger: .07, clearProps: "transform,opacity" }),
+      // Panels pop onto the page in reading order, like ink hitting paper. Hover motion lives on .cb-frame, so no conflict.
+      ScrollTrigger.batch(".cb-cell", {
+        once: true, start: "top 92%",
+        onEnter: batch => gsap.from(batch, { y: 26, scale: .94, opacity: 0, duration: .5, ease: "back.out(1.6)", stagger: .06, clearProps: "transform,opacity" }),
+      });
+      gsap.utils.toArray<HTMLElement>(".cb-sfx-pop").forEach(sfx => {
+        gsap.from(sfx, { scale: 0, opacity: 0, duration: .45, ease: "back.out(3)", clearProps: "transform,opacity", scrollTrigger: { trigger: sfx, start: "top 88%", once: true } });
       });
     });
     return () => media.revert();
   }, { scope: root });
 
-  return <div ref={root}>
-    <Hero />
-    <Transmission />
-    <Archive />
-    <About />
-    <CellBlock />
-    <Database />
-    <Sponsors />
-    <Personnel />
-    <Contact />
-    <Venue />
-    <FinalWarning />
+  return <div ref={root} className="cb-book">
+    <PageOneGates />
+    <PageTwoTransmission />
+    <PageThreeArchive />
+    <PageEvidence />
+    <PageFourCellBlock />
+    <PageFiveCast />
+    <PageSixContact />
+    <PageSevenFinal />
   </div>;
 }
 
-/* ───────── 02 Hero ───────── */
-
-function Hero() {
-  const root = useRef<HTMLElement>(null);
-  const lenis = useLenis();
-  const title = "Welcome to the asylum";
-
-  const { contextSafe } = useGSAP(() => {
-    const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.timeline({ defaults: { ease: "power3.out" } })
-        .from(".asy-hero-word", { yPercent: 110, opacity: 0, rotate: -6, duration: .7, stagger: .09 })
-        .from(".asy-hero-bubble, .asy-hero-meta, .asy-hero-actions", { y: 24, opacity: 0, duration: .5, stagger: .1 }, "-=.3")
-        .from(".asy-hero-deco", { scale: 0, opacity: 0, duration: .45, ease: "back.out(2.4)", stagger: .08 }, "-=.4");
-    });
-    media.add("(prefers-reduced-motion: no-preference) and (min-width: 768px)", () => {
-      gsap.utils.toArray<SVGGElement>("[data-depth]", root.current).forEach(layer => {
-        gsap.to(layer, { yPercent: Number(layer.dataset.depth) * 30, ease: "none", scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true } });
-      });
-    });
-    return () => media.revert();
-  }, { scope: root });
-
-  const enter = contextSafe((event: React.MouseEvent<HTMLAnchorElement>) => {
-    event.preventDefault();
-    const go = () => {
-      const target = document.getElementById("asy-intro");
-      target?.focus({ preventScroll: true });
-      const offset = -(document.querySelector<HTMLElement>(".asy-nav")?.offsetHeight ?? 0);
-      if (lenis && target) lenis.scrollTo(target, { offset, immediate: matchMedia("(prefers-reduced-motion: reduce)").matches });
-      else target?.scrollIntoView();
-    };
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return go();
-    // The gate swings open, the page moves on, and the gate quietly closes behind the visitor.
-    gsap.timeline()
-      .to(".asy-gate-leaf", { scaleX: .12, duration: .7, ease: "power2.inOut", overwrite: true })
-      .call(go)
-      .to(".asy-gate-leaf", { scaleX: 1, duration: .6, ease: "power2.out" }, "+=1.6");
-  });
-
-  return <section ref={root} id="asy-top" className="asy-hero" aria-labelledby="asy-hero-title" tabIndex={-1}>
-    <div className="asy-hero-scene" aria-hidden="true">
-      <AsylumGate />
-      <div className="asy-fog asy-fog-a" />
-      <div className="asy-fog asy-fog-b" />
-      <div className="asy-action-lines" />
-    </div>
-
-    <span className="asy-stamp asy-hero-deco asy-hero-issue" aria-hidden="true">Issue #{siteConfig.edition.padStart(2, "0")}</span>
-    <span className="asy-hero-deco asy-hero-security" aria-hidden="true">Security level: restricted</span>
-    <span className="asy-hero-deco asy-hero-card" aria-hidden="true"><JesterCard size={54} /></span>
-    <span className="asy-hero-deco asy-sfx asy-hero-ha" aria-hidden="true">HA!</span>
-
-    <div className="asy-wrap asy-hero-content">
-      <p className="asy-code asy-hero-kicker">{siteConfig.departmentName} presents {siteConfig.festivalName}</p>
-      <h1 id="asy-hero-title" className="asy-display asy-hero-title" aria-label={title}>
-        {["Welcome", "to the", "asylum"].map(word => <span key={word} className="asy-hero-line"><span className="asy-hero-word" aria-hidden="true">{word}</span></span>)}
-      </h1>
-      <Bubble className="asy-hero-bubble" tail="left">Every genius has a little madness. Every visitor has a story. Your admission starts here.</Bubble>
-      <dl className="asy-hero-meta">
-        <div><dt>Date</dt><dd>{siteConfig.eventDates ?? <Pending>[EVENT DATE]</Pending>}</dd></div>
-        <div><dt>Venue</dt><dd>{siteConfig.campus}, {siteConfig.district}</dd></div>
-        <div><dt>Edition</dt><dd>{siteConfig.festivalName}</dd></div>
-        <div><dt>Host</dt><dd>{siteConfig.collegeName}</dd></div>
-      </dl>
-      <div className="asy-hero-actions">
-        <BurstLink href="#asy-intro" onClick={enter}>Enter the asylum</BurstLink>
-        <PageLink className="asy-btn asy-btn-ghost" to={COMIC_EVENTS}>Explore events <ArrowUpRight aria-hidden="true" size={20} /></PageLink>
-      </div>
-    </div>
-  </section>;
-}
-
-/* ───────── 03 Transmission + countdown ───────── */
+/* ───────── Page 1: the gates (hero, intro, countdown) ───────── */
 
 function useCountdown(target: string | null) {
   const end = target ? Date.parse(target) : NaN;
@@ -135,247 +69,331 @@ function useCountdown(target: string | null) {
   return { state: "running" as const, parts: { Days: Math.floor(s / 86400), Hours: Math.floor(s / 3600) % 24, Minutes: Math.floor(s / 60) % 60, Seconds: s % 60 } };
 }
 
-function Transmission() {
+function PageOneGates() {
   const root = useRef<HTMLElement>(null);
+  const lenis = useLenis();
   const countdown = useCountdown(siteConfig.eventStart);
-  const lines = siteConfig.introDialogue;
+  const units = countdown.parts ?? { Days: null, Hours: null, Minutes: null, Seconds: null };
 
-  useGSAP(() => {
+  const { contextSafe } = useGSAP(() => {
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
-      // Plays once per visit when the monitor comes into view.
-      gsap.from(".asy-tx-char", {
-        opacity: 0, duration: .01, stagger: .028, ease: "none",
-        scrollTrigger: { trigger: ".asy-monitor", start: "top 75%", once: true },
+      gsap.timeline({ defaults: { ease: "power3.out" } })
+        .from(".cb-title-word", { yPercent: 115, opacity: 0, duration: .7, stagger: .1 })
+        .from(".cb-hero-bubble", { scale: .6, opacity: 0, duration: .45, ease: "back.out(2)", clearProps: "transform,opacity" }, "-=.3");
+    });
+    media.add("(prefers-reduced-motion: no-preference) and (min-width: 768px)", () => {
+      gsap.utils.toArray<SVGGElement>("[data-depth]", root.current).forEach(layer => {
+        gsap.to(layer, { yPercent: Number(layer.dataset.depth) * 24, ease: "none", scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true } });
       });
     });
     return () => media.revert();
   }, { scope: root });
 
-  const units = countdown.parts ?? { Days: null, Hours: null, Minutes: null, Seconds: null };
+  const enter = contextSafe((event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const go = () => {
+      const target = document.getElementById("asy-intro");
+      target?.focus({ preventScroll: true });
+      const offset = -(document.querySelector<HTMLElement>(".asy-nav")?.offsetHeight ?? 0);
+      if (lenis && target) lenis.scrollTo(target, { offset, immediate: reduced });
+      else target?.scrollIntoView();
+    };
+    if (reduced) return go();
+    // The gate swings open, the page turns, and the gate quietly closes behind the visitor.
+    gsap.timeline()
+      .to(".asy-gate-leaf", { scaleX: .12, duration: .7, ease: "power2.inOut", overwrite: true })
+      .call(go)
+      .to(".asy-gate-leaf", { scaleX: 1, duration: .6, ease: "power2.out" }, "+=1.6");
+  });
 
-  return <section ref={root} id="asy-intro" className="asy-section asy-transmission" aria-labelledby="asy-intro-title" tabIndex={-1}>
-    <div className="asy-wrap">
-      <SectionHead code="Section 03 · Intercepted transmission" id="asy-intro-title" title="The last security transmission" />
-      <div className="asy-console">
-        <div className="asy-monitor asy-pop">
-          <p className="asy-monitor-bar"><span className="asy-led asy-led-red" /> REC · Channel 09 <span>Classified</span></p>
-          <div className="asy-monitor-screen">
-            <p className="asy-sr">{lines.join(" ")}</p>
-            <div aria-hidden="true">
-              {lines.map((line, i) => <p key={i} className="asy-tx-line">{[...line].map((char, j) => <span key={j} className="asy-tx-char">{char}</span>)}</p>)}
-              <span className="asy-cursor" />
-            </div>
-          </div>
-        </div>
+  return <section ref={root} id="asy-top" className="cb-page cb-page-cover" aria-labelledby="asy-hero-title" tabIndex={-1}>
+    <p className="cb-page-head" aria-hidden="true"><span>{siteConfig.festivalName} · Issue #{issue}</span><span>The gates</span><span>Page 01</span></p>
+    <div className="cb-grid">
+      <Panel span={{ c: 8, r: 7, cs: 1, rs: 1, tc: 12, tr: 6, mc: 6, mr: 6 }} shape="slant-r" tone="night" bleed className="cb-gate-panel"
+        overlay={<>
+          <div className="cb-cover-box" aria-hidden="true"><JesterCard size={30} /><span>Issue<br /><b>#{issue}</b></span></div>
+          <Sfx className="cb-sfx-pop cb-sfx-ha">HA!</Sfx>
+          <span className="cb-tape" aria-hidden="true">Security level: restricted</span>
+        </>}>
+        <Backdrop src="/arkham-gate-cinematic.png" pos="50% 62%" eager className="cb-bg-gate" />
+        <AsylumGate />
+        <div className="cb-fog" aria-hidden="true" />
+        <h1 id="asy-hero-title" className="cb-cover-title" aria-label="Welcome to the asylum">
+          {["Welcome", "to the", "asylum!"].map(word => <span key={word} className="cb-title-line"><span className="cb-title-word" aria-hidden="true">{word}</span></span>)}
+        </h1>
+      </Panel>
 
-        <div className="asy-counter-panel asy-pop">
-          <p className="asy-code">{countdown.state === "running" ? "Doors open in" : countdown.state === "done" ? "Status" : "Countdown"}</p>
+      <Panel span={{ c: 4, r: 3, cs: 9, rs: 1, tc: 6, tr: 3, mc: 6, mr: 3 }} shape="wedge-b" tone="paper" num={2} tilt={.8} className="cb-intro-panel"
+        overlay={<Bubble tail="left" className="cb-hero-bubble">Every genius has a little madness. Every visitor has a story. Your admission starts here.</Bubble>}>
+        <Caption tone="ink">{siteConfig.campus}, {siteConfig.district}. Midnight.</Caption>
+        <p className="cb-narration">The {siteConfig.departmentName} of {siteConfig.collegeName} has left the gates unlocked for <strong>{siteConfig.festivalName}</strong>.</p>
+      </Panel>
+
+      <Panel span={{ c: 4, r: 4, cs: 9, rs: 4, tc: 6, tr: 3, mc: 6, mr: 4 }} shape="wedge-t" tone="purple" num={3} tilt={-.6} className="cb-bomb-panel"
+        overlay={<Sfx className="cb-sfx-pop cb-sfx-tick">tick… tick…</Sfx>}>
+        <Backdrop src="/seriousGraffiti.png" pos="50% 22%" className="cb-bg-faint" />
+        <Caption tone="green">{countdown.state === "running" ? "Doors open in" : countdown.state === "done" ? "Status" : "Countdown"}</Caption>
+        <div className="cb-bomb">
+          <Boom className="cb-bomb-boom" fill="#29143b" />
           {countdown.state === "done"
-            ? <p className="asy-counter-done asy-display">The gates have opened.</p>
-            : <ul className="asy-counter" aria-label={countdown.state === "running" ? "Time until the festival" : "Countdown starts when the date is announced"}>
+            ? <p className="cb-bomb-done">The gates have opened.</p>
+            : <ul className="cb-counter" aria-label={countdown.state === "running" ? "Time until the festival" : "Countdown starts when the date is announced"}>
                 {Object.entries(units).map(([label, value]) => <li key={label}>
-                  <span className="asy-counter-digits" aria-hidden={value === null}>{value === null ? "--" : String(value).padStart(2, "0")}</span>
-                  <span className="asy-counter-label">{label}</span>
+                  <span className="cb-counter-digits" aria-hidden={value === null}>{value === null ? "--" : String(value).padStart(2, "0")}</span>
+                  <span className="cb-counter-label">{label}</span>
                 </li>)}
               </ul>}
-          {countdown.state === "unset" && <p className="asy-counter-note"><span className="asy-led" /> Date awaiting clearance. The countdown starts when the organizers announce it.</p>}
-          <dl className="asy-tx-meta">
-            <div><dt>Date</dt><dd>{siteConfig.eventDates ?? <Pending>[EVENT DATE]</Pending>}</dd></div>
-            <div><dt>Time</dt><dd>{siteConfig.eventTime ?? <Pending>[EVENT TIME]</Pending>}</dd></div>
-            <div><dt>Venue</dt><dd>{siteConfig.collegeName}, {siteConfig.campus}</dd></div>
-            <div><dt>Edition</dt><dd>{siteConfig.festivalName}</dd></div>
-          </dl>
         </div>
-      </div>
+        {countdown.state === "unset" && <p className="cb-note">Date awaiting clearance. The fuse is lit when the organizers announce it.</p>}
+      </Panel>
+
+      <Panel span={{ c: 12, r: 2, cs: 1, rs: 8, tc: 12, mc: 6, mr: 3 }} shape="lean" tone="paper" className="cb-ticket-panel">
+        <dl className="cb-ticket">
+          <div><dt>Date</dt><dd>{siteConfig.eventDates ?? <Pending>[EVENT DATE]</Pending>}</dd></div>
+          <div><dt>Time</dt><dd>{siteConfig.eventTime ?? <Pending>[EVENT TIME]</Pending>}</dd></div>
+          <div><dt>Venue</dt><dd>{siteConfig.campus}, {siteConfig.district}</dd></div>
+          <div><dt>Edition</dt><dd>{siteConfig.festivalName}</dd></div>
+          <div><dt>Host</dt><dd>{siteConfig.collegeName}</dd></div>
+        </dl>
+        <div className="cb-actions">
+          <BurstLink href="#asy-intro" onClick={enter}>Enter the asylum</BurstLink>
+          <PageLink className="asy-btn asy-btn-ghost" to={COMIC_EVENTS}>Explore events <ArrowUpRight aria-hidden="true" size={20} /></PageLink>
+        </div>
+      </Panel>
     </div>
+    <p className="cb-next" aria-hidden="true">Meanwhile, in the security room…</p>
+    <span className="cb-folio" aria-hidden="true">1</span>
   </section>;
 }
 
-/* ───────── 04 Archive ───────── */
+/* ───────── Page 2: the transmission and the facility (intro dialogue, about, stats) ───────── */
 
-const archiveTilt = [-1.5, 2, -2, 1, 2.5, -1, 1.5, -2.5];
+function PageTwoTransmission() {
+  const root = useRef<HTMLDivElement>(null);
+  const lines = siteConfig.introDialogue;
+  useGSAP(() => {
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.from(".asy-tx-char", { opacity: 0, duration: .01, stagger: .028, ease: "none", scrollTrigger: { trigger: ".cb-monitor", start: "top 75%", once: true } });
+    });
+    return () => media.revert();
+  }, { scope: root });
 
-function Archive() {
-  const [open, setOpen] = useState<number | null>(null);
-  const items: LightboxItem[] = archivePhotos.length
-    ? archivePhotos
-    : archivePlaceholders.map(category => ({ alt: `Placeholder for a ${category.toLowerCase()} photograph from a previous edition`, caption: `${category} · photograph pending`, year: "Previous edition", category, placeholder: true }));
-
-  return <section id="asy-archive" className="asy-section asy-archive" aria-labelledby="asy-archive-title" tabIndex={-1}>
-    <div className="asy-wrap">
-      <SectionHead code="Section 04 · Memory archive" id="asy-archive-title" title="The archives never lie"
-        lead="Recovered memories. Unforgettable battles. A record of everything that happened before you arrived." />
-      {!archivePhotos.length && <p className="asy-notice"><span className="asy-tag asy-tag-red">Placeholders</span> Photographs from previous editions have not been supplied yet. These frames show the layout only.</p>}
-      <ul className="asy-gallery">
-        {items.map((item, i) => <li key={`${item.category}-${i}`} className={`asy-pop${i === 0 ? " asy-gallery-feature" : ""}`}>
-          <button type="button" className="asy-photo" style={{ "--tilt": `${archiveTilt[i % archiveTilt.length]}deg` } as CSSProperties} onClick={() => setOpen(i)}>
-            {item.src && !item.placeholder
-              ? <img src={item.src} alt={item.alt} loading="lazy" decoding="async" />
-              : <span className="asy-photo-placeholder" aria-hidden="true"><span>Photo pending</span></span>}
-            <span className="asy-photo-caption"><span className="asy-code">{item.year}</span>{item.caption}</span>
-            <span className="asy-sr">Open in viewer</span>
-          </button>
-        </li>)}
-      </ul>
-    </div>
-    <Lightbox items={items} index={open} onChange={setOpen} onClose={() => setOpen(null)} />
-  </section>;
-}
-
-/* ───────── 05 About ───────── */
-
-function About() {
-  const stats = [
-    { value: String(caseFiles.length), label: "Events on file" },
-    { value: String(siteConfig.festivalDays), label: "Festival days" },
-    { value: String(categories.length), label: "Event categories" },
-    { value: siteConfig.edition, label: "Edition" },
+  const stats: { value: string; label: string; span: Span; shape: Shape; tone: Tone; fill: string }[] = [
+    { value: String(caseFiles.length), label: "Events on file", span: { c: 4, r: 3, tc: 6, mc: 6, mr: 3 }, shape: "jag-r", tone: "deep", fill: "#1ddd33" },
+    { value: String(siteConfig.festivalDays), label: "Festival days", span: { c: 2, r: 3, tc: 6, mc: 3, mr: 3 }, shape: "rect", tone: "ink", fill: "#be80ff" },
+    { value: String(categories.length), label: "Event categories", span: { c: 3, r: 3, tc: 6, mc: 3, mr: 3 }, shape: "kite", tone: "purple", fill: "#f5f5f5" },
+    { value: siteConfig.edition, label: "Edition", span: { c: 3, r: 3, tc: 6, mc: 6, mr: 3 }, shape: "slant-l", tone: "red", fill: "#f5f5f5" },
   ];
-  return <section className="asy-section asy-about" aria-labelledby="asy-about-title">
-    <div className="asy-wrap asy-about-grid">
-      <div className="asy-about-copy">
-        <SectionHead code="Section 05 · Inside the facility" id="asy-about-title" title="Not every experiment is an accident." />
-        <p className="asy-body">{siteConfig.festivalName} is the technology festival of the {siteConfig.departmentName} at {siteConfig.collegeName}, {siteConfig.campus}, {siteConfig.city}. For two days the department turns into a facility of challenges: building, arguing, designing and exploring.</p>
-        <p className="asy-body asy-muted">The vision, mission and participation figures will appear here once the organizers publish them.</p>
-        <Bubble tail="left" className="asy-about-bubble">Pick a cell. Any cell. Just don’t say you weren’t warned.</Bubble>
-      </div>
-      <div className="asy-about-art asy-pop">
-        <svg viewBox="0 0 400 300" className="asy-corridor" role="img" aria-label="Ink drawing of an empty asylum corridor lined with cell doors, lit by one green lamp">
-          <rect width="400" height="300" fill="#19131f" />
-          <path d="M0 0 L150 110 H250 L400 0 Z" fill="#231a2b" stroke="#0d0d0d" strokeWidth="5" />
-          <path d="M0 300 L150 190 H250 L400 300 Z" fill="#29143b" stroke="#0d0d0d" strokeWidth="5" />
-          <path d="M0 0 L150 110 V190 L0 300 Z" fill="#2e2438" stroke="#0d0d0d" strokeWidth="5" />
-          <path d="M400 0 L250 110 V190 L400 300 Z" fill="#2e2438" stroke="#0d0d0d" strokeWidth="5" />
-          <rect x="150" y="110" width="100" height="80" fill="#0d0d0d" />
-          <rect x="185" y="135" width="30" height="55" fill="#1ddd33" opacity=".35" />
-          {[[30, 80, 60, 150], [90, 105, 40, 110], [370, 80, 340, 150], [310, 105, 290, 110]].map(([x1, y1, x2, h], i) => <path key={i} d={`M${x1} ${y1} L${x2} ${y1 + (i % 2 ? 12 : 22)} V${y1 + h - 20} L${x1} ${y1 + h}`} fill="#4b1a7a" stroke="#0d0d0d" strokeWidth="4" />)}
-          <circle className="asy-lamp" cx="200" cy="30" r="10" fill="#1ddd33" stroke="#0d0d0d" strokeWidth="4" />
-          <path d="M200 0 V20" stroke="#0d0d0d" strokeWidth="4" />
-          <rect width="400" height="300" fill="url(#asy-hatch)" opacity=".18" />
-        </svg>
-        <div className="asy-doc">
-          <p className="asy-code">Facility record</p>
+
+  return <div ref={root}>
+    <ComicPage id="asy-intro" number={2} title="The transmission" labelledBy="asy-intro-title" next="Somewhere below, the archive door creaks open…" tabIndex={-1}>
+      <Panel span={{ c: 5, r: 6, tc: 12, tr: 5, mc: 6, mr: 5 }} shape="jag-r" tone="ink" num={4} tilt={-.5} className="cb-monitor"
+        overlay={<Caption tone="red" className="cb-caption-top">REC · Channel 09 · Classified</Caption>}>
+        <Backdrop src="/joker-cinema.jpg" pos="58% 35%" className="cb-bg-monitor" />
+        <h2 id="asy-intro-title" className="cb-panel-title">The last security transmission</h2>
+        <div className="cb-crt">
+          <p className="asy-sr">{lines.join(" ")}</p>
+          <div aria-hidden="true">
+            {lines.map((line, i) => <p key={i} className="cb-crt-line">{[...line].map((char, j) => <span key={j} className="asy-tx-char">{char}</span>)}</p>)}
+            <span className="cb-cursor" />
+          </div>
+        </div>
+      </Panel>
+
+      <Panel span={{ c: 7, r: 6, tc: 12, tr: 6, mc: 6, mr: 7 }} shape="slant-l" tone="night" bleed num={5} className="cb-corridor-panel"
+        overlay={<div className="cb-clipping">
+          <p className="cb-clipping-head">Facility record <span className="asy-stamp">Classified</span></p>
           <dl>
             <div><dt>College</dt><dd>{siteConfig.collegeName}</dd></div>
             <div><dt>Department</dt><dd>{siteConfig.departmentName}</dd></div>
             <div><dt>Festival</dt><dd>{siteConfig.festivalName}</dd></div>
           </dl>
-          <span className="asy-stamp asy-doc-stamp">Classified</span>
+        </div>}>
+        <Backdrop src="/arkham-hall-cinematic.png" pos="50% 55%" alt="A long gothic asylum hall at night, lanterns reflected on a wet stone floor" className="cb-bg-hall" />
+        <div className="cb-corridor-copy">
+          <h2 className="cb-over-title">Not every experiment is an accident.</h2>
+          <Caption className="cb-corridor-cap">{siteConfig.festivalName} is the technology festival of the {siteConfig.departmentName} at {siteConfig.collegeName}, {siteConfig.campus}, {siteConfig.city}.</Caption>
+          <Caption tone="green" className="cb-corridor-cap cb-corridor-cap-b">For two days the department turns into a facility of challenges: building, arguing, designing and exploring.</Caption>
+          <p className="cb-handnote">Vision, mission &amp; participation figures: coming once the organizers publish them.</p>
         </div>
-      </div>
-      <ul className="asy-stats">
-        {stats.map(s => <li key={s.label} className="asy-pop"><strong className="asy-display">{s.value}</strong><span>{s.label}</span></li>)}
-      </ul>
-    </div>
-  </section>;
+      </Panel>
+
+      {stats.map((stat, i) => <Panel key={stat.label} span={stat.span} shape={stat.shape} tone={stat.tone} num={6 + i} tilt={i % 2 ? .7 : -.7} className="cb-stat"
+        overlay={i === 1 ? <div className="cb-thought" aria-hidden="true">Pick a cell. Any cell. Just don’t say you weren’t warned.</div> : undefined}>
+        <Backdrop src={statArt[i]} className="cb-bg-stat" />
+        <div className="cb-stat-boom"><Boom fill={stat.fill} /><strong>{stat.value}</strong></div>
+        <p className="cb-stat-label">{stat.label}</p>
+      </Panel>)}
+    </ComicPage>
+  </div>;
 }
 
-/* ───────── 06 Cell block ───────── */
+/* ───────── Page 3: the archive (photo panels + lightbox) ───────── */
 
-function CellBlock() {
-  return <section id="asy-events" className="asy-section asy-cells" aria-labelledby="asy-cells-title">
-    <div className="asy-wrap">
-      <SectionHead code="Section 06 · The cell block" id="asy-cells-title" title="Choose your experiment."
-        lead="Every cell contains a different challenge. Choose carefully. Not every experiment is meant for everyone." />
-      <p className="asy-notice"><span className="asy-tag asy-tag-red">Preview</span> Event names are from the organizers. Formats, dates, venues and registration will be announced.</p>
-      <ul className="asy-card-grid">
-        {caseFiles.slice(0, 6).map((file, i) => <li key={file.id} className="asy-pop"><EventCard file={file} index={i} /></li>)}
-      </ul>
-    </div>
-  </section>;
+const archiveLayout: { span: Span; shape: Shape; tilt: number }[] = [
+  { span: { c: 7, r: 5, cs: 1, rs: 1, tc: 12, tr: 4, mc: 6, mr: 4 }, shape: "slant-r", tilt: -.4 },
+  { span: { c: 5, r: 3, tc: 6, mc: 3, mr: 3 }, shape: "wedge-t", tilt: .8 },
+  { span: { c: 4, r: 3, tc: 6, mc: 3, mr: 3 }, shape: "rect", tilt: -.9 },
+  { span: { c: 3, r: 3, tc: 4, mc: 6, mr: 2 }, shape: "lean", tilt: .6 },
+  { span: { c: 5, r: 3, tc: 8, mc: 2, mr: 2 }, shape: "slant-l", tilt: -.5 },
+  { span: { c: 3, r: 3, tc: 4, mc: 4, mr: 2 }, shape: "kite", tilt: 1 },
+  { span: { c: 4, r: 3, tc: 4, mc: 3, mr: 2 }, shape: "wedge-b", tilt: -.7 },
+  { span: { c: 5, r: 3, tc: 4, mc: 3, mr: 2 }, shape: "jag-l", tilt: .5 },
+  { span: { c: 12, r: 2, tc: 12, mc: 6, mr: 2 }, shape: "lean", tilt: 0 },
+];
+
+function PageThreeArchive() {
+  const [open, setOpen] = useState<number | null>(null);
+  const items: LightboxItem[] = archivePhotos.length
+    ? archivePhotos
+    : archivePlaceholders.map(category => ({ alt: `Placeholder for a ${category.toLowerCase()} photograph from a previous edition`, caption: `${category} · photograph pending`, year: "Previous edition", category, placeholder: true }));
+
+  return <ComicPage id="asy-archive" number={3} title="The archives" labelledBy="asy-archive-title" next="Someone has been pinning things to the wall…" tabIndex={-1}>
+    <Panel span={{ c: 5, r: 2, cs: 8, rs: 1, tc: 12, mc: 6, mr: 3 }} shape="wedge-b" tone="red" num="A" tilt={1} className="cb-archive-title"
+      overlay={<>
+        <figure className="cb-polaroid" aria-hidden="true"><img src="/asylum-archive-duo.jpg" alt="" loading="lazy" decoding="async" /><figcaption>Exhibit A</figcaption></figure>
+        {!archivePhotos.length && <p className="cb-sticky" aria-hidden="true">Photos not supplied yet: these frames show the layout only.</p>}
+      </>}>
+      <h2 id="asy-archive-title" className="cb-panel-title cb-panel-title-xl">The archives never lie</h2>
+      <p className="cb-narration cb-narration-light">Recovered memories. Unforgettable battles. A record of everything that happened before you arrived.</p>
+      {!archivePhotos.length && <p className="asy-sr">Photographs from previous editions have not been supplied yet. These frames show the layout only.</p>}
+    </Panel>
+    {items.map((item, i) => {
+      const layout = archiveLayout[i % archiveLayout.length];
+      return <Panel key={`${item.category}-${i}`} span={layout.span} shape={layout.shape} tilt={layout.tilt} tone="ink" bleed interactive num={i + 1} className={`cb-photo${i === 0 ? " cb-photo-feature" : ""}`}
+        overlay={<Caption tone={i % 3 === 1 ? "green" : "paper"} className="cb-photo-cap">{item.caption}</Caption>}>
+        <button type="button" className="cb-photo-btn" onClick={() => setOpen(i)}>
+          {item.src && !item.placeholder
+            ? <img src={item.src} alt={item.alt} loading="lazy" decoding="async" />
+            : <span className="cb-photo-pending" aria-hidden="true"><GrinMark /><span>Photo pending</span></span>}
+          <span className="asy-sr">Open in viewer: {item.caption}, {item.year}</span>
+          <span className="cb-photo-year" aria-hidden="true">{item.year}</span>
+        </button>
+      </Panel>;
+    })}
+    <Lightbox items={items} index={open} onChange={setOpen} onClose={() => setOpen(null)} />
+  </ComicPage>;
 }
 
-/* ───────── 07 Database preview ───────── */
+/* ───────── Page 4: the cell block (featured events + database preview) ───────── */
 
-function Database() {
-  return <section className="asy-section asy-database" aria-labelledby="asy-db-title">
-    <div className="asy-wrap asy-db-grid">
-      <div>
-        <SectionHead code="Section 07 · Restricted database" id="asy-db-title" title="The complete experiment database"
-          lead="Every challenge. Every competition. Every restricted file. The complete list is waiting inside." />
-        <BurstLink to={COMIC_EVENTS} className="asy-db-cta">Open all classified files</BurstLink>
-      </div>
-      <div className="asy-terminal asy-pop">
-        <p className="asy-terminal-bar"><span className="asy-led" /> query: count(*) group by category</p>
-        <dl className="asy-db-counts">
-          <div className="asy-db-total"><dt>Total files</dt><dd className="asy-display">{caseFiles.length}</dd></div>
-          {categories.map(category => <div key={category}>
-            <dt>{category}<small>{categoryLine[category]}</small></dt>
-            <dd className="asy-display">{caseFiles.filter(f => f.category === category).length}</dd>
-          </div>)}
-        </dl>
-      </div>
+const cellLayout: { span: Span; shape: Shape; tilt: number }[] = [
+  { span: { c: 7, r: 6, cs: 1, rs: 1, tc: 12, tr: 5, mc: 6, mr: 5 }, shape: "slant-r", tilt: -.5 },
+  { span: { c: 5, r: 4, tc: 6, mc: 6, mr: 4 }, shape: "wedge-t", tilt: .8 },
+  { span: { c: 4, r: 4, tc: 6, mc: 3, mr: 5 }, shape: "lean", tilt: -.8 },
+  { span: { c: 4, r: 4, tc: 6, mc: 3, mr: 5 }, shape: "kite", tilt: .6 },
+  { span: { c: 4, r: 4, tc: 6, mc: 6, mr: 4 }, shape: "jag-l", tilt: -.6 },
+  { span: { c: 6, r: 4, tc: 12, mc: 6, mr: 4 }, shape: "wedge-b", tilt: .4 },
+];
+
+function EventPanel({ file, index }: { file: CaseFile; index: number }) {
+  const layout = cellLayout[index];
+  const art = eventArt[file.id];
+  const day = dayLabel(file);
+  const time = known(file.time);
+  const venue = known(file.venue);
+  const meta = !day && !time && !venue ? "Date, time & venue: pending" : [day, time, venue].filter(Boolean).join(" · ");
+  return <Panel as="article" span={layout.span} shape={layout.shape} tilt={layout.tilt} tone={index % 2 ? "deep" : "night"} bleed interactive num={file.code} className={`cb-event${index === 0 ? " cb-event-lead" : ""}`}
+    overlay={<>
+      <Caption tone="green" className="cb-event-cat">{file.category} · {file.kind}</Caption>
+      <div className="cb-event-reveal" aria-hidden="true"><span className="cb-event-meta">{meta}</span><span>{file.preview ? "Format and participation details will be announced." : file.description}</span></div>
+      {index === 0 && <Sfx className="cb-sfx-pop cb-sfx-main">Main event!</Sfx>}
+    </>}>
+    {art ? <Backdrop src={art.src} pos={art.pos} className="cb-bg-event" /> : <CellDoor number={file.number} label="" tone={index % 2 ? "paper" : "purple"} />}
+    <div className="cb-event-text">
+      <h3 className="cb-event-title"><PageLink className="cb-stretch" to={eventPath(file.slug)}>{file.title}<span className="asy-sr">: {meta}. {statusLabel[file.status]}. Open the case file.</span></PageLink></h3>
+      <p className="cb-event-foot" aria-hidden="true"><span className={`cb-stamp cb-stamp-${file.status}`}>{statusLabel[file.status]}</span><span className="cb-event-open">Open the case file</span></p>
     </div>
-  </section>;
+  </Panel>;
 }
 
-/* ───────── 08 Sponsors ───────── */
-
-function Sponsors() {
-  const list = sponsors.length ? sponsors : showPlaceholders ? sponsorTierPlaceholders.map((tier, i) => ({ name: `Sponsor ${i + 1}`, tier, logo: "", url: undefined })) : [];
-  const [lead, ...rest] = list;
-  return <section id="asy-sponsors" className="asy-section asy-sponsors" aria-labelledby="asy-sponsors-title" tabIndex={-1}>
-    <div className="asy-wrap">
-      <SectionHead code="Section 08 · Authorized partners" id="asy-sponsors-title" title="The people funding the madness" align="center"
-        lead="Behind every experiment stands an organization willing to support the chaos." />
-      {!sponsors.length && <p className="asy-notice asy-notice-center">
-        {showPlaceholders ? <><span className="asy-tag asy-tag-red">Dev placeholder</span> No sponsors have been confirmed. These plaques are visible only on the development server.</> : "Partner announcements are coming."}
-      </p>}
-      {!list.length && <a className="asy-plaque asy-plaque-invite" href="#asy-contact">
-        <span className="asy-plaque-tier asy-code">Vacancy</span>
-        <strong>Become an authorized partner</strong>
-        <span>Ask the facility about supporting {siteConfig.festivalName}</span>
-        <span className="asy-plaque-bolts" aria-hidden="true" />
-      </a>}
-      {lead && <div className="asy-plaques">
-        <Plaque sponsor={lead} main />
-        <ul className="asy-plaque-grid">{rest.map((s, i) => <li key={`${s.name}-${i}`} className="asy-pop"><Plaque sponsor={s} /></li>)}</ul>
-      </div>}
-    </div>
-  </section>;
+function PageFourCellBlock() {
+  return <ComicPage id="asy-events" number={5} title="The cell block" labelledBy="asy-cells-title" next="Who’s paying for all this chaos?">
+    <Panel span={{ c: 5, r: 2, cs: 8, rs: 1, tc: 12, mc: 6, mr: 3 }} shape="jag-r" tone="purple" num="B" tilt={-1} className="cb-cells-title"
+      overlay={<span className="cb-stamp cb-stamp-pending cb-preview-stamp" aria-hidden="true">Preview records</span>}>
+      <h2 id="asy-cells-title" className="cb-panel-title cb-panel-title-xl">Choose your experiment.</h2>
+      <p className="cb-narration cb-narration-light">Every cell contains a different challenge. Choose carefully. Not every experiment is meant for everyone.</p>
+      <p className="asy-sr">Preview: event names are from the organizers. Formats, dates, venues and registration will be announced.</p>
+    </Panel>
+    {caseFiles.slice(0, 6).map((file, i) => <EventPanel key={file.id} file={file} index={i} />)}
+    <Panel span={{ c: 6, r: 4, tc: 12, mc: 6, mr: 6 }} shape="slant-l" tone="ink" num="C" className="cb-db"
+      overlay={<BurstLink to={COMIC_EVENTS} className="cb-db-burst">Open all classified files</BurstLink>}>
+      <Backdrop src="/floor-mask-clown.png" pos="50% 40%" className="cb-bg-db" />
+      <h2 className="cb-panel-title">The complete experiment database</h2>
+      <p className="cb-narration cb-narration-light">Every challenge. Every competition. Every restricted file. The complete list is waiting inside.</p>
+      <dl className="cb-db-counts">
+        <div className="cb-db-total"><dt>Total files</dt><dd>{caseFiles.length}</dd></div>
+        {categories.map(category => <div key={category}><dt>{category}<small>{categoryLine[category]}</small></dt><dd>{caseFiles.filter(f => f.category === category).length}</dd></div>)}
+      </dl>
+    </Panel>
+  </ComicPage>;
 }
 
-function Plaque({ sponsor, main = false }: { sponsor: { name: string; tier: string; logo: string; url?: string }; main?: boolean }) {
-  const body = <>
-    <span className="asy-plaque-tier asy-code">{sponsor.tier}</span>
-    {sponsor.logo ? <img src={sponsor.logo} alt={sponsor.name} loading="lazy" /> : <span className="asy-plaque-placeholder">Logo pending</span>}
-    <span className="asy-plaque-bolts" aria-hidden="true" />
+/* ───────── Page 5: the cast (sponsors wall + personnel) ───────── */
+
+function PageFiveCast() {
+  const sponsorList = sponsors.length ? sponsors : showPlaceholders ? sponsorTierPlaceholders.map((tier, i) => ({ name: `Sponsor ${i + 1}`, tier, logo: "", url: undefined as string | undefined })) : [];
+  const people = personnel.length ? personnel : showPlaceholders ? personnelGroupPlaceholders.map(group => ({ name: "Name pending", role: group, group, photo: "" })) : [];
+  const plaque = (s: { name: string; tier: string; logo: string }) => <>
+    <span className="cb-plaque-tier">{s.tier}</span>
+    {s.logo ? <img src={s.logo} alt={s.name} loading="lazy" /> : <span className="cb-plaque-empty">Logo pending</span>}
   </>;
-  const cls = `asy-plaque${main ? " asy-plaque-main" : ""}`;
-  return sponsor.url
-    ? <a className={cls} href={sponsor.url} target="_blank" rel="noopener noreferrer">{body}<span className="asy-sr"> (opens {sponsor.name} website)</span></a>
-    : <div className={cls}>{body}</div>;
-}
 
-/* ───────── 09 Personnel ───────── */
-
-function Personnel() {
-  const list = personnel.length ? personnel : showPlaceholders ? personnelGroupPlaceholders.map(group => ({ name: "Name pending", role: group, group, photo: "" })) : [];
-  return <section id="asy-personnel" className="asy-section asy-personnel" aria-labelledby="asy-personnel-title" tabIndex={-1}>
-    <div className="asy-wrap">
-      <SectionHead code="Section 09 · Personnel files" id="asy-personnel-title" title="Meet the people running this facility" lead="Someone has to keep the asylum operational." />
-      {!personnel.length && <p className="asy-notice">
-        {showPlaceholders ? <><span className="asy-tag asy-tag-red">Dev placeholder</span> No team members have been supplied. These ID cards are visible only on the development server.</> : "Personnel files are being prepared and will be published by the organizers."}
-      </p>}
-      <ul className="asy-id-grid">
-        {list.map((p, i) => <li key={`${p.role}-${i}`} className="asy-pop">
-          <article className="asy-id">
-            <p className="asy-id-top"><span className="asy-code">ID-{String(i + 1).padStart(3, "0")}</span><span className="asy-id-stamp">Authorized personnel</span></p>
-            <div className="asy-id-photo">{p.photo ? <img src={p.photo} alt={`Portrait of ${p.name}`} loading="lazy" /> : <span aria-hidden="true"><GrinMark /></span>}</div>
-            <div className="asy-id-info">
-              <h3>{p.name}</h3>
-              <p>{p.role}</p>
-              <p className="asy-code">{p.group}</p>
-            </div>
-          </article>
-        </li>)}
+  return <ComicPage number={6} title="The cast" labelledBy="asy-sponsors-title" next="Lost already? There’s a number to call…">
+    <Panel id="asy-sponsors" span={{ c: 8, r: 6, cs: 1, rs: 1, tc: 12, tr: 5, mc: 6, mr: 7 }} shape="wedge-t" tone="deep" num={1} className="cb-wall"
+      overlay={<Sfx className="cb-sfx-pop cb-sfx-clink">Clink!</Sfx>}>
+      <Backdrop src="/harley-wall-mural.png" pos="50% 25%" className="cb-bg-wall" />
+      <h2 id="asy-sponsors-title" className="cb-over-title cb-wall-title">The people funding the madness</h2>
+      <Caption className="cb-wall-cap">Behind every experiment stands an organization willing to support the chaos.</Caption>
+      <ul className="cb-plaques">
+        {sponsorList.length
+          ? sponsorList.map((s, i) => <li key={`${s.name}-${i}`} className={i === 0 ? "cb-plaque-lead" : undefined}>
+              {s.url
+                ? <a className="cb-plaque" href={s.url} target="_blank" rel="noopener noreferrer">{plaque(s)}<span className="asy-sr"> (opens {s.name} website)</span></a>
+                : <div className="cb-plaque">{plaque(s)}</div>}
+            </li>)
+          : [1, 2, 3].map(n => <li key={n} className={n === 1 ? "cb-plaque-lead" : undefined}><div className="cb-plaque cb-plaque-vacant"><span className="cb-plaque-tier">Plaque {n}</span><span className="cb-plaque-empty">Vacant</span></div></li>)}
       </ul>
-    </div>
-  </section>;
+      {!sponsors.length && <p className="cb-note cb-wall-note">{showPlaceholders ? "Dev placeholder plaques: no sponsors have been confirmed. These show only on the development server." : "Partner announcements are coming. No sponsors are listed until they are confirmed."}</p>}
+    </Panel>
+
+    <Panel span={{ c: 4, r: 3, cs: 9, rs: 1, tc: 6, mc: 6, mr: 3 }} shape="kite" tone="paper" num={2} tilt={1.2} interactive className="cb-ad"
+      overlay={<Sfx className="cb-sfx-ad">Wanted!</Sfx>}>
+      <div className="cb-ad-mug" aria-hidden="true"><img src="/joker-dc.jpg" alt="" loading="lazy" decoding="async" /></div>
+      <div className="cb-ad-copy">
+      <p className="cb-ad-kicker">Vacancy notice</p>
+      <p className="cb-ad-title">Become an authorized partner</p>
+      <a className="cb-stretch cb-ad-link" href="#asy-contact">Ask the facility about supporting {siteConfig.festivalName}</a>
+      </div>
+    </Panel>
+
+    <Panel id="asy-personnel" span={{ c: 4, r: 3, cs: 9, rs: 4, tc: 6, mc: 6, mr: 3 }} shape="slant-l" tone="red" num={3} tilt={-.8} className="cb-cast-title"
+      overlay={<img className="cb-cutout cb-cutout-joker" src="/joker-transparent.png" alt="" aria-hidden="true" loading="lazy" decoding="async" />}>
+      <h2 className="cb-panel-title cb-panel-title-xl">Meet the people running this facility</h2>
+      <p className="cb-narration cb-narration-light">Someone has to keep the asylum operational.</p>
+    </Panel>
+
+    <Panel span={{ c: 12, r: 4, tc: 12, mc: 6, mr: 5 }} shape="lean" tone="ink" num={4} className="cb-roster-panel">
+      <Backdrop src="/asylum-aged-stone.png" className="cb-bg-stone" />
+      {people.length
+        ? <ul className="cb-roster">{people.map((p, i) => <li key={`${p.role}-${i}`} className="cb-mug" style={{ "--tilt": `${[-2, 1.5, -1, 2][i % 4]}deg` } as CSSProperties}>
+            <div className="cb-mug-photo">{p.photo ? <img src={p.photo} alt={`Portrait of ${p.name}`} loading="lazy" /> : <GrinMark />}<span className="cb-mug-id" aria-hidden="true">ID-{String(i + 1).padStart(3, "0")}</span></div>
+            <p className="cb-mug-name">{p.name}</p>
+            <p className="cb-mug-role">{p.role}</p>
+          </li>)}</ul>
+        : <div className="cb-casting">
+            <div className="cb-casting-faces" aria-hidden="true">{[0, 1, 2].map(i => <span key={i}><GrinMark /><b>?</b></span>)}</div>
+            <Bubble tail="left" className="cb-casting-bubble">Personnel files are being prepared and will be published by the organizers.</Bubble>
+          </div>}
+      {showPlaceholders && !personnel.length && <p className="cb-note">Dev placeholder ID cards: no team members have been supplied. They show only on the development server.</p>}
+    </Panel>
+  </ComicPage>;
 }
 
-/* ───────── 10 Contact ───────── */
+/* ───────── Page 6: communication (contact advertisement + location) ───────── */
 
 function contactValue(block: ContactBlock) {
   if (!block.value) return <Pending>{block.placeholder}</Pending>;
@@ -388,7 +406,7 @@ function contactValue(block: ContactBlock) {
 type Field = "name" | "email" | "phone" | "subject" | "message";
 type FormState = { status: "idle" | "sending" | "sent" | "error" | "offline"; message: string };
 
-function Contact() {
+function ContactForm() {
   const id = useId();
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [state, setState] = useState<FormState>({ status: "idle", message: "" });
@@ -412,7 +430,7 @@ function Contact() {
 
     // Integration point: siteConfig.contactEndpoint. Without it nothing is sent, and the form says so.
     if (!siteConfig.contactEndpoint) {
-      setState({ status: "offline", message: "Not sent. The transmission line is not connected yet, so this static site cannot deliver messages. Please use the contact details above once they are published." });
+      setState({ status: "offline", message: "Not sent. The transmission line is not connected yet, so this static site cannot deliver messages. Please use the contact details once they are published." });
       return;
     }
     setState({ status: "sending", message: "Sending transmission…" });
@@ -431,89 +449,88 @@ function Contact() {
     const common = { id: `${id}-${name}`, name, "aria-invalid": Boolean(error), "aria-describedby": error ? `${id}-${name}-error` : undefined, required: props.required, autoComplete: props.autoComplete };
     return <div className={`asy-field${props.textarea ? " asy-field-wide" : ""}`}>
       <label htmlFor={common.id}>{label}{props.required ? <span aria-hidden="true"> *</span> : <span className="asy-optional"> (optional)</span>}</label>
-      {props.textarea ? <textarea rows={5} {...common} /> : <input type={props.type ?? "text"} {...common} />}
+      {props.textarea ? <textarea rows={4} {...common} /> : <input type={props.type ?? "text"} {...common} />}
       {error && <p id={`${id}-${name}-error`} className="asy-field-error">{error}</p>}
     </div>;
   };
 
-  return <section id="asy-contact" className="asy-section asy-contact" aria-labelledby="asy-contact-title" tabIndex={-1}>
-    <div className="asy-wrap">
-      <SectionHead code="Section 10 · Communication center" id="asy-contact-title" title="Lost? Confused? Contact the facility." lead="Every question has an answer. Every visitor has a contact point." />
-      <div className="asy-contact-grid">
-        <ul className="asy-contact-list">
-          {contactBlocks.map(block => <li key={block.label} className="asy-pop">
-            {block.kind === "phone" ? <Phone aria-hidden="true" size={20} /> : <Mail aria-hidden="true" size={20} />}
-            <div><p className="asy-code">{block.label}</p><p>{contactValue(block)}</p></div>
-          </li>)}
-        </ul>
-        <form className="asy-form asy-pop" noValidate onSubmit={event => void submit(event)} aria-describedby={`${id}-status`}>
-          <p className="asy-terminal-bar"><span className="asy-led" /> Secure channel · transmission form</p>
-          <div className="asy-form-fields">
-            {field("name", "Full name", { required: true, autoComplete: "name" })}
-            {field("email", "Email address", { type: "email", required: true, autoComplete: "email" })}
-            {field("phone", "Phone number", { type: "tel", autoComplete: "tel" })}
-            {field("subject", "Subject", { required: true })}
-            {field("message", "Message", { required: true, textarea: true })}
-          </div>
-          <button type="submit" className="asy-btn asy-btn-red" disabled={sending} aria-disabled={sending}><Send aria-hidden="true" size={18} /> {sending ? "Sending…" : "Send transmission"}</button>
-          <p id={`${id}-status`} role="status" aria-live="polite" className={`asy-form-status asy-form-${state.status}`}>{state.message}</p>
-        </form>
-      </div>
+  return <form className="cb-coupon" noValidate onSubmit={event => void submit(event)} aria-describedby={`${id}-status`}>
+    <p className="cb-coupon-head"><Scissors aria-hidden="true" size={18} /> Clip &amp; send · transmission coupon</p>
+    <div className="asy-form-fields">
+      {field("name", "Full name", { required: true, autoComplete: "name" })}
+      {field("email", "Email address", { type: "email", required: true, autoComplete: "email" })}
+      {field("phone", "Phone number", { type: "tel", autoComplete: "tel" })}
+      {field("subject", "Subject", { required: true })}
+      {field("message", "Message", { required: true, textarea: true })}
     </div>
-  </section>;
+    <button type="submit" className="asy-btn asy-btn-red" disabled={sending} aria-disabled={sending}><Send aria-hidden="true" size={18} /> {sending ? "Sending…" : "Send transmission"}</button>
+    <p id={`${id}-status`} role="status" aria-live="polite" className={`asy-form-status asy-form-${state.status}`}>{state.message}</p>
+  </form>;
 }
 
-/* ───────── 11 Venue ───────── */
-
-function Venue() {
-  const rows: [string, string | null][] = [
-    ["Institution", siteConfig.collegeName],
-    ["Department", siteConfig.departmentName],
-    ["Area", siteConfig.campus],
-    ["City", siteConfig.city],
-    ["District", siteConfig.district],
-    ["State", siteConfig.state],
-    ["Country", siteConfig.country],
-    ["Postal code", siteConfig.postalCode],
-    ["Parking", siteConfig.parking],
-    ["Entry", siteConfig.entryInstructions],
-    ["Event-day directions", siteConfig.directions],
+function PageSixContact() {
+  const address: [string, string | null][] = [
+    ["Institution", siteConfig.collegeName], ["Department", siteConfig.departmentName], ["Area", siteConfig.campus], ["City", siteConfig.city],
+    ["District", siteConfig.district], ["State", siteConfig.state], ["Country", siteConfig.country], ["Postal code", siteConfig.postalCode],
+    ["Parking", siteConfig.parking], ["Entry", siteConfig.entryInstructions], ["Event-day directions", siteConfig.directions],
   ];
-  return <section className="asy-section asy-venue" aria-labelledby="asy-venue-title">
-    <div className="asy-wrap asy-venue-grid">
-      <div className="asy-venue-info">
-        <SectionHead code="Section 11 · Locate the facility" id="asy-venue-title" title="Find your way into the asylum" />
-        <dl className="asy-address">
-          {rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value ?? <Pending />}</dd></div>)}
-        </dl>
-        <a className="asy-btn asy-btn-red asy-directions" href={directionsUrl} target="_blank" rel="noopener noreferrer"><Navigation aria-hidden="true" size={20} /> Get directions<span className="asy-sr"> (opens Google Maps)</span></a>
-      </div>
-      <figure className="asy-map asy-pop">
-        <iframe title={`Map showing ${siteConfig.collegeName}, ${siteConfig.campus}`} src={mapEmbedUrl} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
-        <figcaption><MapPin aria-hidden="true" size={16} /> {siteConfig.collegeName}, {siteConfig.campus}</figcaption>
-      </figure>
-    </div>
-  </section>;
+  return <ComicPage id="asy-contact" number={7} title="Communication" labelledBy="asy-contact-title" next="One last thing before the doors close…" tabIndex={-1}>
+    <Panel span={{ c: 7, r: 8, cs: 1, rs: 1, tc: 12, tr: 7, mc: 6, mr: 9 }} shape="wedge-t" tone="paper" num={1} className="cb-advert"
+      overlay={<div className="cb-advert-burst" aria-hidden="true"><Boom fill="#e3102b" /><span>Free!<small>No stamp needed</small></span></div>}>
+      <img className="cb-advert-figure" src="/joker-walking-ink.png" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+      <p className="cb-advert-kicker">An announcement from the facility</p>
+      <h2 id="asy-contact-title" className="cb-advert-title">Lost? Confused? <em>Contact the facility.</em></h2>
+      <p className="cb-advert-lead">Every question has an answer. Every visitor has a contact point.</p>
+      <ContactForm />
+    </Panel>
+
+    <Panel span={{ c: 5, r: 4, cs: 8, rs: 1, tc: 12, mc: 6, mr: 5 }} shape="jag-l" tone="purple" num={2} tilt={.8} className="cb-hotline"
+      overlay={<><Sfx className="cb-sfx-pop cb-sfx-ring">Ring! Ring!</Sfx><figure className="cb-hotline-photo" aria-hidden="true"><img src="/seriousGraffiti.png" alt="" loading="lazy" decoding="async" /><figcaption>Caller ID: unknown</figcaption></figure></>}>
+      <h3 className="cb-panel-title">The hotline directory</h3>
+      <ul className="cb-hotline-list">
+        {contactBlocks.map(block => <li key={block.label}>
+          {block.kind === "phone" ? <Phone aria-hidden="true" size={18} /> : <Mail aria-hidden="true" size={18} />}
+          <div><p className="cb-hotline-label">{block.label}</p><p className="cb-hotline-value">{contactValue(block)}</p></div>
+        </li>)}
+      </ul>
+    </Panel>
+
+    <Panel span={{ c: 5, r: 4, cs: 8, rs: 5, tc: 12, mc: 6, mr: 6 }} shape="slant-l" tone="ink" num={3} tilt={-.6} className="cb-location"
+      overlay={<InkArrow className="cb-location-arrow" />}>
+      <Backdrop src="/arkham-overlook.webp" pos="50% 40%" className="cb-bg-overlook" />
+      <h2 className="cb-panel-title">Find your way into the asylum</h2>
+      <dl className="cb-address">{address.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value ?? <Pending />}</dd></div>)}</dl>
+      <a className="asy-btn asy-btn-red cb-directions" href={directionsUrl} target="_blank" rel="noopener noreferrer"><Navigation aria-hidden="true" size={20} /> Get directions<span className="asy-sr"> (opens Google Maps)</span></a>
+    </Panel>
+
+    <Panel span={{ c: 12, r: 5, tc: 12, mc: 6, mr: 5 }} shape="lean" tone="night" bleed num={4} className="cb-map-panel"
+      overlay={<Caption tone="green" className="cb-map-cap"><MapPin aria-hidden="true" size={16} /> X marks the facility: {siteConfig.collegeName}, {siteConfig.campus}</Caption>}>
+      <Backdrop src="/arkham-asylum-reference.webp" pos="50% 60%" />
+      <iframe title={`Map showing ${siteConfig.collegeName}, ${siteConfig.campus}`} src={mapEmbedUrl} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+    </Panel>
+  </ComicPage>;
 }
 
-/* ───────── 12 Final CTA ───────── */
+/* ───────── Page 7: the final splash ───────── */
 
-function FinalWarning() {
-  return <section className="asy-section asy-final" aria-labelledby="asy-final-title">
-    <div className="asy-wrap">
-      <div className="asy-cover asy-pop">
-        <span className="asy-stamp asy-cover-issue">Issue #{siteConfig.edition.padStart(2, "0")} · Final page</span>
-        <GrinMark className="asy-cover-grin" />
-        <h2 id="asy-final-title" className="asy-display">The doors won’t stay open forever.</h2>
-        <p className="asy-body">Your admission to the asylum is waiting. Choose your challenge and become part of the story.</p>
-        <div className="asy-hero-actions">
+function PageSevenFinal() {
+  return <ComicPage number={8} title="The final page" labelledBy="asy-final-title">
+    <Panel span={{ c: 12, r: 6, tc: 12, mc: 6, mr: 8 }} shape="wedge-b" tone="purple" bleed className="cb-splash"
+      overlay={<><Sfx className="cb-sfx-pop cb-sfx-knock">Knock knock!</Sfx><Caption tone="ink" className="cb-the-end">The end…?</Caption></>}>
+      <Backdrop src="/joker-flag-scene.png" pos="78% 50%" className="cb-bg-splash" />
+      <div className="cb-splash-lines" aria-hidden="true" />
+      <div className="cb-splash-inner">
+        <Caption tone="red">Issue #{issue} · Final page</Caption>
+        <GrinMark className="cb-splash-grin" />
+        <h2 id="asy-final-title" className="cb-splash-title">The doors won’t stay open forever.</h2>
+        <Bubble tail="down" className="cb-splash-bubble">Your admission to the asylum is waiting. Choose your challenge and become part of the story.</Bubble>
+        <div className="cb-actions">
           {siteConfig.registrationUrl
             ? <BurstLink href={siteConfig.registrationUrl}>Register now</BurstLink>
             : <p className="asy-closed"><span className="asy-led asy-led-red" /> Registration opens when the programme is published.</p>}
           <PageLink className="asy-btn asy-btn-ghost" to={COMIC_EVENTS}>Explore all events <ArrowUpRight aria-hidden="true" size={20} /></PageLink>
         </div>
-        <span className="asy-sfx asy-cover-sfx" aria-hidden="true">KNOCK KNOCK</span>
       </div>
-    </div>
-  </section>;
+    </Panel>
+  </ComicPage>;
 }

@@ -3,6 +3,7 @@ import { ArrowUpRight, Users } from "lucide-react";
 import { PageLink } from "./link";
 import { dayLabel, known, type CaseFile } from "./eventModel";
 import { eventPath } from "./routes";
+import { eventArt } from "./art";
 import { CellDoor, Pending, StatusTag } from "./ui";
 
 const tilts = [-1.2, 0.8, -0.6, 1.4, -1, 0.6];
@@ -16,7 +17,7 @@ export function EventCard({ file, index, headingLevel = 3 }: { file: CaseFile; i
   const day = dayLabel(file);
   return <article className={`asy-card asy-card-${tone}`} style={{ "--tilt": `${tilts[index % tilts.length]}deg` } as CSSProperties}>
     <div className="asy-card-art">
-      <CellDoor number={file.number} label={file.category} tone={tone} />
+      {eventArt[file.id] ? <img className="asy-event-photo" src={eventArt[file.id].src} alt="" aria-hidden="true" loading="lazy" decoding="async" style={{ objectPosition: eventArt[file.id].pos }} /> : <CellDoor number={file.number} label={file.category} tone={tone} />}
       <span className="asy-card-granted" aria-hidden="true">Access granted</span>
     </div>
     <div className="asy-card-body">

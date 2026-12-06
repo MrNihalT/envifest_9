@@ -6,6 +6,7 @@ import { caseFiles, categories, dayLabel, findCase, known, statusLabel, type Cas
 import { siteConfig } from "./data/siteConfig";
 import { COMIC_EVENTS, homeSection } from "./routes";
 import { CellDoor, GrinMark, Pending, StatusTag } from "./ui";
+import { eventArt } from "./art";
 
 type Sort = "date" | "alpha" | "category";
 const statuses = (Object.keys(statusLabel) as Status[]).filter(s => caseFiles.some(f => f.status === s));
@@ -128,7 +129,7 @@ export function EventCaseFile({ slug }: { slug: string }) {
       <PageLink className="asy-back" to={COMIC_EVENTS}><ArrowLeft aria-hidden="true" size={18} /> All classified files</PageLink>
       <div className="asy-case-grid">
         <div className="asy-case-poster">
-          <CellDoor number={file.number} label={file.category} tone={file.number % 2 ? "purple" : "paper"} />
+          {eventArt[file.id] ? <img className="asy-event-photo" src={eventArt[file.id].src} alt="" aria-hidden="true" loading="lazy" decoding="async" style={{ objectPosition: eventArt[file.id].pos }} /> : <CellDoor number={file.number} label={file.category} tone={file.number % 2 ? "purple" : "paper"} />}
           <span className="asy-stamp asy-case-stamp">{file.preview ? "Preview record" : "Approved"}</span>
         </div>
         <div className="asy-case-main">
