@@ -49,7 +49,7 @@ export function AsylumComic() {
     <div className="asy-grain" aria-hidden="true" />
     <AsylumNav route={route} />
     <main id="asy-main" tabIndex={-1}>
-      {route.view === "home" ? <AsylumHome /> : route.view === "events" ? <EventsDirectory /> : <EventCaseFile slug={route.slug} />}
+      {route.view === "home" ? <AsylumHome /> : route.view === "events" ? <EventsDirectory /> : <EventCaseFile key={route.slug} slug={route.slug} />}
     </main>
     <AsylumFooter route={route} />
   </div>;

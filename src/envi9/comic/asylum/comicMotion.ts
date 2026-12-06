@@ -86,9 +86,16 @@ export function draw(paths: Element[], trigger: Element | undefined) {
  * Pinned horizontal page: the panel strip travels sideways while the reader scrolls down.
  * Keyboard focus on an off-screen panel scrolls the page to it. Returns cleanup for the class and listener.
  */
-export function horizontal(page: HTMLElement, track: HTMLElement, o: { navH: () => number; scrollTo: (y: number) => void }) {
+export function horizontal(page: HTMLElement, track: HTMLElement, o: { navH: () => number; scrollTo: (y: number) => void; requireFit?: boolean }) {
   page.style.setProperty("--cb-nav", `${o.navH()}px`);
   page.classList.add("cb-h");
+  // Text-heavy strips only go sideways when every panel fits the viewport height; otherwise keep the vertical page.
+  const overflows = () => track.scrollHeight > track.clientHeight + 2 || [...track.querySelectorAll<HTMLElement>(":scope > .cb-cell .cb-face")].some(face => face.scrollHeight > face.clientHeight + 2);
+  if (o.requireFit && overflows()) {
+    page.classList.remove("cb-h");
+    page.style.removeProperty("--cb-nav");
+    return null;
+  }
   const inner = () => {
     const cs = getComputedStyle(page);
     return page.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);

@@ -37,7 +37,7 @@ The two transparent mask props, `floor-mask-clown.png` and `floor-mask-joker.png
 
 `public/envi9/asylum-ivy-original.png` and `public/envi9/asylum-aged-stone.png` were generated in this workspace on 2026-12-03 from the user's abandoned-castle references. The ivy is an original transparent decal; the stone is a generated masonry surface. Neither is a scan of the supplied castle images.
 
-The earlier test event poster is no longer displayed by preview event records. The seven organizer-supplied names are retained; all other event details are pending and payment stays disabled.
+The earlier test event poster is no longer displayed by preview event records. The eight organizer-supplied names (Quiz added 2026-12-07) are retained; all other event details are pending and payment stays disabled.
 
 ## Hall details (2026-12-03)
 
@@ -84,3 +84,10 @@ The `/comic` route (`src/envi9/comic/asylum`, mapping in `art.ts`) now displays 
 ## /comic evidence wall (2026-12-06)
 
 Page 4 of `/comic` (`src/envi9/comic/asylum/Evidence.tsx`, data in `art.ts`) shows all 21 files in `public/envi9/arkhamPin`: 16 as pinned exhibits that open in the photo viewer, plus the wide laughing panel (banner), the Gotham Times front page, the pixel-art police-chase GIF (CCTV panel; replaced by a still skyline under reduced motion), the bay skyline (corkboard backdrop) and the night skyline (bottom of the page background). Exhibit notes are original captions. These are third-party character images with unconfirmed publication rights; check before deploying `/comic` publicly.
+
+## Event posters and Quiz art (2026-12-07)
+
+- `public/envi9/posters/*.svg` (1200×1600) are organizer-supplied event posters. They embed 2.5–11 MB of raster art, so the site loads 900×1200 JPEG renders from `public/envi9/posters/web/` (rendered unchanged from the SVGs). The /comic case-file pages show them as the first panel on the evidence page.
+- The full poster is displayed (user request, 2026-12-07). Its lower block shows prize pools, fees, dates, venue, coordinator phone numbers (+91 98765 43210, +91 91234 56789) and a "scan to register & pay" QR. The event records still list these as pending; confirm the poster values and test each QR before publication.
+- The posters reuse character artwork (Joker, Harley Quinn, Riddler, Two-Face and others) from the sources above; publication rights are not confirmed.
+- `public/envi9/cardImages/constantine.jpg` (2430×5268, Constantine comic illustration, source and rights unconfirmed) is the Quiz card art. `constantine-web.jpg` is a 900 px wide copy used by the site.

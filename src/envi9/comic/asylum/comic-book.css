@@ -638,3 +638,92 @@
   .cb-book .cb-progress-rail, .cb-book .cb-progress-bar { display:none; }
   .cb-book .cb-progress-strip button, .cb-book .cb-progress-tip { transition:none; }
 }
+
+/* ══════════ /comic/events: database and case-file comics ══════════ */
+.cb-book .cb-dir-code { font:700 .72rem/1.4 var(--mono); letter-spacing:.14em; text-transform:uppercase; opacity:.85; margin-bottom:.5rem; }
+.cb-book .cb-dir-title .cb-face { padding-bottom:2.4rem; }
+.cb-book .cb-dir-stats { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+.cb-book .cb-dir-stats .cb-db-total { grid-column:auto; }
+.cb-book .cb-dir-stats div { background:#0d0d0d55; border-color:#0d0d0d66; }
+.cb-book .cb-dir-stats dd { font-size:1.35rem; }
+.cb-book .cb-dir-live { display:flex; align-items:center; gap:.4rem; }
+.cb-book .cb-dir-sfx { right:-1.2rem; bottom:-1.4rem; rotate:-6deg; color:#f6e94a; }
+.cb-book .cb-dir-art .cb-face { min-height:16rem; }
+.cb-book .cb-dir-art-cap { position:absolute; left:-.6rem; bottom:-.9rem; max-width:17rem; rotate:-2deg; }
+.cb-book .cb-dir-console .cb-face { overflow:visible; clip-path:none; padding-top:2.2rem; }
+.cb-book .cb-dir-console .cb-frame { clip-path:none; }
+.cb-book .cb-dir-console-cap { position:absolute; left:1.2rem; top:-.9rem; rotate:-1.5deg; }
+.cb-book .cb-filters { border:0; box-shadow:none; background:transparent; padding:0; }
+.cb-book .cb-filters .asy-code { color:var(--green-neon); }
+.cb-book .cb-dir-count .cb-face { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.4rem 1.2rem; padding-block:.9rem; }
+.cb-book .cb-dir-count .cb-panel-title { margin:0; }
+.cb-book .cb-dir-count-text { font:700 .8rem/1.3 var(--mono); letter-spacing:.12em; text-transform:uppercase; }
+.cb-book .cb-dir-empty .cb-face { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.9rem; text-align:center; min-height:18rem; }
+.cb-book .cb-dir-empty .cb-narration { margin-top:0; }
+.cb-book .cb-dir-empty-sfx { right:6%; top:-1.4rem; rotate:-7deg; color:var(--red); }
+
+.cb-book .cb-case-crumb { grid-column:1 / -1; margin:0; }
+.cb-book .cb-case-crumb .asy-back { margin:0; padding:.3rem .8rem; background:var(--ink); color:var(--green-neon); border:3px solid var(--ink); box-shadow:3px 3px 0 var(--purple-deep); }
+.cb-book .cb-case-poster .cb-face { min-height:22rem; }
+.cb-book .cb-case-poster .asy-cell-art { position:absolute; inset:0; }
+.cb-book .cb-case-stamp { position:absolute; right:1rem; bottom:1.4rem; z-index:2; font-size:.9rem; }
+.cb-book .cb-case-sfx { right:-1.4rem; top:-1.8rem; rotate:9deg; font-size:clamp(2rem, 5vw, 3.6rem); }
+.cb-book .cb-case-main .cb-face { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:.8rem; }
+.cb-book .cb-case-main .cb-panel-title-xl { max-width:13ch; }
+.cb-book .cb-case-main .cb-narration { margin-top:0; }
+.cb-book .cb-case-closed { color:var(--white); }
+.cb-book .cb-case-cap { position:absolute; right:1.2rem; bottom:-.9rem; rotate:1.5deg; }
+.cb-book .cb-case-doc .cb-face { display:flex; flex-direction:column; gap:.7rem; }
+.cb-book .cb-case-doc .cb-panel-title { margin:0; }
+.cb-book .cb-case-doc .asy-address { border-top-color:var(--ink); }
+.cb-book .cb-case-dark .asy-list { color:var(--white); }
+.cb-book .cb-case-dark .asy-list li::marker { color:var(--green-neon); }
+.cb-book .cb-case-doc:not(.cb-case-dark) .asy-inline-link { color:var(--ink); text-decoration-color:var(--purple-deep); }
+.cb-book .cb-case-rules-sfx { right:-.5rem; top:-1.5rem; rotate:6deg; font-size:clamp(1.8rem, 4vw, 3rem); color:var(--red); }
+
+/* Pinned sideways evidence strip: wider document panels. */
+.cb-book .cb-page-evidence.cb-h .cb-grid { align-items:center; }
+/* Every panel is sized to fit the pinned height: alternate top/bottom alignment gives the stagger. */
+.cb-book .cb-page-evidence.cb-h .cb-cell { width:clamp(20rem, 28vw, 27rem); height:auto; max-height:100%; align-self:flex-start; }
+.cb-book .cb-page-evidence.cb-h .cb-cell:nth-child(even) { align-self:flex-end; }
+.cb-book .cb-page-evidence.cb-h .cb-face { min-height:min(15rem, 100%) !important; max-height:calc(100svh - var(--cb-nav, 64px) - 9rem); overflow:auto; scrollbar-width:thin; }
+.cb-book .cb-page-evidence.cb-h .cb-case-facts { width:clamp(30rem, 44vw, 42rem); }
+.cb-book .cb-page-evidence.cb-h .cb-case-facts .asy-address { grid-template-columns:repeat(2, minmax(0, 1fr)); column-gap:1.4rem; }
+.cb-book .cb-page-evidence.cb-h .cb-case-facts .asy-address div { grid-template-columns:minmax(6rem, auto) 1fr; padding:.4rem 0; }
+.cb-book .cb-tone-paper .asy-pending { color:#4a4452; border-color:#4a4452; }
+.cb-book .cb-tone-paper .asy-address dt { color:#4a4452; }
+
+@media (max-width:767px) {
+  .cb-book .cb-dir-stats { grid-template-columns:1fr; }
+  .cb-book .cb-dir-sfx { right:.2rem; bottom:-1.2rem; font-size:2.4rem; }
+  .cb-book .cb-case-poster .cb-face { min-height:17rem; }
+  .cb-book .cb-poster-cap { right:.3rem; bottom:-1.6rem; max-width:calc(100% - 1rem); font-size:.85rem; }
+}
+
+/* Organizer poster as a torn, taped comic exhibit, shown whole. */
+.cb-book .cb-shape-torn { --shape:polygon(0 1.5%, 18% 0, 41% 1.2%, 63% 0, 84% 1%, 100% 0, 100% 96%, 93% 99%, 86% 95.5%, 77% 100%, 68% 96%, 58% 99.5%, 47% 95%, 38% 99%, 27% 95.5%, 17% 100%, 8% 96%, 0 99%); }
+.cb-book .cb-case-poster-panel { margin:0; }
+.cb-book .cb-case-poster-panel .cb-face { display:grid; place-items:center; background:#0d0d0d; }
+.cb-book .cb-poster-window { position:relative; width:100%; aspect-ratio:900 / 1200; overflow:hidden; }
+.cb-book .cb-poster-window img { display:block; width:100%; height:auto; transition:scale .5s cubic-bezier(.2,.8,.2,1); transform-origin:50% 20%; }
+.cb-book .cb-case-poster-panel:hover .cb-poster-window img { scale:1.04; }
+.cb-book .cb-poster-tape { position:absolute; top:-.4rem; bottom:auto; width:6rem; height:1.7rem; padding:0; z-index:3; opacity:.92; }
+.cb-book .cb-poster-tape-l { left:-1.6rem; top:.6rem; rotate:-38deg; }
+.cb-book .cb-poster-tape-r { right:-1.6rem; top:.6rem; rotate:36deg; }
+.cb-book .cb-poster-cap { position:absolute; right:.8rem; bottom:-2.1rem; rotate:2deg; z-index:3; }
+/* In the pinned strip the whole poster must fit the viewport height, so its width follows the height. */
+.cb-book .cb-page-evidence.cb-h .cb-case-poster-panel { width:min(30rem, calc((100svh - var(--cb-nav, 64px) - 10.5rem) * .75)); }
+.cb-book .cb-page-evidence.cb-h .cb-case-poster-panel .cb-face { min-height:0 !important; max-height:none; overflow:hidden; }
+@media (prefers-reduced-motion:reduce) { .cb-book .cb-poster-window img { transition:none; } }
+
+/* Clickable poster: opens the full original in the poster viewer. */
+.cb-book .cb-poster-btn { display:block; padding:0; border:0; background:none; cursor:zoom-in; color:inherit; font:inherit; }
+.cb-book .cb-poster-btn:focus-visible { outline:4px solid var(--green-neon); outline-offset:-4px; }
+.cb-book .cb-poster-zoom {
+  position:absolute; right:.6rem; top:.6rem; white-space:nowrap; display:inline-flex; align-items:center; gap:.4rem; padding:.45rem;
+  background:var(--ink); color:var(--green-neon); border:2px solid var(--green-neon); font:700 .66rem/1 var(--mono); letter-spacing:.1em; text-transform:uppercase;
+  opacity:.9; transition:opacity .2s, scale .2s cubic-bezier(.3,1.6,.5,1);
+}
+.cb-book .cb-poster-btn:hover .cb-poster-zoom, .cb-book .cb-poster-btn:focus-visible .cb-poster-zoom { opacity:1; scale:1.06; }
+.cb-book .cb-poster-zoom-text { display:none; }
+.cb-book .cb-poster-btn:hover .cb-poster-zoom-text, .cb-book .cb-poster-btn:focus-visible .cb-poster-zoom-text { display:inline; }

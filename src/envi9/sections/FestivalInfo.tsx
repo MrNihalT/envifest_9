@@ -18,6 +18,7 @@ const cardArt: Record<string, { src: string; focus: string }> = {
   "ad-poster-making": { src: "/cardImages/quinn.jpg", focus: "45% 34%" },
   "debate": { src: "/cardImages/twoface.avif", focus: "80% 30%" },
   "ui-ux": { src: "/cardImages/scarecrow.jpg", focus: "50% 42%" },
+  "quiz": { src: "/cardImages/constantine-web.jpg", focus: "50% 34%" },
 };
 
 export function FestivalInfo() {
@@ -25,7 +26,7 @@ export function FestivalInfo() {
   return <footer id="info" className="info">
     <section id="event-files" className="wrap footer-event-files" aria-labelledby="footer-events-title">
       <div className="footer-event-heading">
-        <div><p className="kicker"><span className="pink-rule"/> THE EVENT FILES</p><h2 id="footer-events-title">All seven events.</h2></div>
+        <div><p className="kicker"><span className="pink-rule"/> THE EVENT FILES</p><h2 id="footer-events-title">All eight events.</h2></div>
         <p className="footer-event-note"><span className="footer-event-status" aria-hidden="true"/>Registration details will be posted here once confirmed.</p>
       </div>
       <ol className="footer-event-grid">{allEvents.map((event, index) => {

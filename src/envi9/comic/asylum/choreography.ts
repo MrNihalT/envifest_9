@@ -1,6 +1,6 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { draw, each, enter, horizontal, pageTurn, scrub, type Enter } from "./comicMotion";
+import { draw, each, enter, horizontal, pageTurn, scrub, type Enter, type Turn } from "./comicMotion";
 
 const DESKTOP = "(prefers-reduced-motion: no-preference) and (min-width: 1100px)";
 const MOBILE = "(prefers-reduced-motion: no-preference) and (max-width: 1099px)";
@@ -19,7 +19,7 @@ function trackPages(root: HTMLElement, pages: HTMLElement[]) {
   const setActive = (i: number) => {
     nav.dataset.current = String(i);
     buttons.forEach((b, j) => b.toggleAttribute("aria-current", i === j));
-    if (now) now.textContent = `Page ${i + 1} / ${pages.length} · ${chapters[i] ?? ""}`;
+    if (now) now.textContent = `Page ${i + 1} / ${pages.length} · ${buttons[i]?.dataset.title ?? ""}`;
   };
   setActive(0);
   pages.forEach((page, i) => {
@@ -149,6 +149,56 @@ export function choreograph(root: HTMLElement, o: Options) {
   });
 
   /* ───────── Reduced motion: no movement; navigation and page tracking still work ───────── */
+  mm.add(REDUCED, () => trackPages(root, pages));
+
+  ScrollTrigger.sort();
+  ScrollTrigger.refresh();
+  return mm;
+}
+
+/**
+ * Generic movement engine for the other /comic views (events directory, case files).
+ * Reads the page markup instead of hand-written timelines:
+ *  - .cb-page[data-turn] picks the page transition (otherwise turns rotate through a varied set);
+ *  - .cb-page[data-horizontal] becomes a pinned sideways strip on desktop (data-horizontal="fit": only if its panels fit);
+ *  - [data-enter] panels enter with that variant; img[data-drift] gets parallax; .cb-sfx-pop bursts in.
+ */
+export function autoChoreograph(root: HTMLElement, o: Options) {
+  const q = gsap.utils.selector(root);
+  const pages = q(".cb-page") as HTMLElement[];
+  const turns: Turn[] = ["slide-r", "unfold", "slide-l", "ink"];
+  const strip: Enter[] = ["down", "flip", "up", "zoom", "spin"];
+  const mm = gsap.matchMedia();
+
+  mm.add(DESKTOP, () => {
+    const cleanups: (() => void)[] = [];
+    pages.forEach((page, i) => {
+      if (i > 0) pageTurn(page, (page.dataset.turn as Turn | undefined) ?? turns[(i - 1) % turns.length]);
+      const track = page.querySelector<HTMLElement>(".cb-grid");
+      if (page.dataset.horizontal === undefined || !track) return;
+      const h = horizontal(page, track, { ...o, requireFit: page.dataset.horizontal === "fit" });
+      if (!h) return;
+      cleanups.push(h.cleanup);
+      [...track.querySelectorAll<HTMLElement>(":scope > .cb-cell")].forEach((cell, j) => j < 2
+        ? enter(cell, "up", { trigger: page, start: "top 70%", delay: j * .12 })
+        : enter(cell, strip[j % strip.length], { container: h.tween }));
+    });
+    (q("[data-enter]") as HTMLElement[]).filter(el => !el.closest(".cb-h")).forEach(el => enter(el, el.dataset.enter as Enter));
+    (q("img[data-drift]") as HTMLElement[]).forEach(img => scrub(img, { yPercent: -8, scale: 1.2 }, { yPercent: 8, scale: 1.2 }, img.closest(".cb-cell") ?? undefined));
+    each(q(".cb-sfx-pop"), "pop", { start: "top 90%" });
+    gsap.fromTo(q(".cb-progress-fill"), { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: root, start: "top top", end: "bottom bottom", scrub: true } });
+    trackPages(root, pages);
+    return () => cleanups.forEach(clean => clean());
+  });
+
+  mm.add(MOBILE, () => {
+    (q("[data-enter]") as HTMLElement[]).forEach(el => enter(el, el.dataset.enter as Enter, { m: .35 }));
+    (q("img[data-drift]") as HTMLElement[]).forEach(img => scrub(img, { yPercent: -4, scale: 1.1 }, { yPercent: 4, scale: 1.1 }, img.closest(".cb-cell") ?? undefined));
+    each(q(".cb-sfx-pop"), "pop");
+    gsap.fromTo(q(".cb-progress-bar"), { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: { trigger: root, start: "top top", end: "bottom bottom", scrub: true } });
+    trackPages(root, pages);
+  });
+
   mm.add(REDUCED, () => trackPages(root, pages));
 
   ScrollTrigger.sort();

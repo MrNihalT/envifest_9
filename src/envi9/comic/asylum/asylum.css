@@ -488,3 +488,11 @@ a.asy-plaque:hover, a.asy-plaque:focus-visible { transform:rotate(-1.5deg) trans
 /* Event artwork (public/envi9/cardImages and friends) in the directory cards and case files. */
 .asy-event-photo { display:block; width:100%; height:100%; object-fit:cover; filter:contrast(1.08) saturate(1.05); }
 .asy-card-art:has(.asy-event-photo) .asy-event-photo { position:absolute; inset:0; }
+
+/* Poster viewer: the whole portrait poster fits the screen; the original file opens for zooming. */
+.asy-lightbox-poster .asy-lightbox-backdrop { padding:3.8rem .75rem 1rem; }
+.asy-lightbox-poster .asy-lightbox-frame { width:auto; max-width:100%; padding:.5rem; }
+.asy-lightbox-poster .asy-lightbox-frame img { display:block; width:auto; max-width:100%; height:calc(100dvh - 11rem); max-height:none; aspect-ratio:3 / 4; object-fit:contain; margin-inline:auto; }
+.asy-lightbox-poster .asy-lightbox-frame figcaption { max-width:calc((100dvh - 11rem) * .75); }
+.asy-lightbox-original { margin-left:auto; font:700 .78rem/1 var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--purple-deep); text-decoration:underline; text-underline-offset:3px; min-height:32px; display:inline-flex; align-items:center; }
+@media (max-width:600px) { .asy-lightbox-poster .asy-lightbox-frame img { width:100%; height:auto; } .asy-lightbox-poster .asy-lightbox-frame figcaption { max-width:none; } }

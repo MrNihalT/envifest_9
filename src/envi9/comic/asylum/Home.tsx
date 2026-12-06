@@ -3,7 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { useLenis } from "lenis/react";
-import { ArrowUpRight, ChevronLeft, ChevronRight, Mail, MapPin, Navigation, Phone, Scissors, Send } from "lucide-react";
+import { ArrowUpRight, Mail, MapPin, Navigation, Phone, Scissors, Send } from "lucide-react";
 import { PageLink } from "./link";
 import { AsylumGate } from "./AsylumGate";
 import { Lightbox, type LightboxItem } from "./Lightbox";
@@ -16,6 +16,10 @@ import { Backdrop, Boom, Caption, ComicPage, InkArrow, Panel, Sfx, type Shape, t
 import { eventArt, statArt } from "./art";
 import { PageEvidence } from "./Evidence";
 import { chapters, choreograph } from "./choreography";
+import { ComicProgress } from "./ComicNav";
+import { useComicMotion, useLenisRef } from "./comicHooks";
+import { EventPanel } from "./EventPanel";
+import { homeEventLayout } from "./eventLayouts";
 import "./comic-book.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -25,24 +29,12 @@ const issue = siteConfig.edition.padStart(2, "0");
 /** /comic home: one continuous graphic novel of eight pages, navigated like a comic (choreography.ts). */
 export function AsylumHome() {
   const root = useRef<HTMLDivElement>(null);
-  const lenis = useLenis();
-  const lenisRef = useRef(lenis);
-  lenisRef.current = lenis;
+  const lenisRef = useLenisRef();
 
-  useGSAP(() => {
-    if (!root.current) return;
-    const navH = () => document.querySelector<HTMLElement>(".asy-nav")?.offsetHeight ?? 0;
-    const scrollTo = (y: number) => { if (lenisRef.current) lenisRef.current.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y); };
-    const mm = choreograph(root.current, { navH, scrollTo });
-    // Fonts and lazy art change measured geometry: re-measure pins and triggers once they settle.
-    const refresh = () => ScrollTrigger.refresh();
-    void document.fonts?.ready.then(refresh);
-    window.addEventListener("load", refresh);
-    return () => { window.removeEventListener("load", refresh); mm.revert(); };
-  }, { scope: root });
+  useComicMotion(root, lenisRef, choreograph);
 
   return <div ref={root} className="cb-book">
-    <ComicProgress lenisRef={lenisRef} />
+    <ComicProgress chapters={chapters} lenisRef={lenisRef} />
     <PageOneGates />
     <PageTwoTransmission />
     <PageThreeArchive />
@@ -52,38 +44,6 @@ export function AsylumHome() {
     <PageSixContact />
     <PageSevenFinal />
   </div>;
-}
-
-/** Page navigator: a numbered strip on desktop, a previous/next pill on phones. Active page is set by choreography.ts. */
-function ComicProgress({ lenisRef }: { lenisRef: { current: ReturnType<typeof useLenis> } }) {
-  const nav = useRef<HTMLElement>(null);
-  const go = (i: number) => {
-    const pages = nav.current?.closest(".cb-book")?.querySelectorAll<HTMLElement>(".cb-page");
-    const page = pages?.[Math.max(0, Math.min(i, pages.length - 1))];
-    if (!page) return;
-    const target = page.parentElement?.classList.contains("pin-spacer") ? page.parentElement : page;
-    const offset = -(document.querySelector<HTMLElement>(".asy-nav")?.offsetHeight ?? 0);
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (lenisRef.current) lenisRef.current.scrollTo(target, { offset, immediate: reduced });
-    else target.scrollIntoView();
-  };
-  const step = (delta: number) => go(Number(nav.current?.dataset.current ?? 0) + delta);
-  return <nav ref={nav} className="cb-progress" aria-label="Comic pages" data-current="0">
-    <ol className="cb-progress-strip">
-      {chapters.map((title, i) => <li key={title}>
-        <button type="button" data-page={i} onClick={() => go(i)} aria-label={`Page ${i + 1}: ${title}`}>
-          <span aria-hidden="true">{i + 1}</span><span className="cb-progress-tip" aria-hidden="true">{title}</span>
-        </button>
-      </li>)}
-    </ol>
-    <span className="cb-progress-rail" aria-hidden="true"><span className="cb-progress-fill" /></span>
-    <div className="cb-progress-pill">
-      <button type="button" onClick={() => step(-1)} aria-label="Previous page"><ChevronLeft aria-hidden="true" size={20} /></button>
-      <span className="cb-progress-now">Page 1 / {chapters.length} · {chapters[0]}</span>
-      <button type="button" onClick={() => step(1)} aria-label="Next page"><ChevronRight aria-hidden="true" size={20} /></button>
-      <span className="cb-progress-bar" aria-hidden="true" />
-    </div>
-  </nav>;
 }
 
 /* ───────── Page 1: the gates (hero, intro, countdown) ───────── */
@@ -315,36 +275,6 @@ function PageThreeArchive() {
 
 /* ───────── Page 4: the cell block (featured events + database preview) ───────── */
 
-const cellLayout: { span: Span; shape: Shape; tilt: number }[] = [
-  { span: { c: 7, r: 6, cs: 1, rs: 1, tc: 12, tr: 5, mc: 6, mr: 5 }, shape: "slant-r", tilt: -.5 },
-  { span: { c: 5, r: 4, tc: 6, mc: 6, mr: 4 }, shape: "wedge-t", tilt: .8 },
-  { span: { c: 4, r: 4, tc: 6, mc: 3, mr: 5 }, shape: "lean", tilt: -.8 },
-  { span: { c: 4, r: 4, tc: 6, mc: 3, mr: 5 }, shape: "kite", tilt: .6 },
-  { span: { c: 4, r: 4, tc: 6, mc: 6, mr: 4 }, shape: "jag-l", tilt: -.6 },
-  { span: { c: 6, r: 4, tc: 12, mc: 6, mr: 4 }, shape: "wedge-b", tilt: .4 },
-];
-
-function EventPanel({ file, index }: { file: CaseFile; index: number }) {
-  const layout = cellLayout[index];
-  const art = eventArt[file.id];
-  const day = dayLabel(file);
-  const time = known(file.time);
-  const venue = known(file.venue);
-  const meta = !day && !time && !venue ? "Date, time & venue: pending" : [day, time, venue].filter(Boolean).join(" · ");
-  return <Panel as="article" span={layout.span} shape={layout.shape} tilt={layout.tilt} tone={index % 2 ? "deep" : "night"} bleed interactive num={file.code} className={`cb-event${index === 0 ? " cb-event-lead" : ""}`}
-    overlay={<>
-      <Caption tone="green" className="cb-event-cat">{file.category} · {file.kind}</Caption>
-      <div className="cb-event-reveal" aria-hidden="true"><span className="cb-event-meta">{meta}</span><span>{file.preview ? "Format and participation details will be announced." : file.description}</span></div>
-      {index === 0 && <Sfx className="cb-sfx-pop cb-sfx-main">Main event!</Sfx>}
-    </>}>
-    {art ? <Backdrop src={art.src} pos={art.pos} className="cb-bg-event" /> : <CellDoor number={file.number} label="" tone={index % 2 ? "paper" : "purple"} />}
-    <div className="cb-event-text">
-      <h3 className="cb-event-title"><PageLink className="cb-stretch" to={eventPath(file.slug)}>{file.title}<span className="asy-sr">: {meta}. {statusLabel[file.status]}. Open the case file.</span></PageLink></h3>
-      <p className="cb-event-foot" aria-hidden="true"><span className={`cb-stamp cb-stamp-${file.status}`}>{statusLabel[file.status]}</span><span className="cb-event-open">Open the case file</span></p>
-    </div>
-  </Panel>;
-}
-
 function PageFourCellBlock() {
   return <ComicPage id="asy-events" number={5} title="The cell block" labelledBy="asy-cells-title" next="Who’s paying for all this chaos?">
     <Panel span={{ c: 5, r: 2, cs: 8, rs: 1, tc: 12, mc: 6, mr: 3 }} shape="jag-r" tone="purple" num="B" tilt={-1} className="cb-cells-title"
@@ -353,7 +283,7 @@ function PageFourCellBlock() {
       <p className="cb-narration cb-narration-light">Every cell contains a different challenge. Choose carefully. Not every experiment is meant for everyone.</p>
       <p className="asy-sr">Preview: event names are from the organizers. Formats, dates, venues and registration will be announced.</p>
     </Panel>
-    {caseFiles.slice(0, 6).map((file, i) => <EventPanel key={file.id} file={file} index={i} />)}
+    {caseFiles.slice(0, 6).map((file, i) => <EventPanel key={file.id} file={file} layout={homeEventLayout[i]} lead={i === 0} />)}
     <Panel span={{ c: 6, r: 4, tc: 12, mc: 6, mr: 6 }} shape="slant-l" tone="ink" num="C" className="cb-db"
       overlay={<BurstLink to={COMIC_EVENTS} className="cb-db-burst">Open all classified files</BurstLink>}>
       <Backdrop src="/floor-mask-clown.png" pos="50% 40%" className="cb-bg-db" />

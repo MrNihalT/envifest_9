@@ -9,7 +9,26 @@ export const eventArt: Record<string, Art> = {
   "ad-poster-making": { src: "/cardImages/quinn.jpg", pos: "45% 34%" },
   debate: { src: "/cardImages/twoface.avif", pos: "80% 30%" },
   "ui-ux": { src: "/cardImages/scarecrow.jpg", pos: "50% 42%" },
+  quiz: { src: "/cardImages/constantine-web.jpg", pos: "50% 34%" },
 };
+
+/**
+ * Organizer posters (public/envi9/posters/*.svg, 1200×1600). The site uses 900×1200 JPEG copies in posters/web
+ * because the SVGs embed 2.5–11 MB of raster art. They are shown whole on the case-file evidence page.
+ */
+export const eventPoster: Record<string, string> = {
+  hackathon: "/posters/web/hackathon.jpg",
+  "star-of-envi": "/posters/web/star-of-envi.jpg",
+  "escape-room": "/posters/web/escape-room.jpg",
+  "vibe-coding": "/posters/web/vibe-coding.jpg",
+  "ad-poster-making": "/posters/web/ad-poster-making.jpg",
+  debate: "/posters/web/debate.jpg",
+  "ui-ux": "/posters/web/ui-ux-design.jpg",
+  quiz: "/posters/web/quiz.jpg",
+};
+
+/** The organizers' original vector posters, opened full size from the poster viewer. */
+export const posterOriginal = (web: string) => web.replace("/posters/web/", "/posters/").replace(/\.jpg$/, "-poster.svg");
 
 export const statArt = ["/door-clown-mask-1.webp", "/door-clown-mask-2.webp", "/door-clown-mask-3.webp", "/floor-mask-joker.png"];
 
