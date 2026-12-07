@@ -4,7 +4,7 @@ The annual techfest of the Department of Computer Science at **St. Joseph’s Co
 
 [Run locally](#run-locally) · [Preview on a phone](#preview-on-a-phone) · [Update events](#update-events) · [Deploy](#deploy)
 
-**Design preview.** The organizers supplied the seven event names. Dates, formats, rules, venues, fees, and registration details are pending confirmation.
+**Design preview.** The current event files are placeholders. Dates, formats, rules, venues, fees, and registration details are pending organizer confirmation.
 
 ## Explore the site
 
@@ -12,7 +12,8 @@ The annual techfest of the Department of Computer Science at **St. Joseph’s Co
 | --- | --- |
 | `/` | Select the ENVI logo to skip the intro, then scroll through the asylum gates. Use the sound control to toggle footsteps. |
 | `/#hall` | Choose **Left wall**, **Ahead**, or **Right wall**. Scroll to move between posters, then select the current event title to open its details. |
-| `/#event-files` | Use **Quick register** or **All events** to go straight to all seven event files. |
+| `/#event-files` | Use **Quick register** or **All events** to go straight to all eight event files. |
+| `/comic` | Opens the separate ENVI 9 comic experience. |
 | `/#schedule` | Switch between **Day 1** and **Day 2**. Confirmed entries will appear here as they’re added. |
 
 The hall controls support keyboard input. Reduced-motion and non-WebGL visitors can use the static experience and open event details directly.
@@ -40,7 +41,7 @@ Connect the phone and computer to the same Wi-Fi. Open the **Network** URL print
 
 Edit [`src/envi9/data/events.js`](src/envi9/data/events.js). The hall posters, event directory, detail dialogs, and schedule share these records. See [`types.ts`](src/envi9/data/types.ts) for the complete record shape.
 
-The preview contains **Hackathon**, **Star of ENVI**, **Escape Room**, **Vibe Coding**, **Ad / Poster Making**, **Debate**, and **UI/UX**. Keep event IDs stable. The first record is the main poster ahead, and the remaining records alternate between the left and right walls.
+The preview contains **Hackathon**, **Star of ENVI**, **Escape Room**, **Vibe Coding**, **Ad / Poster Making**, **Debate**, **UI/UX**, and **Quiz**. Keep event IDs stable. The first record is the main poster ahead, and the remaining records alternate between the left and right walls.
 
 - **Programme** — Set `day` to `1` or `2` once assigned. Use `null` while the day is pending. Add the confirmed display time, venue, description, and rules to the same record.
 - **Artwork** — Set `poster` to the approved artwork’s browser path. Vite serves `public/envi9` from the URL root, so `public/envi9/eventTemplate.jpg` is available at `/eventTemplate.jpg`.
@@ -58,7 +59,7 @@ The preview contains **Hackathon**, **Star of ENVI**, **Escape Room**, **Vibe Co
 | [`src/envi9/styles/`](src/envi9/styles/) and [`public/envi9/`](public/envi9/) | Contain the active styles and public assets. |
 | [`docs/envi9-image-sources.md`](docs/envi9-image-sources.md) and [`AGENTS.md`](AGENTS.md) | Record artwork provenance, publication rights, and project conventions. |
 
-React, TypeScript, Vite, and Tailwind CSS provide the frontend. Three.js renders the set, GSAP ScrollTrigger drives its camera, Lenis smooths scrolling, and Motion handles dialog and schedule transitions. The older ENVI 8 Doomsday sources are retained for reference. Use `src/envi9` for current festival work.
+React, TypeScript, Vite, and Tailwind CSS provide the frontend. Three.js renders the set, GSAP ScrollTrigger drives its camera, Lenis smooths scrolling, and Motion handles dialog and schedule transitions. The ENVI 8 Doomsday source and assets have been removed. Use `src/envi9` for current festival work.
 
 ## Deploy
 
@@ -73,5 +74,5 @@ Before publishing:
 
 - Confirm the programme and verify each enabled UPI QR with a phone.
 - Confirm publication rights for the character artwork. See the [artwork source notes](docs/envi9-image-sources.md).
-- Run `npx tsc --noEmit -p tsconfig.app.json` and `npx eslint src/envi9 src/App.tsx`. Use `npm run lint` to include legacy sources.
+- Run `npx tsc --noEmit -p tsconfig.app.json` and `npx eslint src/envi9 src/App.tsx`.
 - Check mobile and desktop layouts, keyboard navigation, reduced motion, and closing event details with Escape.

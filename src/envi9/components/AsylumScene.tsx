@@ -511,7 +511,7 @@ function makeAsylum(scene: THREE.Scene, mobile: boolean, manager: THREE.LoadingM
   const muralMaps = {
     joker: jokerMuralTexture(manager),
     harley: textureLoader.load("/harley-wall-mural.png"),
-    drip: textureLoader.load("/joker-drip-graffiti.png"),
+    drip: textureLoader.load("/seriousGraffiti.png"),
   };
   Object.values(muralMaps).forEach(texture => { texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = mobile ? 2 : 4; });
   const floorMaskMaps = [
